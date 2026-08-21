@@ -10,10 +10,10 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 
 ## Integrantes
 
-* João Vitor Macedo
+* [João Vitor Macedo](docs/atas/aluno1.md)
 * [Thais Lellis Moreira]([docs/atas/aluno2.md](https://github.com/thaislellis))
 * [Felipe Liquer](docs/atas/aluno3.md)
-* [Nome completo do aluno 4](docs/atas/aluno4.md)
+* [Gabriel Yuri Marra Baba](docs/atas/aluno4.md)
 * [Nome completo do aluno 5](docs/atas/aluno5.md)
 * [Nome completo do aluno 6](docs/atas/aluno6.md)
 
