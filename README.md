@@ -12,7 +12,7 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 
 * João Vitor Macedo
 * [Thais Lellis Moreira]([docs/atas/aluno2.md](https://github.com/thaislellis))
-* [Nome completo do aluno 3](docs/atas/aluno3.md)
+* [Felipe Liquer](docs/atas/aluno3.md)
 * [Nome completo do aluno 4](docs/atas/aluno4.md)
 * [Nome completo do aluno 5](docs/atas/aluno5.md)
 * [Nome completo do aluno 6](docs/atas/aluno6.md)
