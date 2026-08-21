@@ -16,7 +16,7 @@ Esses dados servem como chave primária para realizar o acompanhamento do reposi
 | **Aluno 2** | [Insira Nome Completo] | `username_github_2` | [Ex: Designer / Frontend Web] |
 | **Aluno 3** | [Insira Nome Completo] | `username_github_3` | [Ex: Frontend Web / Testes] |
 | **Aluno 4** | [Insira Nome Completo] | `username_github_4` | [Ex: APIs Backend / Banco de Dados] |
-| **Aluno 5** | [Insira Nome Completo] | `username_github_5` | [Ex: Frontend Mobile] |
+| **Aluno 5** | Melquizedeque Santos Lobo | [zdekdev](https://github.com/zdekdev) | [Ex: Frontend Mobile] |
 | **Aluno 6** | [Insira Nome Completo] | `username_github_6` | [Ex: Designer / Frontend Mobile] |
 
 ---
