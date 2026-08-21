@@ -10,7 +10,7 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 
 ## Integrantes
 
-* [Nome completo do aluno 1](docs/atas/aluno1.md)
+* João
 * [Nome completo do aluno 2](docs/atas/aluno2.md)
 * [Nome completo do aluno 3](docs/atas/aluno3.md)
 * [Nome completo do aluno 4](docs/atas/aluno4.md)
