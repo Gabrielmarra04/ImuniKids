@@ -14,7 +14,7 @@ Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo de
 * [Thais Lellis Moreira]([docs/atas/aluno2.md](https://github.com/thaislellis))
 * [Felipe Liquer](docs/atas/aluno3.md)
 * [Gabriel Yuri Marra Baba](docs/atas/aluno4.md)
-* [Nome completo do aluno 5](docs/atas/aluno5.md)
+* [Melquizedeque Lobo](docs/atas/aluno5.md)
 * [Nome completo do aluno 6](docs/atas/aluno6.md)
 
 ## Orientador
