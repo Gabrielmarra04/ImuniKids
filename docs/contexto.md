@@ -56,8 +56,8 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
-| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
+| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
+| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Gabriel Yuri] | `Gabrielmarra04` | `📝 Em Progresso` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
@@ -70,27 +70,28 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 # 1. Introdução e Contexto
 
-[Esta seção introduz o contexto de negócios e define os limites do problema.]
+Os primeiros anos de vida são um período crítico para a saúde da criança: é quando se concentra a maior parte do calendário vacinal, quando o crescimento físico é mais acelerado e quando se consolidam os marcos do desenvolvimento neuropsicomotor (habilidades motoras, cognitivas, de linguagem e sociais que servem de referência para identificar precocemente eventuais atrasos ou necessidades de intervenção). No Brasil, esse acompanhamento é historicamente registrado na Caderneta de Saúde da Criança, documento físico que reúne o histórico vacinal, os dados de crescimento e os resultados das triagens neonatais (testes do pezinho, olhinho, orelhinha, coraçãozinho e linguinha) realizados já na primeira semana de vida.
+
+A “Carteira Infantil Digital” nasce da proposta de digitalizar esse acompanhamento, aproximando famílias e profissionais de saúde por meio de dois canais integrados: um aplicativo mobile, onde o responsável consulta o histórico completo da criança e recebe lembretes sobre vacinas e consultas próximas, e um painel web, utilizado pelos postos de saúde para registrar cada atendimento, vacinação, crescimento, triagens neonatais e marcos do desenvolvimento. Este documento apresenta a especificação técnica inicial desse sistema, desenvolvido como projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas, utilizando C# no backend, Flutter no frontend (Web e Mobile) e MongoDB como banco de dados.
 
 ## 1.1. Problema, Objetivos e Justificativa
 
-* **O Problema**:
-  [Descreva a dor específica do mercado que gerou a necessidade deste sistema. Não fale sobre as soluções tecnológicas aqui; foque na atividade humana ou do negócio que está sofrendo a ineficiência.]
+### O Problema
+O acompanhamento da saúde da criança nos primeiros anos de vida, em especial o cumprimento do calendário vacinal, o monitoramento do crescimento e dos marcos do desenvolvimento neuropsicomotor, depende no modelo atual, quase inteiramente do cartão de vacinação físico e do prontuário em papel mantido pelo posto de saúde.
   
-  *Exemplo de Orientação:* Para uma plataforma de logística urbana, o problema reside na latência de roteamento de pacotes pequenos e na falta de visibilidade em tempo real para os destinatários.
+### Objetivo Geral
+Desenvolver uma solução distribuída (Web e Mobile) que digitalize o acompanhamento da saúde da criança de 0 a 9 anos, integrando o registro de vacinação, crescimento, triagens neonatais e marcos do desenvolvimento neuropsicomotor entre os postos de saúde e os responsáveis pela criança.
 
-* **Objetivo Geral**:
-  [O objetivo geral deve começar com um verbo no infinitivo (ex: Desenvolver, Implementar, Criar) e refletir a solução global do problema.]
+#### Objetivos Críticos Específicos 
+  1. Prover uma API RESTful centralizada (C#) que sirva de fonte única de dados para os clientes Web e Mobile, garantindo que qualquer registro feito pelo posto de saúde seja refletido de forma consistente e íntegra no aplicativo do responsável.
+  2. Disponibilizar ao responsável, via aplicativo móvel (Flutter), o cadastro de suas crianças e o cartão digital da criança com histórico de vacinas, crescimento e desenvolvimento, incluindo notificações proativas sobre doses e consultas próximas.
+  3. Disponibilizar aos profissionais de saúde, via painel Web (Flutter Web) o registro de atendimentos (vacinação, crescimento, triagens neonatais e marcos do desenvolvimento) e a criação de alertas personalizados de campanhas de vacinação.
+  4. Garantir a integridade e a disponibilidade dos dados de saúde da criança por meio de um modelo de dados (MongoDB), calendário vacinal, tabela de marcos do desenvolvimento, registros operacionais por criança, permitindo a atualização de regras e calendários oficiais sem perda ou inconsistência do histórico já registrado. 
 
-* **Objetivos Críticos Específicos (Mínimo de 3)**:
-  1. [Objetivo técnico focado em interoperabilidade/API distribuída]
-  2. [Objetivo operacional focado na experiência web ou móvel]
-  3. [Objetivo de infraestrutura focado em tolerância a falhas ou performance]
+### Justificativa
+A relevância prática do projeto é reforçada pelo cenário atual da imunização infantil no Brasil. Levantamento de dados do Programa Nacional de Imunizações relativo a 2025 indica que apenas duas vacinas do calendário infantil: BCG e hepatite B, atingiram a meta de 95% de cobertura recomendada para crianças de até um ano, revelando uma tendência de queda em relação ao ano anterior. Dados do Anuário VacinaBR (2025) mostram ainda que, mesmo com sinais de recuperação a partir de 2022, 80% ou mais da população brasileira ainda vivia em municípios que não atingiam as metas de cobertura vacinal do PNI para a maioria das vacinas do calendário nacional.
 
-* **Justificativa**:
-  [Por que este projeto é relevante sob o ponto de vista prático, social, ambiental, ou de otimização de TI? Use números, estatísticas ou justificativas de mercado.]
-
----
+Esse cenário evidencia a importância de ferramentas que facilitem o acompanhamento e reduzam a perda de doses por falha de controle familiar. Uma carteira digital, com lembretes automáticos e histórico sempre disponível, pode desempenhar de forma complementar às políticas públicas de saúde. O projeto também se alinha ao Objetivo de Desenvolvimento Sustentável nº 3 da ONU (Saúde e Bem-Estar) e observa a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018) no tratamento de dados de saúde de menores, tratados como dado sensível ao longo de toda a modelagem do sistema.
 
 ## 1.2. Personas e Stakeholders
 
@@ -265,8 +266,6 @@ Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
 
 # 8. Referências Acadêmicas e de Engenharia
 
-[Utilize literatura formal para dar suporte técnico ao seu planejamento.]
-
-1. **SOMMERVILLE, Ian**. *Engenharia de Software*. 10. ed. São Paulo: Pearson, 2011.
-2. **COULOURIS, George et al**. *Sistemas Distribuídos: conceitos e projeto*. 5. ed. Porto Alegre: Bookman, 2013.
-3. **FIELDING, Roy Thomas**. *Architectural Styles and the Design of Network-based Software Architectures*. Dissertação (Doutorado) - University of California, Irvine, 2000.
+ESTADO DE MINAS. Queda na cobertura vacinal de bebês acende alerta para 2026. Belo Horizonte, 20 jan. 2026. Disponível em: https://www.em.com.br/saude/2026/01/7336951-queda-na-cobertura-vacinal-de-bebes-acende-alerta-para-2026.html. Acesso em: 26 ago. 2026.
+BRASIL. Lei nº 13.709, de 14 de agosto de 2018. Lei Geral de Proteção de Dados Pessoais (LGPD). Brasília, DF: Presidência da República, 2018. Disponível em: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm. Acesso em: 26 ago. 2026.
+INSTITUTO QUESTÃO DE CIÊNCIA; SOCIEDADE BRASILEIRA DE IMUNIZAÇÕES; FUNDO DAS NAÇÕES UNIDAS PARA A INFÂNCIA (UNICEF). Anuário VacinaBR 2025. [S. l.], 2025. Disponível em: https://www.unicef.org/brazil/relatorios/anuario-vacinabr-2025. Acesso em: 26 ago. 2026.
