@@ -57,7 +57,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
-| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Gabriel Yuri] | `Gabrielmarra04` | `📝 Em Progresso` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
+| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
@@ -95,21 +95,19 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 ## 1.2. Personas e Stakeholders
 
-[As personas e stakeholders ajudam a desenhar as interfaces de usuário da aplicação distribuída (Web e Mobile).]
+### Persona 1: Ana Carvalho
+- **Perfil e Atitude**: 29 anos, auxiliar administrativa, mãe de primeira viagem. Usa o smartphone diariamente para tarefas do dia a dia, mas tem familiaridade baixa/média com aplicativos de saúde específicos.
+- **Frustração com o Modelo Atual**: já perdeu o cartão de vacinação físico da filha uma vez e precisou reconstituir o histórico diretamente no posto de saúde; não lembra as datas das próximas doses nem dos marcos de desenvolvimento esperados para a idade da filha.
+- **Como a Solução o Ajuda**: acessa o cartão digital da criança pelo aplicativo mobile a qualquer momento, recebe notificações automáticas de vacinas e consultas próximas, e acompanha a evolução de crescimento em um único lugar.
 
-### Persona 1: [Nome Fictício]
-- **Perfil e Atitude**: [Idade, profissão, nível de familiaridade com tecnologia e ferramentas móveis/web]
-- **Frustração com o Modelo Atual**: [O que o irrita no problema que estamos resolvendo?]
-- **Como a Solução o Ajuda**: [Qual software/aplicativo ele usará e qual o valor que extrai de maneira direta]
-
-### Persona 2: [Nome Fictício]
-- **Perfil e Atitude**: [Ex: Gerente de Operações, Motorista parceiro, etc.]
-- **Frustração**: ...
-- **Como a Solução o Ajuda**: ...
+### Persona 2: Rodrigo Figueiredo
+- **Perfil e Atitude**: 41 anos, técnico de enfermagem em uma UBS, atende entre 15 e 20 crianças por dia. Já utiliza sistemas do SUS (como o e-SUS) no trabalho, com familiaridade média/alta com tecnologia.
+- **Frustração**: repete o preenchimento de dados em múltiplos sistemas e formulários de papel; perde tempo localizando o histórico de crianças que trocaram de posto de referência.
+- **Como a Solução o Ajuda**: utiliza um painel web centralizado onde registra rapidamente vacina, crescimento, triagem ou marco do desenvolvimento em poucos cliques, com o histórico completo da criança sempre visível na tela de acordo com a permissão liberada pelo responsável.
 
 ### Mapa de Interesses dos Stakeholders:
-- **Stakeholders Diretos (Atores principais)**: [Usuários web, usuários móveis]
-- **Stakeholders Indiretos (Quem é alterado pelo sistema)**: [Administradores de infraestrutura, fornecedores]
+- **Stakeholders Diretos (Atores principais)**: responsáveis (usuários do aplicativo mobile), profissionais de saúde (usuários do painel web) e administrador do sistema (gestão de catálogos e postos).
+- **Stakeholders Indiretos (Quem é alterado pelo sistema)**: gestores municipais de saúde, interessados em indicadores agregados de cobertura vacinal e desenvolvimento infantil; equipe de infraestrutura/TI responsável pela manutenção dos serviços na nuvem.
 
 ---
 
