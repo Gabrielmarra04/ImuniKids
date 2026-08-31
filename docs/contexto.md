@@ -60,8 +60,8 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
 | **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nathaliene] | `Nathaliene` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
-| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
-| **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
+| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Melquizedeque S. Lobo] | `zdekdev` | `✔️ Entregue` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
+| **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | [Melquizedeque S. Lobo] | `zdekdev` | `✔️ Entregue` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
 | **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Thais Lellis] | `username6` | `📝 em processo` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
 | **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
@@ -154,51 +154,20 @@ Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá di
 
 ## 4.1. Diagrama de Arquitetura
 
-[Insira aqui o link ou imagem do Diagrama de Componentes que demonstra fisicamente a distribuição do seu sistema. Mostre o fluxo de chamadas entre as interfaces Web e Mobile passando pelo API Gateway/API Backend, e a consequente comunicação com Bancos de Dados e Serviços de mensageria ou serviços externos.]
+<img width="1552" height="1122" alt="Diagrama sem nome(3)" src="https://github.com/user-attachments/assets/27aeac14-59b1-4574-b586-efc69c5d2e1e" />
 
-```mermaid
-graph TD
-    subgraph Clientes [Camada de Interface]
-        Web[Interface Web: React/Vue/HTML]
-        Mobile[Interface Móvel: React Native/Flutter]
-    end
-
-    subgraph Roteamente [API Gateway / Roteador]
-        GW[Serviço Gateway / Proxy Reverso]
-    end
-
-    subgraph Backend [Serviços Distribuídos]
-        Auth[Serviço de Autenticação - JWT]
-        Core[API Principal - Lógica de Negócio]
-        Notif[Serviço Assíncrono de Notificação]
-    end
-
-    subgraph Dados [Camada de Dados]
-        DB[Banco de Dados Relacionado: SQL Server/Postgres]
-        NoSQL[Banco Chave-Valor: Redis ou MongoDB]
-    end
-
-    Web -->|HTTPS| GW
-    Mobile -->|HTTPS / WSS| GW
-    GW -->|Internal Route| Auth
-    GW -->|Internal Route| Core
-    Core -->|Event/PubSub| Notif
-    Auth -->|Queries| DB
-    Core -->|Queries| DB
-    Core -->|Caching| NoSQL
-```
 
 ---
 
 ## 4.2. Tecnologias e Hospedagem
 
-Descreva e justifique as escolhas da pilha de desenvolvimento distribuída:
+A pilha distribuída do projeto foi escolhida priorizando **reuso de código entre plataformas** (uma única base de código Flutter gera Android, iOS e Web), **forte tipagem ponta a ponta** (C# no backend, Dart tipado no cliente) e **flexibilidade de esquema** (MongoDB).
 
-* **Backend / API**: [Ex: Node.js (TypeScript) ou .NET 8 (C#) ou Spring Boot (Java)]. *Justificativa técnica baseada em performance concorrente.*
-* **Frontend Web**: [Ex: React ou Angular]. *Justificativa com foco no dinamismo e Single Page Application.*
-* **Frontend Móvel**: [Ex: React Native via Expo]. *Enquadramento das características nativas necessárias (câmera, sensores, offline).*
-* **Banco de Dados**: [Ex: PostgreSQL e Redis]. *Papel de persistência relacional ácida e cache em memória distributed.*
-* **Hospedagem em Nuvem**: [Ex: AWS para API e Banco de Dados, Vercel para interface Web, e Expo Go / APK para Mobile].
+* **Backend / API**: **ASP.NET Core 8 (C#)** com Web API em arquitetura em camadas (*Controllers → Services → Repositories*). *Justificativa: tipagem forte, ecossistema maduro para APIs REST, middleware pipeline nativo (autenticação, logging, exception handling), boa performance, e familiaridade do grupo com a stack .NET.*
+* **Frontend Web**: **Flutter Web** (mesmo base de código do mobile). *Justificativa: elimina a necessidade de manter dois frontends separados; como o painel da UBS é majoritariamente CRUD/listagem, o Flutter Web atende sem perda significativa de UX; ainda permite evoluir para desktop no futuro com o mesmo código.*
+* **Frontend Móvel**: **Flutter** (Android e iOS a partir da mesma base de código). *Justificativa: notificações nativas (FCM/APNs via plugin), acesso a câmera/galeria para foto da criança, armazenamento local seguro (`flutter_secure_storage`) para o token JWT, e widgets responsivos que reduzem o tempo de implementação de UI mobile-first.*
+* **Banco de Dados**: **MongoDB** (NoSQL, orientado a documentos). *Justificativa: Esquema flexível, com tipagem automatica para suportar atualizações futuras do sistema e  histórico da criança (vacinas, crescimento, triagens, marcos) com campos aninhados por data; modelo de agregações nativo para consultas como "próximas doses nos próximos 30 dias" sem a rigidez de um esquema relacional; fácil de escalar horizontalmente.*
+* **Hospedagem em Nuvem**: *[A definir com o grupo]*
 
 ---
 
