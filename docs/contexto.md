@@ -251,6 +251,14 @@ Tela de Login:
 <img width="371" height="639" alt="Captura de Tela 2026-09-01 às 17 45 03" src="https://github.com/user-attachments/assets/c79d915d-b706-46e5-9b8d-4122a68dd535" />
 
 
+Tela para recuperar senha:
+
+
+
+<img width="354" height="615" alt="Captura de Tela 2026-09-01 às 19 44 47" src="https://github.com/user-attachments/assets/080ee554-73d8-464b-ac1c-d64cb6b19919" />
+
+
+
 Tela de início:
 
 
