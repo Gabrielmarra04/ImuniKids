@@ -218,16 +218,83 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 # 7. Projeto do Frontend Móvel
 
-*(Esta seção atende diretamente à rubrica **H38a**)*
+O fluxograma abaixo representa a navegação do usuário responsável pela criança dentro do aplicativo, desde a abertura até o logout.
 
-[Aqui deve ser demonstrada a preocupação espacial e gestual exclusiva do ecossistema móvel.]
+- Start: abertura do aplicativo.
+- Decisão: verifica se o usuário já possui conta.
+- Realizar Login / Realizar Cadastro: usuário existente faz login; usuário novo se cadastra e em seguida realiza o login.
+- Dados Login corretos: validação das credenciais informadas.
+- Tela de Início: tela principal, exibida após o login bem-sucedido.
+- Decisão: a partir da Tela de Início, o usuário escolhe entre as funcionalidades disponíveis:
+  - Menu superior → Notificações: acesso aos alertas de vacina.
+  - Cadastrar nova criança → Preenchimento dos dados da criança: vincula uma nova criança à conta.
+  - Carteira → Acesso às vacinas já tomadas e futuras vacinas a serem tomadas.
+  - Histórico → Acesso a todo histórico das vacinas da criança.
+  - Perfil → Editar dados do responsável.
+- Logout: encerramento da sessão do usuário.
 
-### 7.1. Fluxograma de Navegação (Navegabilidade):
-- **Tela 1: Tela de Entrada e Login**: [Explique o formulário nativo]
-- **Tela 2: Tela Principal com Mapa / Listagem Interativa**: ...
+<img width="1275" height="451" alt="Captura de Tela 2026-09-01 às 17 39 51" src="https://github.com/user-attachments/assets/55a4498e-9e47-4625-a363-a9b08b54357f" />
+
+Fluxograma completo  disponível no Lucid: https://lucid.app/lucidchart/4952c34f-4c00-4d9f-87fc-1e153defd8cf/edit?page=0_0&invitationId=inv_c73649ea-46a8-4166-a7b2-881f89283781#
+
 
 ### 7.2. Wireframes Móveis:
-[Insira aqui o link ou imagens dos wireframes desenhados para telefones. Demonstre usabilidade focada em uma mão, menus hamburguer, navegação por guias (tabs) e comportamentos de transição de tela.]
+Tela de Cadastro do usuário responsável pela criança:
+
+
+<img width="340" height="609" alt="Captura de Tela 2026-09-01 às 17 43 34" src="https://github.com/user-attachments/assets/f9b44faf-ef0b-4f6f-babf-c6a58763df7c" />
+
+
+Tela de Login:
+
+
+<img width="371" height="639" alt="Captura de Tela 2026-09-01 às 17 45 03" src="https://github.com/user-attachments/assets/c79d915d-b706-46e5-9b8d-4122a68dd535" />
+
+
+Tela de início:
+
+
+<img width="297" height="617" alt="Captura de Tela 2026-09-01 às 17 45 50" src="https://github.com/user-attachments/assets/e45a55c9-e1a9-4e5e-a9dd-2c7dec70b725" />
+
+
+Tela de cadastro da criança:
+
+
+<img width="302" height="582" alt="Captura de Tela 2026-09-01 às 17 46 55" src="https://github.com/user-attachments/assets/d3c69c65-ede5-40f4-85a7-250d69268636" />
+
+
+Tela de carteira de vacinas:
+
+
+<img width="314" height="580" alt="Captura de Tela 2026-09-01 às 17 47 37" src="https://github.com/user-attachments/assets/551340a3-af15-48cd-89ff-dbef8dd20851" />
+
+
+Tela de histórico de vacinação da criança:
+
+
+<img width="324" height="567" alt="Captura de Tela 2026-09-01 às 17 48 12" src="https://github.com/user-attachments/assets/3c756304-167b-4422-9c54-c9d93ce21fa7" />
+
+
+Tela de notificações do usuário:
+
+
+<img width="348" height="607" alt="Captura de Tela 2026-09-01 às 17 48 46" src="https://github.com/user-attachments/assets/5b854c63-b701-41a2-a5ae-37ed1380404a" />
+
+
+Tela de perfil do usuário:
+
+
+<img width="326" height="567" alt="Captura de Tela 2026-09-01 às 17 49 19" src="https://github.com/user-attachments/assets/d2423747-b8b8-4b7d-95cb-56c121faa6d3" />
+
+
+Modal para editar dados do usuário:
+
+
+<img width="302" height="513" alt="Captura de Tela 2026-09-01 às 17 50 01" src="https://github.com/user-attachments/assets/8038bc69-c825-4e55-a78a-66ed32e8fdfd" />
+
+
+Protótipo completo no Figma: https://www.figma.com/design/FkAX4924u4wPcZiQU1MtWD/Protótipo-Carteirinha-Digital-Infantil?node-id=1-901&p=f&t=OKbaW3wiIk2UMy1y-0
+
 
 ---
 
