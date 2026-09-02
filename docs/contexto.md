@@ -142,9 +142,10 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 | Serviço de TI | Canal de Comunicação | Nível de Serviço (SLA) Esperado | Mecanismo de Monitoração | Responsável |
 | :--- | :---: | :---: | :--- | :---: |
-| **Serviço de Autenticação Centralizado (Identity)** | JSON / HTTPS | 99.9% de uptime / Up em < 2s pós queda | LOGs de Auditoria / Middleware de telemetria | [Nome do Aluno] |
-| **Serviço de Processamento de Pagamento** | Mensageria / AMQP | Processamento em no máximo 10 segundos | Fila Morta (Dead Letter Queues) | [Nome do Aluno] |
-| **Serviço de Geolocalização em Tempo Real** | WebSockets | Latência máxima de sincronismo < 300ms | Heartbeats a cada 5 segundos | [Nome do Aluno] |
+| **Serviço de Autenticação e Autorização (Identity)** | JSON / HTTPS (JWT) | Uptime de 99.9% / Tempo de resposta < 500ms | [Nome do Aluno] |
+| **Serviço de Gestão da Carteira e Prontuário Digital** | JSON / HTTPS (RESTful) | Uptime de 99.5% / Tempo de resposta < 1.2s | Fila Morta (Dead Letter Queues) | [Nome do Aluno] |
+| **Serviço de Registro de Vacinação e Atendimentos** | JSON / HTTPS (RESTful) | Uptime de 99.5% / Tempo de resposta < 1s | Heartbeats a cada 5 segundos | [Nome do Aluno] |
+|**Serviço de Notificações e Alertas de Campanhas**|HTTPS / Push Protocol (FCM/APNs) |Entrega de notificações em até 30s após o evento| [Nome do Aluno] |
 
 ---
 
