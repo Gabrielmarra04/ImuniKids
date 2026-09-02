@@ -134,11 +134,11 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 # 3. Catálogo de Serviços Web
 
-*(Esta seção atende diretamente à rubrica **H34a**)*
+​Na arquitetura da Carteira Infantil Digital, o backend é estruturado como uma API RESTful centralizada em ASP.NET Core 8, disponibilizando serviços fundamentais para a integração contínua entre a aplicação Mobile (responsáveis) e o painel Web (profissionais das Unidades Básicas de Saúde).
 
-[Análise técnica de como a lógica de TI será gerenciada. No contexto de Aplicações Distribuídas, descreva quais serviços do sistema são executados como processos independentes ou acoplados].
+​A gestão de serviços do sistema é organizada de forma a garantir alta disponibilidade, consistência de dados sensíveis de saúde (conforme diretrizes da LGPD) e baixa latência no envio de notificações críticas do calendário vacinal.
 
-Use a tabela abaixo para mapear a Gestão de Serviços de TI que o grupo irá disponibilizar:
+​Abaixo está o mapeamento dos serviços de TI disponibilizados pela solução:
 
 | Serviço de TI | Canal de Comunicação | Nível de Serviço (SLA) Esperado | Mecanismo de Monitoração | Responsável |
 | :--- | :---: | :---: | :--- | :---: |
