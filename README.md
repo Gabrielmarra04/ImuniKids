@@ -6,20 +6,20 @@
 
 `EIXO: 4`
 
-Descrever resumidamente, em um ou dois parágrafos, o projeto que está sendo desenvolvido.
+Desenvolver uma solução distribuída (Web e Mobile) que digitalize o acompanhamento da saúde da criança de 0 a 9 anos, integrando o registro de vacinação, crescimento, triagens neonatais e marcos do desenvolvimento neuropsicomotor entre os postos de saúde e os responsáveis pela criança.
 
 ## Integrantes
 
-* [João Vitor Macedo](docs/atas/aluno1.md)
+* [Gabriel Yuri Marra Baba](docs/atas/aluno1.md)
 * [Thais Lellis Moreira]([docs/atas/aluno2.md](https://github.com/thaislellis))
 * [Felipe Liquer](docs/atas/aluno3.md)
-* [Gabriel Yuri Marra Baba](docs/atas/aluno4.md)
+* [João Vitor Macedo](docs/atas/aluno4.md)
 * [Melquizedeque Lobo](docs/atas/aluno5.md)
-* [Nome completo do aluno 6](docs/atas/aluno6.md)
+* [Nathaliene Cristina Magalhães](docs/atas/aluno6.md)
 
 ## Orientador
 
-* Nome completo do professor 1
+* Pedro Felipe Alves de Oliveira
 
 # Planejamento
 
