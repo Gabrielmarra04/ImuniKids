@@ -145,8 +145,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | **Serviço de Autenticação e Autorização (Identity)** | JSON / HTTPS (JWT) | Uptime de 99.9% / Tempo de resposta < 500ms |Health Checks nativos do ASP.NET Core e Logs de Auditoria|[Nome do Aluno] |
 | **Serviço de Gestão da Carteira e Prontuário Digital** | JSON / HTTPS (RESTful) | Uptime de 99.5% / Tempo de resposta < 1.2s | Middleware de Telemetria / Logs de Exceção (Serilog/Application Insights) | [Nome do Aluno] |
 | **Serviço de Registro de Vacinação e Atendimentos** | JSON / HTTPS (RESTful) | Uptime de 99.5% / Tempo de resposta < 1s | Monitoramento de transações no MongoDB e Health Check de Banco| [Nome do Aluno] |
-|**Serviço de Notificações e Alertas de Campanhas**|HTTPS / Push Protocol (FCM/APNs) |Entrega de notificações em até 30s após o evento| 
-Fila de Retentativa e Monitoramento de Status de Entrega (Dead Letter Log)|[Nome do Aluno] |
+|**Serviço de Notificações e Alertas de Campanhas**|HTTPS / Push Protocol (FCM/APNs) |Entrega de notificações em até 30s após o evento|Fila de Retentativa e Monitoramento de Status de Entrega (Dead Letter Log)|[Nome do Aluno] |
 
 ---
 
