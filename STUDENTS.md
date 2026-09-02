@@ -12,12 +12,12 @@ Esses dados servem como chave primária para realizar o acompanhamento do reposi
 
 | Aluno | Nome Completo | GitHub Username | Função Principal Pretendida |
 | :---: | :--- | :--- | :--- |
-| **Aluno 1** | [Insira Nome Completo] | `username_github_1` | [Ex: APIs Backend / DevOps] |
-| **Aluno 2** | [Insira Nome Completo] | `username_github_2` | [Ex: Designer / Frontend Web] |
-| **Aluno 3** | [Insira Nome Completo] | `username_github_3` | [Ex: Frontend Web / Testes] |
-| **Aluno 4** | [Insira Nome Completo] | `username_github_4` | [Ex: APIs Backend / Banco de Dados] |
+| **Aluno 1** | Gabriel Yuri Marra Baba | [Gabrielmarra04](https://github.com/Gabrielmarra04) | [Ex: APIs Backend / DevOps] |
+| **Aluno 2** | Thais Lellis Moreira | [thaislellis](https://github.com/thaislellis) | [Ex: Designer / Frontend Web] |
+| **Aluno 3** | Luiz Felipe Ribeiro Liquer | [felipeliquer](https://github.com/felipeliquer) | [Ex: Frontend Web / Testes] |
+| **Aluno 4** | João Vitor Macedo | [joaomacedo02](https://github.com/joaomacedo02) | [Ex: APIs Backend / Banco de Dados] |
 | **Aluno 5** | Melquizedeque Santos Lobo | [zdekdev](https://github.com/zdekdev) | [Ex: Frontend Mobile] |
-| **Aluno 6** | [Insira Nome Completo] | `username_github_6` | [Ex: Designer / Frontend Mobile] |
+| **Aluno 6** | Nathaliene Cristina Magalhães | [Nathaliene](https://github.com/Nathaliene) | [Ex: Designer / Frontend Mobile] |
 
 ---
 
