@@ -177,29 +177,358 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 [Definição formal dos endpoints chaves de comunicação que servirão para o desenvolvimento na Etapa 2.]
 
-### Endpoint Exemplo 1: Autenticação de Usuários (`/api/v1/auth/login`)
+### Endpoint 1: Autenticação de Usuário (/auth/login)
+
 - **Método**: `POST`
+- **Objetivo**: Permitir a autenticação de responsáveis e profissionais de saúde no sistema.
 - **Payload de Requisição**:
   ```json
   {
-    "email": "user@pucminas.br",
-    "password": "hashed_password"
+     "email": "usuario@email.com",
+     "senha": "123456"
   }
   ```
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "expiresIn": 3600,
-    "user": { "id": 123, "nome": "Aluno Exemplar", "funcao": "admin" }
+     "token": "jwt-token",
+     "tipoUsuario": "responsavel",
+     "expiraEm": "2026-09-01T22:00:00Z"
   }
   ```
+- **Códigos de Resposta**:
 
-### Endpoint Exemplo 2: Recuperação de Dados do Usuário (`/api/v1/users/{id}`)
+200 OK: autenticação realizada com sucesso.
+
+400 Bad Request: dados da requisição inválidos ou incompletos.
+
+401 Unauthorized: e-mail ou senha incorretos.
+
+### Endpoint 2: Cadastro de Criança (/crianca)
+
+- **Método**: `POST`
+- - **Objetivo**: Permitir que o profissional de saúde cadastre uma criança e vincule um ou mais responsáveis.
+- **Payload de Requisição**:
+  ```json
+  {
+     "nomeCompleto": "Nome da Criança",
+     "dataNascimento": "2020-05-10",
+     "cidade": "Belo Horizonte",
+     "responsaveis": [
+      "responsavelId"
+    ]
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "criancaId",
+     "nomeCompleto": "Nome da Criança",
+     "dataNascimento": "2020-05-10",
+     "cidade": "Belo Horizonte",
+     "responsaveis": [
+       "responsavelId"
+    ]
+  }
+  ```
+- **Códigos de Resposta**:
+
+201 Created: criança cadastrada com sucesso.
+
+400 Bad Request: dados inválidos ou incompletos.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas sem permissão para cadastrar criança.
+
+### Endpoint 3: Consulta da Criança / Carteira Digital (/crianca/{id})
+
 - **Método**: `GET`
-- ...
+- **Objetivo**: Permitir a consulta dos dados da criança e das informações necessárias para exibição da carteira digital.
+- **Parâmetro de Rota**:
+  id → identificador da criança
+- **Payload de Requisição**: Não possui.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "criancaId",
+     "nomeCompleto": "Nome da Criança",
+     "sexo": "Feminino",
+     "dataNascimento": "2020-05-10",
+     "cidade": "Belo Horizonte",
+     "responsaveis": [
+       {
+         "id": "responsavelId",
+         "nome": "Nome do Responsável"
+       }
+      ]
+  }
+  ```
+- **Códigos de Resposta**:
 
----
+200 OK: dados da criança consultados com sucesso.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas sem permissão para acessar a criança.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 4: Registro de Vacinação (/crianca/{criancaId}/vacinacao)
+
+- **Método**: `POST`
+- **Objetivo**: Permitir que o profissional de saúde registre a aplicação de uma dose de vacina para uma criança.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**:
+  ```json
+  {
+     "vacina": "BCG",
+     "dataAplicacao": "2026-09-02",
+     "lote": "ABC123",
+     "dose": "Única"
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "vacinacaoId",
+     "criancaId": "criancaId",
+     "vacina": "BCG",
+     "dataAplicacao": "2026-09-02",
+     "lote": "ABC123",
+     "dose": "Única"
+  }
+  ```
+- **Códigos de Resposta**:
+
+201 Created: registro de vacinação criado com sucesso.
+
+400 Bad Request: dados inválidos ou incompletos.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para registrar a vacinação.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 5: Consulta do Histórico de Vacinação (/crianca/{criancaId}/vacinacao)
+
+- **Método**: `GET`
+- **Objetivo**: Permitir a consulta do histórico de vacinas aplicadas à criança.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**: Não possui.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+    {
+     "id": "vacinacaoId",
+     "vacina": "BCG",
+     "dataAplicacao": "2026-09-02",
+     "lote": "ABC123",
+     "dose": "Única"
+    },
+    {
+     "id": "vacinacaoId2",
+     "vacina": "Hepatite B",
+     "dataAplicacao": "2026-09-02",
+     "lote": "XYZ456",
+     "dose": "1ª dose"
+    }
+  }
+  ```
+- **Códigos de Resposta**:
+
+200 OK: histórico de vacinação consultado com sucesso.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para acessar os dados da criança.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 6: Registro de Crescimento (/crianca/{criancaId}/crescimento)
+
+- **Método**: `POST`
+- **Objetivo**: Permitir que o profissional de saúde registre os dados de crescimento da criança durante uma consulta.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**:
+  ```json
+  {
+     "dataConsulta": "2026-09-02",
+     "peso": 18.5,
+     "altura": 110.2,
+     "perimetroCefalico": 51.0
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "crescimentoId",
+     "criancaId": "criancaId",
+     "dataConsulta": "2026-09-02",
+     "peso": 18.5,
+     "altura": 110.2,
+     "perimetroCefalico": 51.0
+  }
+  ```
+- **Códigos de Resposta**:
+
+201 Created: registro de crescimento criado com sucesso.
+
+400 Bad Request: dados inválidos ou incompletos.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para registrar dados.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 7: Consulta do Histórico de Crescimento (/crianca/{criancaId}/crescimento)
+
+- **Método**: `GET`
+- **Objetivo**: Permitir a consulta do histórico de crescimento da criança, possibilitando acompanhar sua evolução ao longo do tempo.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**: Não possui.
+- **Resposta Sucesso (`200 OK`)**:
+   ```json
+  {
+     "email": "usuario@email.com",
+    {
+     "id": "crescimentoId",
+     "dataConsulta": "2026-09-02",
+     "peso": 18.5,
+     "altura": 110.2,
+     "perimetroCefalico": 51.0
+    },
+    {
+     "id": "crescimentoId2",
+     "dataConsulta": "2026-06-02",
+     "peso": 17.8,
+     "altura": 108.5,
+     "perimetroCefalico": 50.5
+    }
+  }
+  ```
+- **Códigos de Resposta**:
+
+200 OK: histórico de crescimento consultado com sucesso.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para acessar os dados da criança.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 8: Registro das Triagens (/crianca/{criancaId}/triagem)
+
+- **Método**: `POST`
+- **Objetivo**: Permitir que o profissional de saúde registre os resultados das cinco triagens neonatais da criança.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**:
+  ```json
+  {
+     "testePezinho": "Normal",
+     "testeOrelhinha": "Normal",
+     "testeOlhinho": "Normal",
+     "testeCoracaozinho": "Normal",
+     "testeLinguinha": "Normal"
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "triagemId",
+     "criancaId": "criancaId",
+     "testePezinho": "Normal",
+     "testeOrelhinha": "Normal",
+     "testeOlhinho": "Normal",
+     "testeCoracaozinho": "Normal",
+     "testeLinguinha": "Normal"
+  }
+  ```
+- **Códigos de Resposta**:
+
+201 Created: resultados das triagens registrados com sucesso.
+
+400 Bad Request: dados inválidos ou incompletos.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para registrar os resultados.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 9: Avaliação dos Marcos do Desenvolvimento (/crianca/{criancaId}/marco-desenvolvimento)
+
+- **Método**: `POST`
+- **Objetivo**: Permitir que o profissional de saúde registre a avaliação dos marcos do desenvolvimento neuropsicomotor da criança.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**:
+  ```json
+  {
+     "faixaEtaria": "2 anos",
+     "dataAvaliacao": "2026-09-02",
+     "marcosAtingidos": true,
+     "observacoes": "Desenvolvimento dentro do esperado."
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "marcoId",
+     "criancaId": "criancaId",
+     "faixaEtaria": "2 anos",
+     "dataAvaliacao": "2026-09-02",
+     "marcosAtingidos": true,
+     "observacoes": "Desenvolvimento dentro do esperado."
+  }
+  ```
+- **Códigos de Resposta**:
+
+201 Created: avaliação registrada com sucesso.
+
+400 Bad Request: dados inválidos ou incompletos.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para registrar a avaliação.
+
+404 Not Found: criança não encontrada.
+
+### Endpoint 10: Consulta de Notificações (/responsavel/{responsavelId}/notificacao)
+
+- **Método**: `GET`
+- **Objetivo**: Permitir que o responsável consulte as notificações relacionadas às crianças vinculadas à sua conta, como avisos de vacinação, consultas e possíveis encaminhamentos.
+- **Parâmetro de Rota**:
+  id → identificador da criança 
+- **Payload de Requisição**: Não possui.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+   {
+     "id": "notificacaoId",
+     "tipo": "Vacinação",
+     "mensagem": "A próxima dose da vacina está prevista para 15/09/2026.",
+     "data": "2026-09-02",
+     "lida": false
+   }
+  }
+  ```
+- **Códigos de Resposta**:
+
+200 OK: notificações consultadas com sucesso.
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não possui permissão para acessar as notificações.
+
+404 Not Found: responsável não encontrado.
 
 # 6. Projeto do Frontend Web
 
