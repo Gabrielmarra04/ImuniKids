@@ -533,9 +533,25 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 # 6. Projeto do Frontend Web
 
-*(Esta seção atende diretamente à rubrica **H37a**)*
+O fluxograma abaixo representa a navegação do profissional de saúde dentro do painel web, desde o acesso inicial até o logout.
 
-[Aqui o grupo deve descrever as interações que o usuário do canal Web executará de forma responsiva.]
+**Start:** acesso à página do sistema web.
+**Decisão:** direcionamento obrigatório para a etapa de autenticação.
+**Realizar Login:** inserção das credenciais de acesso.
+**Dados login corretos:** validação das credenciais informadas; em caso de erro, retorna à tela de login; em caso de sucesso, avança.
+**Tela de Início:** dashboard principal, exibido após o login bem-sucedido.
+**Decisão:** a partir da Tela de Início, o usuário escolhe entre as funcionalidades disponíveis:
+**Buscar criança existente → Solicitar autorização do responsável:** pesquisa um paciente e exige a confirmação de consentimento para visualização dos dados.
+**Autorizado?:** validação da permissão; se negada, o sistema bloqueia e retorna à busca; se concedida, libera o prontuário.
+**Acesso ao prontuário digital:** painel central do paciente contendo as opções de Registrar vacinação, Registrar crescimento, Registrar triagens neonatais e Avaliar marcos do desenvolvimento.
+**Gerar alerta de campanha de vacinação:** módulo para criação de alertas, que redireciona automaticamente de volta à Tela de Início após o uso.
+**Perfil:** acesso aos dados do próprio profissional.
+**Logout:** encerramento da sessão do usuário no sistema.
+
+<img width="8191" height="1354" alt="fluxo web" src="https://github.com/user-attachments/assets/1a2a1c18-c81c-4d32-8d70-eea3fc4226fa" />
+
+
+**Fluxograma Completo disponível em: https://mermaid.ai/d/73a2ef43-4389-46cf-b012-24ecf8cc9512
 
 ### 6.1. Relação de Telas do Sistema Web:
 - **Tela 1: Dashboard Administrativo**: [Descreva que informações e gráficos estarão expostos na console]
