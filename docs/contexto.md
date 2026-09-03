@@ -540,11 +540,11 @@ O fluxograma abaixo representa a navegação do profissional de saúde dentro do
 - **Realizar Login:** inserção das credenciais de acesso.
 - **Dados login corretos:** validação das credenciais informadas; em caso de erro, retorna à tela de login; em caso de sucesso, avança.
 - **Tela de Início:** dashboard principal, exibido após o login bem-sucedido.
-- **Decisão:** a partir da Tela de Início, o usuário escolhe entre as funcionalidades disponíveis:
+- **Decisão:** a partir da tela de início, o usuário escolhe entre as funcionalidades disponíveis:
 - **Buscar criança existente → Solicitar autorização do responsável:** pesquisa um paciente e exige a confirmação de consentimento para visualização dos dados.
 - **Autorizado?:** validação da permissão; se negada, o sistema bloqueia e retorna à busca; se concedida, libera o prontuário.
-- **Acesso ao prontuário digital:** painel central do paciente contendo as opções de Registrar vacinação, Registrar crescimento, Registrar triagens neonatais e Avaliar marcos do desenvolvimento.
-- **Gerar alerta de campanha de vacinação:** módulo para criação de alertas, que redireciona automaticamente de volta à Tela de Início após o uso.
+- **Acesso ao prontuário digital:** painel central do paciente contendo as opções de Registrar vacinação, registrar crescimento, registrar triagens neonatais e avaliar marcos do desenvolvimento.
+- **Gerar alerta de campanha de vacinação:** módulo para criação de alertas, que redireciona automaticamente de volta à tela de início após o uso.
 - **Perfil:** acesso aos dados do próprio profissional.
 - **Logout:** encerramento da sessão do usuário no sistema.
 
