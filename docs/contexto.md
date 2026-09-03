@@ -551,7 +551,7 @@ O fluxograma abaixo representa a navegação do profissional de saúde dentro do
 <img width="8191" height="1354" alt="fluxo web" src="https://github.com/user-attachments/assets/1a2a1c18-c81c-4d32-8d70-eea3fc4226fa" />
 
 
-**Fluxograma Completo disponível em: https://mermaid.ai/d/73a2ef43-4389-46cf-b012-24ecf8cc9512
+**Fluxograma Completo disponível em:** https://mermaid.ai/d/73a2ef43-4389-46cf-b012-24ecf8cc9512
 
 ### 6.1. Relação de Telas do Sistema Web:
 - **Tela 1: Dashboard Administrativo**: [Descreva que informações e gráficos estarão expostos na console]
