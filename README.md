@@ -12,7 +12,7 @@ Desenvolver uma solução distribuída (Web e Mobile) que digitalize o acompanha
 
 * [Gabriel Yuri Marra Baba](docs/atas/aluno1.md)
 * [Thais Lellis Moreira]([docs/atas/aluno2.md](https://github.com/thaislellis))
-* [Felipe Liquer](docs/atas/aluno3.md)
+* [Luiz Felipe Liquer](docs/atas/aluno3.md)
 * [João Vitor Macedo](docs/atas/aluno4.md)
 * [Melquizedeque Lobo](docs/atas/aluno5.md)
 * [Nathaliene Cristina Magalhães](docs/atas/aluno6.md)
