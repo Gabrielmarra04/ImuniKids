@@ -209,7 +209,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 ### Endpoint 2: Cadastro de Criança (/crianca)
 
 - **Método**: `POST`
-- - **Objetivo**: Permitir que o profissional de saúde cadastre uma criança e vincule um ou mais responsáveis.
+- - **Objetivo**: Permitir o cadastro uma criança e a vinculação um ou mais responsáveis.
 - **Payload de Requisição**:
   ```json
   {
