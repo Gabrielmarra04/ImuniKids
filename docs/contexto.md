@@ -130,6 +130,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RNF-201` | [Ex: Sincronização offline-first das corridas no cliente móvel] | Disponibilidade | Alta | `H38a`, `H35a` |
 | `RNF-202` | [Ex: Tempo de resposta para requisições de leitura menor que 1.5s] | Desempenho | Alta | `H36a`, `H35a` |
 
+## 2.2. Diagrama de Casos de Uso
 ---
 
 # 3. Catálogo de Serviços Web
