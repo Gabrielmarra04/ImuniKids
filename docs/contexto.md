@@ -58,11 +58,11 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
 | **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
-| **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
+| **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Gabriel Yuri]; [Nathaliene]; [Melquizedeque S. Lobo]; [Thais Lellis]; [Luiz Felipe]; [João Vitor Macedo] | `Gabrielmarra04`; `Nathaliene`; `zdekdev`; `thaislellis`;  `felipeliquer`; `joaomacedo02`;   | `📝 em processo` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
 | **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nathaliene] | `Nathaliene` | `⌛ Não Iniciado` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
 | **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Melquizedeque S. Lobo] | `zdekdev` | `✔️ Entregue` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
 | **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | [Melquizedeque S. Lobo] | `zdekdev` | `✔️ Entregue` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
-| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Thais Lellis] | `username6` | `📝 em processo` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
+| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Thais Lellis] | `thaislellis` | `📝 em processo` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
 | **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação |[Luiz Felipe]| `felipeliquer` | `📝 em processo` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
 | **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | João Vitor Macedo| `joaomacedo02` | `✔️ Entregue` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
 
@@ -119,15 +119,15 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 | ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RF-101` | [Ex: Permitir que o gestor despache uma frota de entregadores] | Web | Alta | `H37a` |
-| `RF-102` | [Ex: Permitir que o entregador de campo aceite a corrida] | Móvel | Alta | `H38a` |
+| `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web | Alta | `H37a` |
+| `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel | Alta | `H38a` |
 | `RF-103` | [Ex: Expor serviços de geolocalização sincronizados] | API / Backend | Alta | `H36a` |
 
 ### Requisitos Não Funcionais (RNF)
 
 | ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RNF-201` | [Ex: Sincronização offline-first das corridas no cliente móvel] | Disponibilidade | Alta | `H38a`, `H35a` |
+| `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Segurança | Alta | `H36a`, `H35a` |
 | `RNF-202` | [Ex: Tempo de resposta para requisições de leitura menor que 1.5s] | Desempenho | Alta | `H36a`, `H35a` |
 
 ## 2.2. Diagrama de Casos de Uso
