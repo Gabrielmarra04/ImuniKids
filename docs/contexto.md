@@ -618,13 +618,21 @@ Tela para recuperar senha:
 Tela de início:
 
 
-<img width="297" height="617" alt="Captura de Tela 2026-09-01 às 17 45 50" src="https://github.com/user-attachments/assets/e45a55c9-e1a9-4e5e-a9dd-2c7dec70b725" />
+<img width="347" height="637" alt="image" src="https://github.com/user-attachments/assets/cb32949c-3c5a-4a89-acb6-4a2bbb9b1e28" />
+
 
 
 Tela de cadastro da criança:
 
 
-<img width="302" height="582" alt="Captura de Tela 2026-09-01 às 17 46 55" src="https://github.com/user-attachments/assets/d3c69c65-ede5-40f4-85a7-250d69268636" />
+<img width="330" height="610" alt="image" src="https://github.com/user-attachments/assets/800d3be8-9296-4501-b386-5e8d7c04277f" />
+
+
+Tela de anexos:
+
+
+<img width="372" height="647" alt="image" src="https://github.com/user-attachments/assets/3b03cec4-eb32-4452-a5a0-272f39771fee" />
+
 
 
 Tela de carteira de vacinas:
@@ -642,7 +650,8 @@ Tela de histórico de vacinação da criança:
 Tela de notificações do usuário:
 
 
-<img width="348" height="607" alt="Captura de Tela 2026-09-01 às 17 48 46" src="https://github.com/user-attachments/assets/5b854c63-b701-41a2-a5ae-37ed1380404a" />
+<img width="1096" height="677" alt="image" src="https://github.com/user-attachments/assets/a2e92cb8-2037-44e3-aa87-bb39d703a4a8" />
+
 
 
 Tela de perfil do usuário:
