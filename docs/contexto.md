@@ -139,8 +139,8 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Segurança | Alta | `H36a`, `H35a` |
 | `RNF-202` | Suportar consulta ao cartão digital em modo leitura offline no aplicativo móvel, com cache local dos últimos dados sincronizados	 | Disponibilidade | Média | `H38a`, `H35a` |
 | `RNF-203` | Autenticar todas as requisições via token JWT com expiração e renovação, sem exposição de senha em texto claro | Segurança | Alta | `H36a` |
-| `RNF-204` | Login do profissional da saude será feito atraves da autenticação do CNES  Segurança | Média | |
-| `RNF-205` | Será utilizado uma stack com flutter, .NET C# e MongoDB para desenvolvimento do projeto  | Alta | |
+| `RNF-204` | Login do profissional da saude será feito atraves da autenticação do CNES  | Segurança| Média | |
+| `RNF-205` | Será utilizado uma stack com flutter, .NET C# e MongoDB para desenvolvimento do projeto  | Projeto |  Alta|
 
 
 ## 2.2. Diagrama de Casos de Uso
