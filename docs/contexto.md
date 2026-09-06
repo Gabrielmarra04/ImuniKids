@@ -128,19 +128,19 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RF-107` | Permitir que o profissional registre dados de crescimento (peso, altura, perímetro cefálico) em cada consulta  | WEB | Alta | `H36a` |
 | `RF-108` | Exibir ao responsável a evolução do crescimento da criança de forma gráfica (Peso, Altura, IMC, Perímetro cefálico) | Móvel | Alta | `H36a` |
 | `RF-109` | Permitir ao responsável o registro do resultado das triagens neonatais (pezinho, orelhinha, olhinho, coraçãozinho, linguinha) | Móvel | Alta | `H36a` |
-| `RF-110  | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Web | Alta | `H37a`|
-| `RF-111  | Permitir criar alertas personalizados para campanhas de vacinas	| Web | Média | `H36a`|
+| `RF-110` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Web | Alta | `H37a`|
+| `RF-111` | Permitir criar alertas personalizados para campanhas de vacinas	| Web | Média | `H36a`|
 
 
 ### Requisitos Não Funcionais (RNF)
 
 | ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Segurança | Alta | `H36a`, `H35a` |
+| `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Desempenho | Alta | `H36a`, `H35a` |
 | `RNF-202` | Suportar consulta ao cartão digital em modo leitura offline no aplicativo móvel, com cache local dos últimos dados sincronizados	 | Disponibilidade | Média | `H38a`, `H35a` |
 | `RNF-203` | Autenticar todas as requisições via token JWT com expiração e renovação, sem exposição de senha em texto claro | Segurança | Alta | `H36a` |
-| `RNF-204` | Login do profissional da saude será feito atraves da autenticação do CNES  | Segurança| Média | |
-| `RNF-205` | Será utilizado uma stack com flutter, .NET C# e MongoDB para desenvolvimento do projeto  | Projeto |  Alta|
+| `RNF-204` | Controle de acesso por papéis: responsável acessa apenas crianças vinculadas ao seu perfil; profissional acessa apenas crianças atendidas na sua unidade (CNES)  | Segurança| Média | |
+| `RNF-205` | Suportar ao menos 100 usuários simultâneos por instância sem degradação acima dos limites de resposta definidos | Escalabilidade |  Média |
 
 
 ## 2.2. Diagrama de Casos de Uso
