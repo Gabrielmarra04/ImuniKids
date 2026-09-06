@@ -1,4 +1,4 @@
-# 🏗️ Etapa 1: Contexto e Planejamento da Solução Distribuída
+|# 🏗️ Etapa 1: Contexto e Planejamento da Solução Distribuída
 
 Este documento serve como diretriz mestre e repositório de evidências para a **Etapa 1: Contexto e Planejamento da Solução**. Ele foi estruturado de forma a facilitar o acompanhamento e auto-gestão das atividades pelos alunos.
 
@@ -121,14 +121,14 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | :---: | :--- | :---: | :---: | :---: |
 | `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web | Alta | `H37a` |
 | `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel | Alta | `H38a` |
-| `RF-103` | [Ex: Expor serviços de geolocalização sincronizados] | API / Backend | Alta | `H36a` |
+| `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Web | Alta | `H36a` |
 
 ### Requisitos Não Funcionais (RNF)
 
 | ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
 | `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Segurança | Alta | `H36a`, `H35a` |
-| `RNF-202` | [Ex: Tempo de resposta para requisições de leitura menor que 1.5s] | Desempenho | Alta | `H36a`, `H35a` |
+| `RNF-202` | Suportar consulta ao cartão digital em modo leitura offline no aplicativo móvel, com cache local dos últimos dados sincronizados	 | Disponibilidade | Alta | `H36a`, `H35a` |
 
 ## 2.2. Diagrama de Casos de Uso
 ---
