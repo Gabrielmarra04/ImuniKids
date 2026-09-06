@@ -612,25 +612,25 @@ Protótipo web completo no Figma: https://www.figma.com/design/FkAX4924u4wPcZiQU
 
 ### 6.2. Wireframes Web:
 
-- 1. Login:
+- Login:
 Ao preencher os dados e clicar em "Entrar", o sistema consulta a API de autenticação. Se a senha estiver errada, a mensagem de erro aparece na tela imediatamente, sem a página piscar ou recarregar.
 
-- 2. Tela inicial:
+- Tela inicial:
 Assim que o profissional entra no sistema, a tela chama a API para buscar e exibir os números atualizados do dia, como "crianças atendidas hoje" e "autorizações pendentes".
 
-- 3. Buscar criança:
+- Buscar criança:
 Ao digitar o CPF e clicar em "buscar", a API é consultada e o card com os dados da criança (nome, idade, responsável) aparece na mesma hora na tela.
 
-- 4. Solicitar autorização:
+- Solicitar autorização:
 Se o acesso estiver bloqueado, o sistema usa uma API para enviar um aviso direto para o aplicativo do responsável. A tela fica aguardando e se destrava sozinha assim que o responsável aprovar pelo celular, sem o profissional precisar atualizar a página.
 
-- 5. Salvar registros (Vacinas, Crescimento, Triagens e Marcos):
+- Salvar registros (Vacinas, Crescimento, Triagens e Marcos):
 Em todas as telas de prontuário, ao preencher um formulário e clicar em "salvar registro", a API envia as informações para o banco de dados. O prontuário da criança é atualizado na hora com o novo dado. 
 
-- 6. Alertas de Campanha:
+- Alertas de Campanha:
 Após configurar a mensagem de vacinação e clicar em "enviar alerta", a API faz o disparo das mensagens (App/SMS) nos bastidores, deixando a tela livre para o profissional continuar trabalhando.
 
-- 7. Meu Perfil:
+- Meu Perfil:
 Ao alterar dados de contato e clicar em "Salvar", a API atualiza o cadastro e as novas informações já mudam na tela instantaneamente.
 
 
