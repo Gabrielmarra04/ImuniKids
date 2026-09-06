@@ -130,7 +130,8 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RF-109` | Permitir ao responsável o registro do resultado das triagens neonatais (pezinho, orelhinha, olhinho, coraçãozinho, linguinha) | Móvel | Alta | `H36a` |
 | `RF-110` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Web | Alta | `H37a`|
 | `RF-111` | Permitir criar alertas personalizados para campanhas de vacinas	| Web | Média | `H36a`|
-
+| `RF-112` | Permitir que o Profissional da saúde visualize dados sensíveis dos menores apenas com a permissão do responsável, mediante liberação dos dados | Móvel | Alta | `H36a` |
+| `RF-113` | Permitir ao Responsável adicionar anexos vinculado a criança | Móvel | Alta | `H36a` |
 
 ### Requisitos Não Funcionais (RNF)
 
