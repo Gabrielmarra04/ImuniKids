@@ -124,7 +124,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Móvel | Alta | `H36a` |
 | `RF-104` | o Sistema deve exibir ao responsável o histórico completo de vacinas aplicadas da criança | Móvel | Alta | `H37a` |
 | `RF-105` | Calcular e expor a data prevista da próxima dose de vacina de cada criança, com base no calendário do PNI | API/Backend | Alta | `H36a` |
-| `RF-106` | Notificar o responsável sobre vacinas ou consultas próximas do prazo ou em atraso | Móvel | Média | `H38a` |
+
 
 ### Requisitos Não Funcionais (RNF)
 
@@ -133,7 +133,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Segurança | Alta | `H36a`, `H35a` |
 | `RNF-202` | Suportar consulta ao cartão digital em modo leitura offline no aplicativo móvel, com cache local dos últimos dados sincronizados	 | Disponibilidade | Média | `H38a`, `H35a` |
 | `RNF-203` | Autenticar todas as requisições via token JWT com expiração e renovação, sem exposição de senha em texto claro | Segurança | Alta | `H36a` |
-| `RNF-204` | Tratar dados de saúde de menores como dado sensível, com controle de acesso restrito ao responsável vinculado à criança (LGPD) | Segurança | Alta | `H36a`, `H35a` |
+
 
 ## 2.2. Diagrama de Casos de Uso
 ---
