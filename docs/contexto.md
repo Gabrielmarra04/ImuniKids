@@ -568,11 +568,71 @@ O fluxograma abaixo representa a navegação do profissional de saúde dentro do
 **Fluxograma Completo disponível em:** https://mermaid.ai/d/73a2ef43-4389-46cf-b012-24ecf8cc9512
 
 ### 6.1. Relação de Telas do Sistema Web:
-- **Tela 1: Dashboard Administrativo**: [Descreva que informações e gráficos estarão expostos na console]
-- **Tela 2: Cadastro de Entidades**: ...
+
+- **Tela 1: Login do profissional de saúde**
+<img width="923" height="655" alt="image" src="https://github.com/user-attachments/assets/ce383f2c-dbc1-4e70-aa0e-aa4a6b529016" />
+
+- **Tela 2: Falha no login do profissional de saúde**
+<img width="923" height="655" alt="image" src="https://github.com/user-attachments/assets/589f8bba-18fd-4251-a302-90cb8413024f" />
+
+- **Tela 3: Home da do sistema do profissional de saúde**
+<img width="922" height="654" alt="image" src="https://github.com/user-attachments/assets/3cba80f2-0120-4a49-a63f-a43a764feefa" />
+
+- **Tela 4: Perfil do profissional de saúde**
+<img width="922" height="655" alt="image" src="https://github.com/user-attachments/assets/33a56b64-dce0-46a0-90cf-042d749b827a" />
+
+- **Tela 5: Autorização do responsável da criança**
+<img width="925" height="654" alt="image" src="https://github.com/user-attachments/assets/18180f3c-efbd-4d4a-87f4-a64b78be7297" />
+
+- **Tela 6: Autorização negada pelo responsável da criança**
+<img width="924" height="656" alt="image" src="https://github.com/user-attachments/assets/39c397c7-6e38-4703-991b-aa4710f752e6" />
+
+- **Tela 7: Acesso do profissional de saúde ao prontuário autorizado pelo responsável da criança**
+<img width="922" height="752" alt="image" src="https://github.com/user-attachments/assets/2466ea0c-d0d5-48e7-9509-c90357360bff" />
+
+- **Tela 8: Registro de vacinação**
+<img width="618" height="738" alt="image" src="https://github.com/user-attachments/assets/fbbdc97a-a357-4f2e-8a7b-4a3db402c2c7" />
+
+- **Tela 9: Registro de crescimento**
+<img width="615" height="805" alt="image" src="https://github.com/user-attachments/assets/16d6ca7c-f2b3-4955-b770-6307659942a9" />
+
+- **Tela 10: Triagens neonatais**
+<img width="615" height="438" alt="image" src="https://github.com/user-attachments/assets/6d932212-11a7-4cbe-9105-9ae54a3ea3e2" />
+
+- **Tela 11: Marcos do desenvolvimento**
+<img width="617" height="441" alt="image" src="https://github.com/user-attachments/assets/20a82ac5-4b1a-4397-9472-ed8234ec043f" />
+
+- **Tela 12: Histórico de saúde**
+<img width="617" height="687" alt="image" src="https://github.com/user-attachments/assets/3c734e0d-5142-4edf-879f-944436c53498" />
+
+- **Tela 13: Alertas de campanha de vacinação**
+<img width="636" height="451" alt="image" src="https://github.com/user-attachments/assets/5a5d2829-2281-4078-90f7-7ec785abebf7" />
+
+Protótipo web completo no Figma: https://www.figma.com/design/FkAX4924u4wPcZiQU1MtWD/Prot%C3%B3tipo-Carteirinha-Digital-Infantil?node-id=129-1201&t=1c88XwzU06cCS9wr-1
 
 ### 6.2. Wireframes Web:
-[Insira aqui os esboços que demonstram visualmente os layouts desktop, explicando onde haverá consumo assíncrono das APIs mapeadas]
+
+- 1. Login:
+Ao preencher os dados e clicar em "Entrar", o sistema consulta a API de autenticação. Se a senha estiver errada, a mensagem de erro aparece na tela imediatamente, sem a página piscar ou recarregar.
+
+- 2. Tela inicial:
+Assim que o profissional entra no sistema, a tela chama a API para buscar e exibir os números atualizados do dia, como "crianças atendidas hoje" e "autorizações pendentes".
+
+- 3. Buscar criança:
+Ao digitar o CPF e clicar em "buscar", a API é consultada e o card com os dados da criança (nome, idade, responsável) aparece na mesma hora na tela.
+
+- 4. Solicitar autorização:
+Se o acesso estiver bloqueado, o sistema usa uma API para enviar um aviso direto para o aplicativo do responsável. A tela fica aguardando e se destrava sozinha assim que o responsável aprovar pelo celular, sem o profissional precisar atualizar a página.
+
+- 5. Salvar registros (Vacinas, Crescimento, Triagens e Marcos):
+Em todas as telas de prontuário, ao preencher um formulário e clicar em "salvar registro", a API envia as informações para o banco de dados. O prontuário da criança é atualizado na hora com o novo dado. 
+
+- 6. Alertas de Campanha:
+Após configurar a mensagem de vacinação e clicar em "enviar alerta", a API faz o disparo das mensagens (App/SMS) nos bastidores, deixando a tela livre para o profissional continuar trabalhando.
+
+- 7. Meu Perfil:
+Ao alterar dados de contato e clicar em "Salvar", a API atualiza o cadastro e as novas informações já mudam na tela instantaneamente.
+
 
 ---
 
