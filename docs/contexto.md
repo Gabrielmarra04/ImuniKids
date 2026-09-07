@@ -145,6 +145,12 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 
 ## 2.2. Diagrama de Casos de Uso
+
+<img width="3860" height="2372" alt="Diagrama de casos de uso ImuniKids (3)" src="https://github.com/user-attachments/assets/0f5d22a7-7e4f-4910-a424-47701aed56fe" />
+
+Diagrama de casos de uso disponível aqui: https://lucid.app/lucidchart/270ee7f4-7e9d-4348-975c-b6ea42d23568/edit?viewport_loc=-1313%2C-468%2C3960%2C2015%2C0_0&invitationId=inv_2c14f0d7-cc25-42d8-9652-49b2e38c0a78
+
+
 ---
 
 # 3. Catálogo de Serviços Web
