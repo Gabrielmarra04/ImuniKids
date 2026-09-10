@@ -35,7 +35,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/backend/README.md) | [ ] |
-| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
+| **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificacao-avancada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 3.3](#33-seguranca-e-autorizacao) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
@@ -47,20 +47,120 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 1. Escopo e Objetivos do Backend
 
-[Insira aqui uma breve introdução descrevendo o papel e os objetivos técnicos do seu ecossistema de APIs de backend. Esclareça quais microserviços ou módulos compõem a solução, a escolha de tecnologias de desenvolvimento (SGBDs, frameworks) e o que se espera em termos de volumetria e capacidade transacional.]
+O backend do ImuniKids é a fonte dos dados de saúde da criança: uma API RESTful centralizada em ASP.NET Core 8 (C#), com persistência em MongoDB. Ela é consumida simultaneamente por dois clientes Flutter, sendo o aplicativo mobile do responsável e o painel web do Profissional da saúde, garantindo que qualquer atendimento registrado durante a consulta seja resgistrado e consistente para o responsável, cumprindo os Objetivos específicos definidos na Etapa 1.
+ 
+Tecnicamente, o backend é dividido em quatro módulos que espelham o Catálogo de Serviços Web:
+ 
+| Módulo | Responsabilidade | RFs Atendidos |
+| :--- | :--- | :---: |
+| **Identity** | Cadastro, login e emissão/validação de JWT de responsáveis e profissionais | `RF-101`, `RF-102` |
+| **Carteira e Prontuário Digital** | CRUD de crianças, vínculo com responsáveis, autorização de acesso do profissional | `RF-104`, `RF-112` |
+| **Registro de Vacinação e Atendimentos** | Vacinação, crescimento, triagens neonatais, marcos do desenvolvimento e anexos | `RF-103`, `RF-105`, `RF-107`, `RF-109`, `RF-110`, `RF-113` |
+| **Notificações e Alertas de Campanhas** | Notificações individuais (doses/consultas) e alertas de campanha em massa | `RF-106`, `RF-111` |
+ 
+Em termos de volumetria, o backend deve suportar por instância ao menos 100 usuários simultâneos sem degradação (`RNF-205`) e responder requisições de leitura do cartão digital em menos de 2s (`RNF-201`). 
 
 ---
 
 # 2. Modelagem da Aplicação e Arquitetura de Dados
 
-*(Esta seção atende diretamente à rubrica **H35b**)*
-
 ## 2.1. Schema e Diagrama Entidade-Relacionamento
 
-[Insira aqui o detalhamento lógico de banco de dados por meio de tabelas, relacionamentos, chaves primárias e estrangeiras. Também deve ser incluído o DER (Diagrama Entidade-Relacionamento) ou script de migração schema DDls.]
 
 ```
-[Insira o Diagrama de Classes, DER ou representação lógica das entidades aqui]
+// Coleção: usuarios
+{
+  "_id": ObjectId,
+  "tipoUsuario": "responsavel",
+  "nomeCompleto": String,
+  "email": String, 
+  "senhaHash": String,
+  "criadoEm": ISODate
+}
+
+// Coleção: "profissional",
+{
+  "_id": ObjectId,
+  "cnes": String,
+  "senhaHash": String,
+  "nome": String,
+  "criadoEm": ISODate
+}
+
+// Coleção: criancas 
+{
+  "_id": ObjectId,
+  "nomeCompleto": String,
+  "dataNascimento": ISODate,
+  "sexo": String,
+  "cpf": String, 
+  "alergia": String,
+  "responsaveis": [ObjectId], 
+
+  "vacinacoes": [
+    { "_id": ObjectId, "vacina": String, "dataAplicacao": ISODate,
+      "lote": String, "dose": String, "profissionalId": ObjectId }
+  ],
+  "crescimento": [
+    { "_id": ObjectId, "dataConsulta": ISODate, "peso": Number,
+      "altura": Number, "perimetroCefalico": Number, "profissionalId": ObjectId }
+  ],
+  "triagemNeonatal": {
+    "testePezinho": String, "testeOrelhinha": String, "testeOlhinho": String,
+    "testeCoracaozinho": String, "testeLinguinha": String,
+    "dataRealizacao": ISODate, "profissionalId": ObjectId
+  },
+  "marcosDesenvolvimento": [
+    { "_id": ObjectId, "faixaEtaria": String, "dataAvaliacao": ISODate,
+      "marcosAtingidos": Boolean, "observacoes": String, "profissionalId": ObjectId }
+  ],
+  "anexos": [
+    { "_id": ObjectId, "nomeArquivo": String, "tipoArquivo": String,
+      "urlArmazenamento": String, "enviadoPor": ObjectId, "dataUpload": ISODate }
+  ],
+  "autorizacoesAcesso": [
+    { "_id": ObjectId, "profissionalId": ObjectId,
+      "status": "pendente" | "aprovado" | "negado",
+      "dataSolicitacao": ISODate, "dataResposta": ISODate }
+  ]
+}
+
+// Coleção: calendarioVacinal 
+{
+  "_id": ObjectId,
+  "vacina": String,
+  "doses": [ { "numeroDose": String, "idadeRecomendadaDias": Number } ]
+}
+
+// Coleção: marcosReferencia
+{
+  "_id": ObjectId,
+  "faixaEtaria": String,
+  "marcosEsperados": [String]
+}
+
+// Coleção: notificacoes
+{
+  "_id": ObjectId,
+  "responsavelId": ObjectId,
+  "criancaId": ObjectId,
+  "tipo": String,
+  "mensagem": String,
+  "data": ISODate,
+  "lida": Boolean
+}
+
+// Coleção: alertasCampanha
+{
+  "_id": ObjectId,
+  "criadoPor": ObjectId,
+  "unidadeSaudeId": ObjectId,
+  "titulo": String,
+  "mensagem": String,
+  "dataEnvio": ISODate,
+  "status": "rascunho" | "enviado"
+}
+
 ```
 
 ## 2.2. Integração e Infraestrutura Distribuída
