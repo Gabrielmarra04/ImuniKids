@@ -195,14 +195,10 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 # 5. Especificação de Contratos de APIs
 
-*(Esta seção atende diretamente à rubrica **H36a**)*
-
-[Definição formal dos endpoints chaves de comunicação que servirão para o desenvolvimento na Etapa 2.]
-
 ### Endpoint 1: Autenticação de Usuário (/auth/login)
 
 - **Método**: `POST`
-- **Objetivo**: Permitir a autenticação de responsáveis e profissionais de saúde no sistema.
+- **Objetivo**: Permitir a autenticação de responsáveis no sistema.
 - **Payload de Requisição**:
   ```json
   {
@@ -218,6 +214,24 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "expiraEm": "2026-09-01T22:00:00Z"
   }
   ```
+
+  - **Método**: `POST`
+- **Objetivo**: Permitir a autenticação de profissionais de saúde no sistema.
+- **Payload de Requisição**:
+  ```json
+  {
+     "CNES": "123456789",
+     "senha": "123456"
+  }
+  ```
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "token": "jwt-token",
+     "tipoUsuario": "profissional",
+     "expiraEm": "2026-09-01T22:00:00Z"
+  }
+  ```
 - **Códigos de Resposta**:
 
 200 OK: autenticação realizada com sucesso.
@@ -225,6 +239,8 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 400 Bad Request: dados da requisição inválidos ou incompletos.
 
 401 Unauthorized: e-mail ou senha incorretos.
+
+
 
 ### Endpoint 2: Cadastro de Criança (/crianca)
 
@@ -235,7 +251,9 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
   {
      "nomeCompleto": "Nome da Criança",
      "dataNascimento": "2020-05-10",
-     "cidade": "Belo Horizonte",
+     "sexo": "masculino",
+     "cpf": "123.345.567-89",
+     "alergia": "lactose",
      "responsaveis": [
       "responsavelId"
     ]
@@ -247,7 +265,9 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "id": "criancaId",
      "nomeCompleto": "Nome da Criança",
      "dataNascimento": "2020-05-10",
-     "cidade": "Belo Horizonte",
+     "sexo": "masculino",
+     "cpf": "123.345.567-89",
+     "alergia": "lactose",
      "responsaveis": [
        "responsavelId"
     ]
@@ -275,9 +295,10 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
   {
      "id": "criancaId",
      "nomeCompleto": "Nome da Criança",
-     "sexo": "Feminino",
      "dataNascimento": "2020-05-10",
-     "cidade": "Belo Horizonte",
+     "sexo": "masculino",
+     "cpf": "123.345.567-89",
+     "alergia": "lactose",
      "responsaveis": [
        {
          "id": "responsavelId",
