@@ -163,6 +163,9 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
 
 ```
 
+<img width="3754" height="1454" alt="imunikids-der (2)" src="https://github.com/user-attachments/assets/ef3fb434-4955-4002-807d-35347847cba6" />
+
+
 ## 2.2. Integração e Infraestrutura Distribuída
 
 [Descreva como a sua arquitetura backend gerencia concorrência e escalabilidade física. Por exemplo: pool de conexões com banco de dados, divisão em microsserviços, tratamento de chamadas síncronas/assíncronas ou persistências distribuídas (como cache Redis, clusterização, mensageria via RabbitMQ).]
