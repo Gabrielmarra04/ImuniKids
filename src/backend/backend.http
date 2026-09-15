@@ -1,6 +1,19 @@
 @backend_HostAddress = http://localhost:5149
 
-GET {{backend_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{backend_HostAddress}}/api/v1/auth/profissional/consulta-cns
+Content-Type: application/json
+
+{
+  "cns": "700406463990141"
+}
+
+###
+
+POST {{backend_HostAddress}}/api/v1/auth/profissional/consulta-cns
+Content-Type: application/json
+
+{
+  "cns": "123"
+}
 
 ###
