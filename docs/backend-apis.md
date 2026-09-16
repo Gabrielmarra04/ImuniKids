@@ -81,7 +81,7 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
 // Coleção: "profissional",
 {
   "_id": ObjectId,
-  "cnes": String,
+  "cns": String,
   "senhaHash": String,
   "nome": String,
   "criadoEm": ISODate
