@@ -121,17 +121,16 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | :---: | :--- | :---: | :---: | :---: |
 | `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web | Alta | `H37a` |
 | `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel | Alta | `H38a` |
-| `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Móvel | Alta | `H36a` |
-| `RF-104` | o Sistema deve exibir ao responsável o histórico completo de vacinas aplicadas da criança | Móvel | Alta | `H37a` |
-| `RF-105` | Calcular e expor a data prevista da próxima dose de vacina de cada criança, com base no calendário do PNI | API/Backend | Alta | `H36a` |
-| `RF-106` | Notificar o responsável sobre vacinas ou consultas próximas do prazo ou em atraso  | Móvel | Alta | `H36a` |
-| `RF-107` | Permitir que o profissional registre dados de crescimento (peso, altura, perímetro cefálico) em cada consulta  | WEB | Alta | `H36a` |
-| `RF-108` | Exibir ao responsável a evolução do crescimento da criança de forma gráfica (Peso, Altura, IMC, Perímetro cefálico) | Móvel | Alta | `H36a` |
-| `RF-109` | Permitir ao responsável o registro do resultado das triagens neonatais (pezinho, orelhinha, olhinho, coraçãozinho, linguinha) | Móvel | Alta | `H36a` |
-| `RF-110` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Web | Alta | `H37a`|
-| `RF-111` | Permitir criar alertas personalizados para campanhas de vacinas	| Web | Média | `H36a`|
-| `RF-112` | Permitir que o Profissional da saúde visualize dados sensíveis dos menores apenas com a permissão do responsável, mediante liberação dos dados | Móvel | Alta | `H36a` |
-| `RF-113` | Permitir ao Responsável adicionar anexos vinculado a criança | Móvel | Alta | `H36a` |
+| `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Móvel/WEB/API | Alta | `H36a` |
+| `RF-104` | o Sistema deve exibir ao responsável o histórico completo de vacinas aplicadas da criança | Móvel/WEB/API | Alta | `H37a` |
+| `RF-105` | Calcular e expor a data prevista da próxima dose de vacina de cada criança, com base no calendário do PNI | Móvel/WEB/API | Alta | `H36a` |
+| `RF-106` | Notificar o responsável sobre vacinas ou consultas próximas do prazo ou em atraso  | Móvel/WEB/API | Alta | `H36a` |
+| `RF-107` | Permitir que o profissional registre dados de crescimento (peso, altura, perímetro cefálico) em cada consulta  | Móvel/WEB/API | Alta | `H36a` |
+| `RF-108` | Exibir ao responsável a evolução do crescimento da criança de forma gráfica (Peso, Altura, IMC, Perímetro cefálico) | Móvel/WEB/API | Alta | `H36a` |
+| `RF-109` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Móvel/WEB/API | Alta | `H37a`|
+| `RF-110` | Permitir criar alertas personalizados para campanhas de vacinas	| Móvel/WEB/API | Média | `H36a`|
+| `RF-111` | Permitir que o Profissional da saúde visualize dados sensíveis dos menores apenas com a permissão do responsável, mediante liberação dos dados | Móvel/WEB/API | Alta | `H36a` |
+| `RF-112` | Permitir ao Responsável adicionar anexos/Documentos vinculado a criança | Móvel/WEB/API | Alta | `H36a` |
 
 ### Requisitos Não Funcionais (RNF)
 
