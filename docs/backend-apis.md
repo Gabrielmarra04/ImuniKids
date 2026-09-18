@@ -105,18 +105,13 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
     { "_id": ObjectId, "dataConsulta": ISODate, "peso": Number,
       "altura": Number, "perimetroCefalico": Number, "profissionalId": ObjectId }
   ],
-  "triagemNeonatal": {
-    "testePezinho": String, "testeOrelhinha": String, "testeOlhinho": String,
-    "testeCoracaozinho": String, "testeLinguinha": String,
-    "dataRealizacao": ISODate, "profissionalId": ObjectId
-  },
   "marcosDesenvolvimento": [
     { "_id": ObjectId, "faixaEtaria": String, "dataAvaliacao": ISODate,
       "marcosAtingidos": Boolean, "observacoes": String, "profissionalId": ObjectId }
   ],
   "anexos": [
-    { "_id": ObjectId, "nomeArquivo": String, "tipoArquivo": String,
-      "urlArmazenamento": String, "enviadoPor": ObjectId, "dataUpload": ISODate }
+    { "_id": ObjectId, "nomeArquivo": String, "descricaoAnexo" : String,
+      "enviadoPor": ObjectId, "dataUpload": ISODate }
   ],
   "autorizacoesAcesso": [
     { "_id": ObjectId, "profissionalId": ObjectId,
@@ -163,7 +158,7 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
 
 ```
 
-<img width="3754" height="1454" alt="imunikids-der (2)" src="https://github.com/user-attachments/assets/ef3fb434-4955-4002-807d-35347847cba6" />
+<img width="3477" height="1421" alt="imunikids-der" src="https://github.com/user-attachments/assets/e9774580-4467-4e72-a552-43fed16e41ec" />
 
 
 ## 2.2. Integração e Infraestrutura Distribuída
