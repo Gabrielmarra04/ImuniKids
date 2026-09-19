@@ -119,7 +119,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 | ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
-| `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web | Alta | `H37a` |
+| `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web/API | Alta | `H37a` |
 | `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel | Alta | `H38a` |
 | `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Móvel/WEB/API | Alta | `H36a` |
 | `RF-104` | o Sistema deve exibir ao responsável o histórico completo de vacinas aplicadas da criança | Móvel/WEB/API | Alta | `H37a` |
@@ -176,7 +176,8 @@ Diagrama de casos de uso disponível aqui: https://lucid.app/lucidchart/270ee7f4
 
 ## 4.1. Diagrama de Arquitetura
 
-<img width="1552" height="1122" alt="Diagrama sem nome(3)" src="https://github.com/user-attachments/assets/27aeac14-59b1-4574-b586-efc69c5d2e1e" />
+ <img width="1892" height="1502" alt="Segundo Diagrama de Arquitetura" src="https://github.com/user-attachments/assets/06ae4094-8aeb-4cb3-986d-73b6ee7f24ef" />
+
 
 
 ---
