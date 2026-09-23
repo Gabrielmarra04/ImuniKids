@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: imunikids-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: imunikids
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    container_name: imunikids-api
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      ConnectionStrings__MongoDb: "mongodb://admin:admin123@mongo:27017/imunikids?authSource=admin"
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "5050:8080"
+
+volumes:
+  mongo_data:
