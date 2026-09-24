@@ -19,3 +19,11 @@ Para manter a organização e a qualidade do projeto, garanta que:
 2. **Setup do Projeto**: `[npm install | dotnet restore]`
 3. **Execução**: `[npm run dev | dotnet run]`
 4. **Testes**: `[npm run test | dotnet test]`
+
+PONTOS IMPORTANTES *
+
+Sincronizar o repositório: Eles devem realizar um `git pull` (ou sincronizar a branch pelo Visual Studio) para baixar o arquivo `global.json` atualizado.
+
+Instalar a versão correta do SDK: Como o `global.json` agora exige a versão `8.0.418`, qualquer colega que não tenha essa versão exata instalada na máquina receberá o mesmo erro que você estava enfrentando ao tentar rodar a aplicação. Eles precisarão baixar o SDK `8.0.418` diretamente do site da Microsoft.
+
+Limpar e restaurar o projeto: Após a instalação, eles devem abrir o terminal na pasta do projeto e executar `dotnet clean` seguido de `dotnet restore` para limpar o cache de compilações antigas e garantir que o ambiente local deles reconheça o novo SDK.
