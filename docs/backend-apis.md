@@ -38,7 +38,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Todos] | `All` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificacao-avancada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Melquizedeque .S Lobo] | `zdekdev` | `📝 Em Progresso` | [Seção 3.3](#33-seguranca-e-autorizacao) | [ ] |
-| **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Thais] | `thaislellis` | `📝 Em Progresso` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
+| **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Thais] | `thaislellis` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Luiz Felipe] | `felipeliquer` | `⌛ Não Iniciado` | [Seção 4.0](#4-estrategia-e-relatorio-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [João] | `joaomacedo02` | `📝 Em Progresso` | [Seção 5.1](#51-conteinerizacao-de-servicos) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nathaliene] | `Nathaliene` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
@@ -163,9 +163,111 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
 
 ## 2.2. Integração e Infraestrutura Distribuída
 
-[Descreva como a sua arquitetura backend gerencia concorrência e escalabilidade física. Por exemplo: pool de conexões com banco de dados, divisão em microsserviços, tratamento de chamadas síncronas/assíncronas ou persistências distribuídas (como cache Redis, clusterização, mensageria via RabbitMQ).]
+### Implementação atual
 
----
+O backend do ImuniKids utiliza uma camada específica para comunicação com serviços externos, atualmente implementada para integração com os serviços DATASUS/CNES. A comunicação é realizada por meio de `HttpClient`, encapsulado pela interface `IDatasusCnesClient` e sua implementação `DatasusCnesClient`.
+
+### 2.2.1. Arquitetura da Integração com Serviços Externos
+
+O backend do ImuniKids possui uma integração com serviços externos do DATASUS/CNES para consulta de informações relacionadas a profissionais de saúde e seus vínculos com estabelecimentos.
+A integração é realizada pela API ASP.NET Core 8 por meio de um cliente HTTP dedicado (`DatasusCnesClient`), abstraído pela interface `IDatasusCnesClient`.
+
+<img width="1981" height="794" alt="diagrama serviço externo DATASUS" src="https://github.com/user-attachments/assets/24640f13-37cc-422a-b19e-108eaf176115" />
+**Figura 1 — Arquitetura da integração com serviços externos do ImuniKids.**
+
+### 2.2.2. Serviços Externos Integrados
+
+O fluxo de comunicação segue a estrutura:
+Cliente Flutter → Controller → Service → Client HTTP → Serviço externo.
+
+O `AuthProfissionalController` disponibiliza o endpoint: `POST /api/v1/auth/profissional/consulta-cns`
+
+A requisição é encaminhada ao `ConsultaProfissionalService`, que realiza a validação do CNS e coordena as consultas aos serviços externos.
+
+### 2.2.3. Cliente HTTP e Abstração da Integração
+
+A comunicação externa é encapsulada pelas classes `IDatasusCnesClient` e `DatasusCnesClient`.
+A interface `IDatasusCnesClient` define as operações disponíveis para a integração:
+
+- `BuscarProfissionaisPorCnsAsync`;
+- `BuscarDetalheProfissionalAsync`;
+- `BuscarEstabelecimentoAsync`.
+
+A implementação `DatasusCnesClient` utiliza `HttpClient` para realizar as requisições HTTP e desserializa as respostas JSON para os Models específicos da integração.
+Essa separação mantém a implementação da comunicação HTTP isolada da lógica de negócio presente no `ConsultaProfissionalService`.
+
+### 2.2.4. Fluxo de Consulta do Profissional
+
+A consulta inicia-se no endpoint `POST /api/v1/auth/profissional/consulta-cns`.
+O `ConsultaProfissionalService` realiza as seguintes etapas:
+
+1. Normaliza o CNS recebido.
+2. Valida o número utilizando `CnsValidator`.
+3. Consulta os profissionais correspondentes ao CNS no serviço CNES.
+4. Obtém o identificador do profissional encontrado.
+5. Consulta os detalhes do profissional.
+6. Obtém seus vínculos profissionais.
+7. Consulta informações dos estabelecimentos associados aos vínculos, quando o enriquecimento estiver habilitado.
+8. Mapeia os dados recebidos para o DTO de resposta da aplicação.
+9. Retorna o resultado ao controller.
+
+### 2.2.5. Modelos de Dados da Integração
+As respostas dos serviços externos são representadas por Models específicos no namespace `Models.Datasus`.
+`ProfissionalCnes` representa os dados básicos retornados pela consulta de profissionais.
+`ProfissionalCnesDetalhe` representa os dados detalhados do profissional e contém a coleção de `VinculoCnes`.
+`VinculoCnes` representa os vínculos do profissional com estabelecimentos de saúde, incluindo informações como CNES, CBO, município, UF, tipo de vínculo e carga horária.
+`EstabelecimentoCnes` representa os dados complementares dos estabelecimentos obtidos pelo serviço de Dados Abertos da Saúde.
+Os Models utilizam `JsonPropertyName` para mapear os nomes das propriedades recebidas nos documentos JSON externos para as propriedades utilizadas no código C#.
+
+### 2.2.6. Enriquecimento dos Dados dos Estabelecimentos
+
+Após obter os vínculos do profissional, o `ConsultaProfissionalService` pode realizar uma segunda etapa de consulta para obter informações complementares dos estabelecimentos.
+Esse comportamento é controlado pela configuração `EnriquecerEstabelecimentos`.
+Quando habilitado, os códigos CNES presentes nos vínculos são identificados e utilizados para consultar os respectivos estabelecimentos no serviço de Dados Abertos da Saúde.
+As consultas são realizadas de forma assíncrona e aguardadas por meio de `Task.WhenAll`.
+As informações retornadas são utilizadas para determinar a situação da unidade e complementar a resposta apresentada ao cliente.
+
+### 2.2.7. Comunicação Assíncrona e Concorrência
+
+As operações de comunicação externa utilizam métodos assíncronos baseados em `Task` e `async/await`.
+O `CancellationToken` é propagado desde o controller até o cliente HTTP, permitindo o cancelamento das operações quando necessário.
+Quando existem múltiplos estabelecimentos associados aos vínculos de um profissional, as consultas são preparadas de forma concorrente e aguardadas por meio de `Task.WhenAll`.
+Essa abordagem evita que cada consulta de estabelecimento dependa da conclusão sequencial da consulta anterior.
+
+### 2.2.8. Resiliência e Tratamento de Falhas
+
+O cliente HTTP é registrado por meio do mecanismo de `HttpClientFactory` e utiliza `AddStandardResilienceHandler()`.
+A camada de serviço trata falhas relacionadas à comunicação e ao processamento das respostas externas, incluindo:
+
+- `HttpRequestException`;
+- `TaskCanceledException`;
+- `TimeoutRejectedException`;
+- `JsonException`.
+
+Quando o serviço externo não pode ser consultado, o resultado é convertido para o estado `DatasusIndisponivel`, e o controller retorna `503 Service Unavailable` ao cliente.
+Esse comportamento evita que uma indisponibilidade do serviço externo seja apresentada como erro interno não tratado da API.
+
+### 2.2.9. Ponto de Entrada e Gateway
+
+A implementação atual não possui um componente de API Gateway dedicado.
+Os clientes da aplicação acessam diretamente a API ASP.NET Core, que funciona como ponto de entrada das requisições.
+A integração com os serviços externos é realizada internamente pela camada de Services por meio do cliente `IDatasusCnesClient`/`DatasusCnesClient`.
+A adoção futura de um Gateway dedicado não faz parte da implementação atualmente apresentada.
+
+### Diretrizes para novas integrações
+
+Recomendações para futuras integrações com serviços externos:
+
+- **Isolamento da comunicação externa:** cada serviço externo deve possuir um cliente próprio, evitando chamadas HTTP diretamente nos Controllers.
+- **Abstração por interfaces:** clientes externos devem ser acessados por interfaces, facilitando testes, manutenção e substituição da implementação.
+- **Configuração externa:** URLs, credenciais, flags e demais parâmetros devem permanecer em configuração, não diretamente no código.
+- **Comunicação assíncrona:** chamadas HTTP devem utilizar `async/await` e `CancellationToken`.
+- **Resiliência:** integrações externas devem possuir mecanismos de tratamento de falhas, timeout, indisponibilidade e tentativas de recuperação quando apropriado.
+- **Tratamento de erros:** falhas de serviços externos devem ser convertidas em respostas controladas pela API, evitando expor detalhes internos ao cliente.
+- **Separação de responsabilidades:** o Controller deve cuidar da entrada/saída HTTP; o Service deve coordenar a regra de negócio; o Client deve cuidar da comunicação externa.
+- **Concorrência:** quando houver múltiplas chamadas independentes, elas podem ser executadas concorrentemente quando isso reduzir o tempo total da operação.
+- **Mapeamento de modelos:** os modelos recebidos de APIs externas devem ser separados dos DTOs expostos pela API do ImuniKids.
+- **Observabilidade:** chamadas externas devem possuir logs suficientes para identificar falhas e problemas de integração, sem registrar dados sensíveis desnecessariamente.
 
 # 3. Especificação Avançada de Endpoints
 
