@@ -5,7 +5,7 @@ bin/
 obj/
 .vs/
 
-# Arquivos de usu·rio do Visual Studio
+# Arquivos de usu√°rio do Visual Studio
 *.user
 *.suo
 *.userosscache
@@ -39,7 +39,7 @@ Thumbs.db
 
 # Segredos locais (nunca versionar)
 appsettings.Development.json
-appsettings.*.local.json
+
 
 # =========================
 # Testes / Cobertura
