@@ -54,8 +54,6 @@ builder.Services.AddHttpClient<IDatasusCnesClient, DatasusCnesClient>(client =>
 builder.Services.AddSingleton<CnsValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
-builder.Services.AddScoped<AuthService>();
-builder.Services.AddScoped<CriancaService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]

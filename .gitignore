@@ -37,10 +37,6 @@ Thumbs.db
 # =========================
 *.log
 
-# Segredos locais (nunca versionar)
-appsettings.Development.json
-
-
 # =========================
 # Testes / Cobertura
 # =========================
