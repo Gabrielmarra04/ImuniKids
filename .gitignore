@@ -36,3 +36,20 @@ Thumbs.db
 # Logs
 # =========================
 *.log
+
+# Segredos locais (nunca versionar)
+appsettings.Development.json
+appsettings.*.local.json
+
+# =========================
+# Testes / Cobertura
+# =========================
+TestResults/
+*.trx
+coverage/
+*.coverage
+
+# =========================
+# JetBrains Rider (se algum colega usar)
+# =========================
+.idea/
