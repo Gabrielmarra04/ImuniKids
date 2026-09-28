@@ -49,3 +49,8 @@ coverage/
 # JetBrains Rider (se algum colega usar)
 # =========================
 .idea/
+
+# =========================
+# Segredos locais
+# =========================
+.env

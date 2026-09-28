@@ -21,7 +21,8 @@ services:
     depends_on:
       - mongo
     environment:
-      ConnectionStrings__MongoDb: "mongodb://admin:admin123@mongo:27017/imunikids?authSource=admin"
+      MongoDb__ConnectionString: "mongodb://admin:admin123@mongo:27017/imunikids?authSource=admin"
+      Jwt__SecretKey: "${JWT_SECRET_KEY:?defina JWT_SECRET_KEY no arquivo .env (veja .env.example)}"
       ASPNETCORE_ENVIRONMENT: Development
     ports:
       - "5050:8080"
