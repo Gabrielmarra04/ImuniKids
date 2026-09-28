@@ -1,6 +1,7 @@
 using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.Models;
 using Microsoft.Extensions.Options;
+using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Driver;
 
 namespace ImuniKids.Backend.Data;
@@ -8,6 +9,21 @@ namespace ImuniKids.Backend.Data;
 public sealed class MongoDbContext
 {
     private readonly IMongoDatabase _database;
+
+    static MongoDbContext()
+    {
+        var convencoes = new ConventionPack
+        {
+            new CamelCaseElementNameConvention(),
+            new IgnoreExtraElementsConvention(true),
+            new IgnoreIfNullConvention(true)
+        };
+
+        ConventionRegistry.Register(
+            "ImuniKids",
+            convencoes,
+            tipo => tipo.Namespace?.StartsWith("ImuniKids.Backend.Models") == true);
+    }
 
     public MongoDbContext(IOptions<MongoDbSettings> settings)
     {
