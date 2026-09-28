@@ -1,6 +1,7 @@
 using ImuniKids.Backend.Clients;
 using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.Data;
+using ImuniKids.Backend.Middleware;
 using ImuniKids.Backend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -85,6 +86,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
