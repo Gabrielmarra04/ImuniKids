@@ -11,19 +11,51 @@ Para manter a organização e a qualidade do projeto, garanta que:
 2. Não sejam utilizados dados estáticos ou JSONs simulados ("mocado") nas lógicas de resposta, as requisições devem persistir e consultar em seu Banco de Dados distribuído.
 3. Seus arquivos de testes unitários ou de integração residam nesta pasta.
 
-## 🛠️ Como Executar a Aplicação (Preencher)
+## 🛠️ Como Executar a Aplicação
 
-*[Estudantes: substituam esta seção pelas instruções reais de compilação, execução e testes do backend]*
+### 1. Requisitos prévios
 
-1. **Requisitos Prévios**: [Instalar Node.js, .NET SDK, etc]
-2. **Setup do Projeto**: `[npm install | dotnet restore]`
-3. **Execução**: `[npm run dev | dotnet run]`
-4. **Testes**: `[npm run test | dotnet test]`
+- **.NET SDK 8.0.418** (versão fixada no [`global.json`](../../global.json) da raiz do repositório). Se a sua máquina não tiver essa versão, o `dotnet` acusa erro de SDK; baixe-a no site da Microsoft.
+- **MongoDB**: ainda não é necessário para a API subir, mas será para os endpoints que gravam dados. Veja a seção [MongoDB local](#mongodb-local).
 
-PONTOS IMPORTANTES *
+### 2. Setup do projeto
 
-Sincronizar o repositório: Eles devem realizar um `git pull` (ou sincronizar a branch pelo Visual Studio) para baixar o arquivo `global.json` atualizado.
+Sincronize o repositório (`git pull`) e, dentro de `src/backend`:
 
-Instalar a versão correta do SDK: Como o `global.json` agora exige a versão `8.0.418`, qualquer colega que não tenha essa versão exata instalada na máquina receberá o mesmo erro que você estava enfrentando ao tentar rodar a aplicação. Eles precisarão baixar o SDK `8.0.418` diretamente do site da Microsoft.
+```bash
+dotnet clean
+dotnet restore
+```
 
-Limpar e restaurar o projeto: Após a instalação, eles devem abrir o terminal na pasta do projeto e executar `dotnet clean` seguido de `dotnet restore` para limpar o cache de compilações antigas e garantir que o ambiente local deles reconheça o novo SDK.
+### 3. Configurar o segredo do JWT (uma vez por máquina)
+
+A chave que assina os tokens JWT **não fica no Git**. Cada pessoa cria a sua, na própria máquina, com os *user-secrets* do .NET. Sem isso a API não sobe e exibe `Configuração 'Jwt:SecretKey' não foi definida`.
+
+**PowerShell** (na raiz do repositório):
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$key = ($bytes | ForEach-Object { $_.ToString("x2") }) -join ""
+dotnet user-secrets set "Jwt:SecretKey" $key --project src/backend
+```
+
+
+Para conferir que ficou salvo (o valor aparece no terminal, não compartilhe a saída):
+
+```bash
+dotnet user-secrets list --project src/backend
+```
+
+O `--project src/backend` permite rodar o comando de qualquer pasta. Issuer, Audience e tempo de expiração do token não são segredo e ficam no `appsettings.json`.
+
+### 4. Execução
+
+Dentro de `src/backend`:
+
+```bash
+dotnet run --launch-profile http
+```
+
+- Swagger: <http://localhost:5149/swagger>
+- Perfil `https` (`dotnet run --launch-profile https`): <https://localhost:7150/swagger>. Se o navegador reclamar do certificado, rode uma vez `dotnet dev-certs https --trust`.
