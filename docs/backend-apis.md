@@ -54,9 +54,9 @@ Tecnicamente, o backend é dividido em quatro módulos que espelham o Catálogo 
 | Módulo | Responsabilidade | RFs Atendidos |
 | :--- | :--- | :---: |
 | **Identity** | Cadastro, login e emissão/validação de JWT de responsáveis e profissionais | `RF-101`, `RF-102` |
-| **Carteira e Prontuário Digital** | CRUD de crianças, vínculo com responsáveis, autorização de acesso do profissional | `RF-104`, `RF-112` |
-| **Registro de Vacinação e Atendimentos** | Vacinação, crescimento, triagens neonatais, marcos do desenvolvimento e anexos | `RF-103`, `RF-105`, `RF-107`, `RF-109`, `RF-110` |
-| **Notificações e Alertas de Campanhas** | Notificações individuais (doses/consultas) e alertas de campanha em massa | `RF-106`, `RF-111` |
+| **Carteira e Prontuário Digital** | CRUD de crianças, vínculo com responsáveis, autorização de acesso do profissional | `RF-104`, `RF-111`, `RF-112` |
+| **Registro de Vacinação e Atendimentos** | Vacinação, crescimento, marcos do desenvolvimento e anexos | `RF-103`, `RF-105`, `RF-107`, `RF-109`, `RF-110` |
+| **Notificações e Alertas de Campanhas** | Notificações individuais (doses/consultas) e alertas de campanha em massa | `RF-106` |
  
 Em termos de volumetria, o backend deve suportar por instância ao menos 100 usuários simultâneos sem degradação (`RNF-205`) e responder requisições de leitura do cartão digital em menos de 2s (`RNF-201`). 
 

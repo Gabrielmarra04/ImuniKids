@@ -72,7 +72,7 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 
 Os primeiros anos de vida são um período crítico para a saúde da criança: é quando se concentra a maior parte do calendário vacinal, quando o crescimento físico é mais acelerado e quando se consolidam os marcos do desenvolvimento neuropsicomotor (habilidades motoras, cognitivas, de linguagem e sociais que servem de referência para identificar precocemente eventuais atrasos ou necessidades de intervenção). No Brasil, esse acompanhamento é historicamente registrado na Caderneta de Saúde da Criança, documento físico que reúne o histórico vacinal, os dados de crescimento e os resultados das triagens neonatais (testes do pezinho, olhinho, orelhinha, coraçãozinho e linguinha) realizados já na primeira semana de vida.
 
-A “Carteira Infantil Digital” nasce da proposta de digitalizar esse acompanhamento, aproximando famílias e profissionais de saúde por meio de dois canais integrados: um aplicativo mobile, onde o responsável consulta o histórico completo da criança e recebe lembretes sobre vacinas e consultas próximas, e um painel web, utilizado pelos postos de saúde para registrar cada atendimento, vacinação, crescimento, triagens neonatais e marcos do desenvolvimento. Este documento apresenta a especificação técnica inicial desse sistema, desenvolvido como projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas, utilizando C# no backend, Flutter no frontend (Web e Mobile) e MongoDB como banco de dados.
+A “Carteira Infantil Digital” nasce da proposta de digitalizar esse acompanhamento, aproximando famílias e profissionais de saúde por meio de dois canais integrados: um aplicativo mobile, onde o responsável consulta o histórico completo da criança e recebe lembretes sobre vacinas e consultas próximas, e um painel web, utilizado pelos postos de saúde para registrar cada atendimento, vacinação, crescimento e marcos do desenvolvimento. Este documento apresenta a especificação técnica inicial desse sistema, desenvolvido como projeto acadêmico do curso de Análise e Desenvolvimento de Sistemas, utilizando C# no backend, Flutter no frontend (Web e Mobile) e MongoDB como banco de dados.
 
 ## 1.1. Problema, Objetivos e Justificativa
 
@@ -80,12 +80,12 @@ A “Carteira Infantil Digital” nasce da proposta de digitalizar esse acompanh
 O acompanhamento da saúde da criança nos primeiros anos de vida, em especial o cumprimento do calendário vacinal, o monitoramento do crescimento e dos marcos do desenvolvimento neuropsicomotor, depende no modelo atual, quase inteiramente do cartão de vacinação físico e do prontuário em papel mantido pelo posto de saúde.
   
 ### Objetivo Geral
-Desenvolver uma solução distribuída (Web e Mobile) que digitalize o acompanhamento da saúde da criança de 0 a 9 anos, integrando o registro de vacinação, crescimento, triagens neonatais e marcos do desenvolvimento neuropsicomotor entre os postos de saúde e os responsáveis pela criança.
+Desenvolver uma solução distribuída (Web e Mobile) que digitalize o acompanhamento da saúde da criança de 0 a 9 anos, integrando o registro de vacinação, crescimento e marcos do desenvolvimento neuropsicomotor entre os postos de saúde e os responsáveis pela criança.
 
 #### Objetivos Críticos Específicos 
   1. Prover uma API RESTful centralizada (C#) que sirva de fonte única de dados para os clientes Web e Mobile, garantindo que qualquer registro feito pelo posto de saúde seja refletido de forma consistente e íntegra no aplicativo do responsável.
   2. Disponibilizar ao responsável, via aplicativo móvel (Flutter), o cadastro de suas crianças e o cartão digital da criança com histórico de vacinas, crescimento e desenvolvimento, incluindo notificações proativas sobre doses e consultas próximas.
-  3. Disponibilizar aos profissionais de saúde, via painel Web (Flutter Web) o registro de atendimentos (vacinação, crescimento, triagens neonatais e marcos do desenvolvimento) e a criação de alertas personalizados de campanhas de vacinação.
+  3. Disponibilizar aos profissionais de saúde, via painel Web (Flutter Web) o registro de atendimentos (vacinação, crescimento e marcos do desenvolvimento) e a criação de alertas personalizados de campanhas de vacinação.
   4. Garantir a integridade e a disponibilidade dos dados de saúde da criança por meio de um modelo de dados (MongoDB), calendário vacinal, tabela de marcos do desenvolvimento, registros operacionais por criança, permitindo a atualização de regras e calendários oficiais sem perda ou inconsistência do histórico já registrado. 
 
 ### Justificativa
@@ -103,7 +103,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 ### Persona 2: Rodrigo Figueiredo
 - **Perfil e Atitude**: 41 anos, técnico de enfermagem em uma UBS, atende entre 15 e 20 crianças por dia. Já utiliza sistemas do SUS (como o e-SUS) no trabalho, com familiaridade média/alta com tecnologia.
 - **Frustração**: repete o preenchimento de dados em múltiplos sistemas e formulários de papel; perde tempo localizando o histórico de crianças que trocaram de posto de referência.
-- **Como a Solução o Ajuda**: utiliza um painel web centralizado onde registra rapidamente vacina, crescimento, triagem ou marco do desenvolvimento em poucos cliques, com o histórico completo da criança sempre visível na tela de acordo com a permissão liberada pelo responsável.
+- **Como a Solução o Ajuda**: utiliza um painel web centralizado onde registra rapidamente vacina, crescimento ou marco do desenvolvimento em poucos cliques, com o histórico completo da criança sempre visível na tela de acordo com a permissão liberada pelo responsável.
 
 ### Mapa de Interesses dos Stakeholders:
 - **Stakeholders Diretos (Atores principais)**: responsáveis (usuários do aplicativo mobile), profissionais de saúde (usuários do painel web) e administrador do sistema (gestão de catálogos e postos).
@@ -189,7 +189,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 * **Backend / API**: **ASP.NET Core 8 (C#)** com Web API em arquitetura em camadas (*Controllers → Services → Repositories*). *Justificativa: tipagem forte, ecossistema maduro para APIs REST, middleware pipeline nativo (autenticação, logging, exception handling), boa performance, e familiaridade do grupo com a stack .NET.*
 * **Frontend Web**: **Flutter Web** (mesmo base de código do mobile). *Justificativa: elimina a necessidade de manter dois frontends separados; como o painel da UBS é majoritariamente CRUD/listagem, o Flutter Web atende sem perda significativa de UX; ainda permite evoluir para desktop no futuro com o mesmo código.*
 * **Frontend Móvel**: **Flutter** (Android e iOS a partir da mesma base de código). *Justificativa: notificações nativas (FCM/APNs via plugin), acesso a câmera/galeria para foto da criança, armazenamento local seguro (`flutter_secure_storage`) para o token JWT, e widgets responsivos que reduzem o tempo de implementação de UI mobile-first.*
-* **Banco de Dados**: **MongoDB** (NoSQL, orientado a documentos). *Justificativa: Esquema flexível, com tipagem automatica para suportar atualizações futuras do sistema e  histórico da criança (vacinas, crescimento, triagens, marcos) com campos aninhados por data; modelo de agregações nativo para consultas como "próximas doses nos próximos 30 dias" sem a rigidez de um esquema relacional; fácil de escalar horizontalmente.*
+* **Banco de Dados**: **MongoDB** (NoSQL, orientado a documentos). *Justificativa: Esquema flexível, com tipagem automatica para suportar atualizações futuras do sistema e  histórico da criança (vacinas, crescimento, marcos) com campos aninhados por data; modelo de agregações nativo para consultas como "próximas doses nos próximos 30 dias" sem a rigidez de um esquema relacional; fácil de escalar horizontalmente.*
 * **Hospedagem em Nuvem**: *[A definir com o grupo]*
 
 ---
@@ -260,7 +260,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
     ]
   }
   ```
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`201 Created`)**:
   ```json
   {
      "id": "criancaId",
@@ -333,7 +333,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "dose": "Única"
   }
   ```
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`201 Created`)**:
   ```json
   {
      "id": "vacinacaoId",
@@ -365,7 +365,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Payload de Requisição**: Não possui.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
-  {
+  [
     {
      "id": "vacinacaoId",
      "vacina": "BCG",
@@ -380,7 +380,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "lote": "XYZ456",
      "dose": "1ª dose"
     }
-  }
+  ]
   ```
 - **Códigos de Resposta**:
 
@@ -407,7 +407,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "perimetroCefalico": 51.0
   }
   ```
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`201 Created`)**:
   ```json
   {
      "id": "crescimentoId",
@@ -439,8 +439,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Payload de Requisição**: Não possui.
 - **Resposta Sucesso (`200 OK`)**:
    ```json
-  {
-     "email": "usuario@email.com",
+  [
     {
      "id": "crescimentoId",
      "dataConsulta": "2026-09-02",
@@ -455,7 +454,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "altura": 108.5,
      "perimetroCefalico": 50.5
     }
-  }
+  ]
   ```
 - **Códigos de Resposta**:
 
@@ -482,7 +481,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "observacoes": "Desenvolvimento dentro do esperado."
   }
   ```
-- **Resposta Sucesso (`200 OK`)**:
+- **Resposta Sucesso (`201 Created`)**:
   ```json
   {
      "id": "marcoId",
@@ -514,7 +513,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Payload de Requisição**: Não possui.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
-  {
+  [
    {
      "id": "notificacaoId",
      "tipo": "Vacinação",
@@ -522,7 +521,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "data": "2026-09-02",
      "lida": false
    }
-  }
+  ]
   ```
 - **Códigos de Resposta**:
 
@@ -775,7 +774,7 @@ O fluxograma abaixo representa a navegação do profissional de saúde dentro do
 - **Decisão:** a partir da tela de início, o usuário escolhe entre as funcionalidades disponíveis:
 - **Buscar criança existente → Solicitar autorização do responsável:** pesquisa um paciente e exige a confirmação de consentimento para visualização dos dados.
 - **Autorizado?:** validação da permissão; se negada, o sistema bloqueia e retorna à busca; se concedida, libera o prontuário.
-- **Acesso ao prontuário digital:** painel central do paciente contendo as opções de Registrar vacinação, registrar crescimento, registrar triagens neonatais e avaliar marcos do desenvolvimento.
+- **Acesso ao prontuário digital:** painel central do paciente contendo as opções de Registrar vacinação, registrar crescimento e avaliar marcos do desenvolvimento.
 - **Gerar alerta de campanha de vacinação:** módulo para criação de alertas, que redireciona automaticamente de volta à tela de início após o uso.
 - **Perfil:** acesso aos dados do próprio profissional.
 - **Logout:** encerramento da sessão do usuário no sistema.
@@ -814,16 +813,13 @@ O fluxograma abaixo representa a navegação do profissional de saúde dentro do
 - **Tela 9: Registro de crescimento**
 <img width="615" height="805" alt="image" src="https://github.com/user-attachments/assets/16d6ca7c-f2b3-4955-b770-6307659942a9" />
 
-- **Tela 10: Triagens neonatais**
-<img width="615" height="438" alt="image" src="https://github.com/user-attachments/assets/6d932212-11a7-4cbe-9105-9ae54a3ea3e2" />
-
-- **Tela 11: Marcos do desenvolvimento**
+- **Tela 10: Marcos do desenvolvimento**
 <img width="617" height="441" alt="image" src="https://github.com/user-attachments/assets/20a82ac5-4b1a-4397-9472-ed8234ec043f" />
 
-- **Tela 12: Histórico de saúde**
+- **Tela 11: Histórico de saúde**
 <img width="617" height="687" alt="image" src="https://github.com/user-attachments/assets/3c734e0d-5142-4edf-879f-944436c53498" />
 
-- **Tela 13: Alertas de campanha de vacinação**
+- **Tela 12: Alertas de campanha de vacinação**
 <img width="636" height="451" alt="image" src="https://github.com/user-attachments/assets/5a5d2829-2281-4078-90f7-7ec785abebf7" />
 
 Protótipo web completo no Figma: https://www.figma.com/design/FkAX4924u4wPcZiQU1MtWD/Prot%C3%B3tipo-Carteirinha-Digital-Infantil?node-id=129-1201&t=1c88XwzU06cCS9wr-1
@@ -842,7 +838,7 @@ Ao digitar o CPF e clicar em "buscar", a API é consultada e o card com os dados
 - Solicitar autorização:
 Se o acesso estiver bloqueado, o sistema usa uma API para enviar um aviso direto para o aplicativo do responsável. A tela fica aguardando e se destrava sozinha assim que o responsável aprovar pelo celular, sem o profissional precisar atualizar a página.
 
-- Salvar registros (Vacinas, Crescimento, Triagens e Marcos):
+- Salvar registros (Vacinas, Crescimento e Marcos):
 Em todas as telas de prontuário, ao preencher um formulário e clicar em "salvar registro", a API envia as informações para o banco de dados. O prontuário da criança é atualizado na hora com o novo dado. 
 
 - Alertas de Campanha:
