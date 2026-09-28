@@ -24,4 +24,6 @@ public sealed class AutorizacaoAcesso
     public DateTime DataSolicitacao { get; set; } = DateTime.UtcNow;
 
     public DateTime? DataResposta { get; set; }
+
+    public DateTime? DataExpiracao { get; set; }
 }

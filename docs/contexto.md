@@ -536,8 +536,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 ## 5.1. Autorização de Acesso do Profissional aos Dados da Criança (RF-111)
 
-O profissional de saúde só pode visualizar ou registrar dados de uma criança depois que o **responsável** autorizar. O fluxo tem três passos: o profissional **solicita** o acesso, o responsável **aprova ou nega** pelo aplicativo e, se aprovar, o acesso vale por **2 horas**. Os Endpoints 11 a 14 abaixo especificam esse fluxo.
-
+O profissional de saúde só pode visualizar ou registrar dados de uma criança depois que o **responsável** autorizar. O fluxo tem quatro passos: o profissional **localiza** a criança pelo CPF, **solicita** o acesso, o responsável **aprova ou nega** pelo aplicativo e, se aprovar, o acesso vale por **2 horas**. Os Endpoints 10 a 14 abaixo especificam esse fluxo.
 
 ### Status da autorização
 
@@ -551,12 +550,12 @@ O profissional de saúde só pode visualizar ou registrar dados de uma criança 
 ### Regras de negócio
 
 1. **Duração:** ao aprovar, `dataResposta` recebe o instante da aprovação e `dataExpiracao = dataResposta + 2 horas`. A duração fica em configuração (`Autorizacao:DuracaoHoras`, valor `2`), e a `dataExpiracao` é gravada na aprovação para que uma mudança futura na configuração não altere autorizações já concedidas.
-2. **Escopo:** a autorização vale para o par **profissional × criança**. Enquanto estiver `aprovado` e dentro do prazo, libera os Endpoints 3 a 9 (consulta da criança e registro e consulta de vacinação, crescimento, triagens e marcos do desenvolvimento) para aquele profissional e somente para aquela criança.
+2. **Escopo:** a autorização vale para o par **profissional × criança**. Enquanto estiver `aprovado` e dentro do prazo, libera os Endpoints 3 a 8 (consulta da criança e registro e consulta de vacinação, crescimento e marcos do desenvolvimento) para aquele profissional e somente para aquela criança. A busca (Endpoint 10) e os Endpoints 11 a 14 não exigem autorização prévia.
 3. **Responsável vinculado:** o responsável cadastrado na criança acessa os dados sem precisar de autorização.
-4. **Acesso sem autorização válida:** os Endpoints 3 a 9 respondem `403 Forbidden` quando o usuário é profissional e não há autorização válida, com um destes códigos de erro: `AUTORIZACAO_NAO_CONCEDIDA` (não existe solicitação aprovada: inexistente, pendente ou negada) ou `AUTORIZACAO_EXPIRADA` (a última aprovação passou de `dataExpiracao`).
+4. **Acesso sem autorização válida:** os Endpoints 3 a 8 respondem `403 Forbidden` quando o usuário é profissional e não há autorização válida, com um destes códigos de erro: `AUTORIZACAO_NAO_CONCEDIDA` (não existe solicitação aprovada: inexistente, pendente ou negada) ou `AUTORIZACAO_EXPIRADA` (a última aprovação passou de `dataExpiracao`).
 5. **Uma solicitação por vez:** não é possível solicitar se já existe uma solicitação `pendente` do mesmo profissional para a criança (`409`, `SOLICITACAO_PENDENTE`), nem se existe uma aprovação ainda válida (`409`, `ACESSO_JA_CONCEDIDO`).
 6. **Nova solicitação:** depois de `negado` ou `expirado`, o profissional pode solicitar novamente. Cada solicitação é um novo registro, e nenhum registro é apagado, o que mantém o histórico de quem acessou os dados de um menor (LGPD).
-7. **Notificação:** ao criar a solicitação, o sistema gera uma notificação para os responsáveis da criança (consultada no Endpoint 10, com `tipo` igual a `"AutorizacaoAcesso"`), informando o nome do profissional.
+7. **Notificação:** ao criar a solicitação, o sistema gera uma notificação para os responsáveis da criança (consultada no Endpoint 9, com `tipo` igual a `"AutorizacaoAcesso"`), informando o nome do profissional.
 8. **Resposta definitiva:** apenas um responsável vinculado à criança responde, e uma solicitação já respondida não pode ser alterada (`409`, `SOLICITACAO_JA_RESPONDIDA`).
 9. **Identidade pelo token:** o `profissionalId` e o `responsavelId` são obtidos do JWT e nunca do corpo da requisição.
 
@@ -571,7 +570,52 @@ Erros de regra de negócio seguem o formato já usado pela API:
 
 ### Impacto no modelo de dados
 
-O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataExpiracao` (`ISODate`, ausente até a aprovação). Os demais campos (`profissionalId`, `status`, `dataSolicitacao`, `dataResposta`) já existem.
+O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataExpiracao` (`ISODate`, ausente até a aprovação), já incluído no schema de [backend-apis.md](backend-apis.md#21-schema-e-diagrama-entidade-relacionamento). Os demais campos (`profissionalId`, `status`, `dataSolicitacao`, `dataResposta`) já existiam.
+
+### Endpoint 10: Busca de Criança por CPF (/crianca/busca)
+
+- **Método**: `POST`
+- **Objetivo**: Permitir que o profissional de saúde localize uma criança pelo CPF para, em seguida, solicitar o acesso aos dados dela. Retorna apenas dados de identificação, nunca dados de saúde.
+- **Perfil autorizado**: profissional de saúde (JWT).
+- **Por que `POST` e não `GET`**: o CPF é dado pessoal. Na URL ele ficaria registrado em logs de acesso, históricos de navegação e proxies; no corpo da requisição, não.
+- **Parâmetro de Rota**: Não possui.
+- **Payload de Requisição**:
+  ```json
+  {
+     "cpf": "123.456.789-09"
+  }
+  ```
+  O CPF é aceito com ou sem máscara (pontos e traço).
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  {
+     "id": "criancaId",
+     "nomeCompleto": "Nome da Criança",
+     "dataNascimento": "2020-05-10",
+     "responsaveis": [
+       {
+         "nome": "Nome do Responsável"
+       }
+     ],
+     "autorizacao": {
+       "id": "autorizacaoId",
+       "status": "aprovado",
+       "dataExpiracao": "2026-09-28T16:03:10Z"
+     }
+  }
+  ```
+  O campo `autorizacao` traz a solicitação mais recente **do profissional autenticado** para esta criança e vem `null` quando ele nunca solicitou. Com ele o painel decide o próximo passo: abrir o prontuário (`aprovado` dentro do prazo), aguardar (`pendente`) ou oferecer uma nova solicitação (`negado`, `expirado` ou `null`). CPF, sexo e alergia não são retornados.
+- **Códigos de Resposta**:
+
+200 OK: criança localizada.
+
+400 Bad Request: CPF ausente ou inválido (`CPF_INVALIDO`).
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: usuário autenticado, mas não é profissional de saúde.
+
+404 Not Found: nenhuma criança cadastrada com o CPF informado (`CRIANCA_NAO_ENCONTRADA`).
 
 ### Endpoint 11: Solicitação de Acesso à Criança (/crianca/{criancaId}/autorizacao)
 
@@ -718,7 +762,6 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
 404 Not Found: criança ou solicitação não encontrada.
 
 409 Conflict: a solicitação já foi respondida (`SOLICITACAO_JA_RESPONDIDA`).
-
 
 # 6. Projeto do Frontend Web
 

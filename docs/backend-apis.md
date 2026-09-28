@@ -116,7 +116,8 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
   "autorizacoesAcesso": [
     { "_id": ObjectId, "profissionalId": ObjectId,
       "status": "pendente" | "aprovado" | "negado",
-      "dataSolicitacao": ISODate, "dataResposta": ISODate }
+      "dataSolicitacao": ISODate, "dataResposta": ISODate,
+      "dataExpiracao": ISODate }   // preenchidos só na resposta; dataExpiracao = dataResposta + 2h (aprovado)
   ]
 }
 
