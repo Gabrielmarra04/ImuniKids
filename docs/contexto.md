@@ -467,47 +467,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 404 Not Found: criança não encontrada.
 
-### Endpoint 8: Registro das Triagens (/crianca/{criancaId}/triagem)
-
-- **Método**: `POST`
-- **Objetivo**: Permitir que o profissional de saúde registre os resultados das cinco triagens neonatais da criança.
-- **Parâmetro de Rota**:
-  id → identificador da criança 
-- **Payload de Requisição**:
-  ```json
-  {
-     "testePezinho": "Normal",
-     "testeOrelhinha": "Normal",
-     "testeOlhinho": "Normal",
-     "testeCoracaozinho": "Normal",
-     "testeLinguinha": "Normal"
-  }
-  ```
-- **Resposta Sucesso (`200 OK`)**:
-  ```json
-  {
-     "id": "triagemId",
-     "criancaId": "criancaId",
-     "testePezinho": "Normal",
-     "testeOrelhinha": "Normal",
-     "testeOlhinho": "Normal",
-     "testeCoracaozinho": "Normal",
-     "testeLinguinha": "Normal"
-  }
-  ```
-- **Códigos de Resposta**:
-
-201 Created: resultados das triagens registrados com sucesso.
-
-400 Bad Request: dados inválidos ou incompletos.
-
-401 Unauthorized: usuário não autenticado.
-
-403 Forbidden: usuário autenticado, mas não possui permissão para registrar os resultados.
-
-404 Not Found: criança não encontrada.
-
-### Endpoint 9: Avaliação dos Marcos do Desenvolvimento (/crianca/{criancaId}/marco-desenvolvimento)
+### Endpoint 8: Avaliação dos Marcos do Desenvolvimento (/crianca/{criancaId}/marco-desenvolvimento)
 
 - **Método**: `POST`
 - **Objetivo**: Permitir que o profissional de saúde registre a avaliação dos marcos do desenvolvimento neuropsicomotor da criança.
@@ -545,7 +505,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 404 Not Found: criança não encontrada.
 
-### Endpoint 10: Consulta de Notificações (/responsavel/{responsavelId}/notificacao)
+### Endpoint 9: Consulta de Notificações (/responsavel/{responsavelId}/notificacao)
 
 - **Método**: `GET`
 - **Objetivo**: Permitir que o responsável consulte as notificações relacionadas às crianças vinculadas à sua conta, como avisos de vacinação, consultas e possíveis encaminhamentos.
