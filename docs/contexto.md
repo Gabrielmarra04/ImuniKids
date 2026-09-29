@@ -129,8 +129,14 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RF-108` | Exibir ao responsável a evolução do crescimento da criança de forma gráfica (Peso, Altura, IMC, Perímetro cefálico) | Móvel/WEB/API | Alta | `H36a` |
 | `RF-109` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Móvel/WEB/API | Alta | `H37a`|
 | `RF-110` | Permitir criar alertas personalizados para campanhas de vacinas	| Móvel/WEB/API | Média | `H36a`|
-| `RF-111` | Permitir que o Profissional da saúde visualize dados sensíveis dos menores apenas com a permissão do responsável, mediante liberação dos dados | Móvel/WEB/API | Alta | `H36a` |
+| `RF-111` | Permitir que o profissional de saúde solicite ao responsável autorização de acesso aos dados de uma criança, que o responsável aprove ou negue, com validade limitada | Móvel/WEB/API | Alta | `H36a` |
 | `RF-112` | Permitir ao Responsável adicionar anexos/Documentos vinculado a criança | Móvel/WEB/API | Alta | `H36a` |
+| `RF-113` | Exibir ao profissional de saúde, na tela inicial do painel Web, os indicadores atualizados do dia (crianças atendidas hoje e autorizações de acesso pendentes) e o acesso às principais funcionalidades | WEB/API | Média | `H37a` |
+| `RF-114` | Permitir que o profissional de saúde consulte os dados do seu perfil (identificação e unidades de vínculo) e atualize seus dados de contato | WEB/API | Média | `H37a` | 
+| `RF-115` | Exibir ao profissional de saúde o histórico de saúde consolidado da criança (vacinas, crescimento e marcos do desenvolvimento) em uma única linha do tempo cronológica | WEB/API | Alta | `H37a` | 
+| `RF-116` | Exibir ao responsável, na tela inicial do aplicativo, as crianças vinculadas à sua conta e o acesso à carteira, ao histórico, às notificações e ao perfil | Móvel/API | Média | `H38a` |
+| `RF-117` | Permitir que o responsável consulte e edite os dados do seu perfil (nome e e-mail) | Móvel/API | Média | `H38a` |
+| `RF-118` | Permitir que o responsável recupere o acesso à conta quando esquecer a senha | Móvel/API | Média | `H38a` |
 
 ### Requisitos Não Funcionais (RNF)
 
