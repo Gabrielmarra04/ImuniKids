@@ -23,7 +23,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Informe: Bearer {seu token}"
+        Description = "Cole apenas o token retornado no login; a interface acrescenta o prefixo Bearer."
     });
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
