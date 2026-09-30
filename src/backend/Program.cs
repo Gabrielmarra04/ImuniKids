@@ -55,10 +55,11 @@ builder.Services.AddHttpClient<IDatasusCnesClient, DatasusCnesClient>(client =>
 builder.Services.AddSingleton<CnsValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
+builder.Services.AddScoped<ProfissionalService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]
-    ?? throw new InvalidOperationException("Configuração 'Jwt:SecretKey' não foi definida em appsettings.json.");
+    ?? throw new InvalidOperationException("ConfiguraÃ§Ã£o 'Jwt:SecretKey' nÃ£o foi definida em appsettings.json.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
