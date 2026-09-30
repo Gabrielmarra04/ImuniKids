@@ -147,4 +147,6 @@ public async Task<IActionResult> Registrar(string criancaId, [FromBody] Registra
 2. Clique em **Authorize**, cole **apenas o token** (sem a palavra `Bearer` — a interface adiciona o prefixo sozinha) e confirme.
 3. Chame o endpoint protegido; sem o passo 2 a resposta é `401`.
 
+No Swagger, só os endpoints com `[Authorize]` aparecem com o cadeado; os públicos (login, primeiro acesso, consulta-cns) ficam sem ele.
+
 O token expira em 60 minutos (`Jwt:ExpiracaoMinutos`); vencido, faça login novamente.
