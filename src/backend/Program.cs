@@ -56,6 +56,7 @@ builder.Services.AddSingleton<CnsValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
 builder.Services.AddScoped<ProfissionalService>();
+builder.Services.AddSingleton<TokenService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]
