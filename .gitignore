@@ -4,6 +4,7 @@
 bin/
 obj/
 .vs/
+.agents/
 
 # Arquivos de usuário do Visual Studio
 *.user
@@ -54,3 +55,6 @@ coverage/
 # Segredos locais
 # =========================
 .env
+ 
+AGENTS.md
+skills-lock.json

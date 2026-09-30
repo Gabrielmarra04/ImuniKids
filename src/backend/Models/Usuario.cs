@@ -6,6 +6,8 @@ namespace ImuniKids.Backend.Models;
 public static class TiposUsuario
 {
     public const string Responsavel = "responsavel";
+
+    public const string Profissional = "profissional";
 }
 
 public sealed class Usuario

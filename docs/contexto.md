@@ -222,15 +222,18 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
   }
   ```
 
-  - **Método**: `POST`
+- **Método**: `POST`
 - **Objetivo**: Permitir a autenticação de profissionais de saúde no sistema.
 - **Payload de Requisição**:
   ```json
   {
-     "CNES": "123456789",
+     "cns": "700406463990141",
+     "cnes": "0015245",
      "senha": "123456"
   }
   ```
+
+  > O `cnes` é a unidade escolhida pelo profissional na lista de vínculos ativos retornada por `POST /api/v1/auth/profissional/consulta-cns`. A criação da senha no primeiro acesso é feita por `POST /api/v1/auth/profissional/primeiro-acesso`.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
@@ -245,7 +248,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 400 Bad Request: dados da requisição inválidos ou incompletos.
 
-401 Unauthorized: e-mail ou senha incorretos.
+401 Unauthorized: credenciais incorretas (e-mail e senha do responsável, ou CNS e senha do profissional).
 
 
 

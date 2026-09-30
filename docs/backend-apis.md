@@ -280,10 +280,11 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 
 | Método / Verbo | Caminho da Rota (URI) | Descrição do Recurso / Ação | Reclama Autenticação? | Responsável Técnico |
 | :---: | :--- | :--- | :---: | :---: |
-| `POST` | `/api/v1/users/register` | Criação de novos usuários na plataforma | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/auth/login` | Autenticação e geração de JWT | Não | [Nome do Aluno] |
-| `GET` | `/api/v1/orders` | Listagem paginada de pedidos com filtros de busca | Sim | [Nome do Aluno] |
-| `POST` | `/api/v1/orders` | Criação e despacho de um novo pedido de transporte | Sim | [Nome do Aluno] |
+| `POST` | `/api/v1/auth/profissional/consulta-cns` | Consulta os vínculos ativos do profissional no CNES/DATASUS para montar a lista de unidades | Não | Melquizedeque S. Lobo |
+| `POST` | `/api/v1/auth/profissional/primeiro-acesso` | Cria a conta do profissional vinculando uma senha ao CNS | Não | Melquizedeque S. Lobo |
+| `POST` | `/api/v1/auth/profissional/login` | Autentica o profissional e gera o token JWT | Não | Melquizedeque S. Lobo |
+| `POST` | `/api/v1/users/register` | Cadastro de responsável *(planejado)* | Não | [Nome do Aluno] |
+| `POST` | `/api/v1/auth/login` | Login do responsável com e-mail e senha *(planejado)* | Não | [Nome do Aluno] |
 
 ---
 
@@ -327,7 +328,45 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 
 ### 3.3. Segurança e Autorização
 
-[Descreva como a segurança do canal é implementada estruturalmente. Como é feita a geração de token, qual algoritmo criptográfico de assinatura é empregado (ex: RS256, HS256), tempo de expiração do JWT e se há distinção baseada em perfis de acesso (RBAC - Role Based Access Control) entre usuários (por exemplo, Administrador, Entregador, Cliente).]
+A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a API entrega ao cliente um "crachá digital" assinado, e ele passa a enviar esse token nas requisições para provar quem é, sem reenviar a senha a cada chamada.
+
+#### Como o token é gerado e conferido
+
+1. O cliente envia as credenciais de login.
+2. Se estiverem corretas, a API monta o token com a identificação do usuário e o **assina com uma chave secreta**.
+3. O cliente guarda o token e o envia no cabeçalho `Authorization: Bearer <token>` das próximas requisições.
+4. Em cada requisição, a API confere a assinatura, o emissor, o público e a data de validade. Token inválido ou vencido devolve `401 Unauthorized`.
+
+| Item | Como está implementado |
+| :--- | :--- |
+| **Algoritmo de assinatura** | `HS256` (HMAC com SHA-256): usa uma chave secreta compartilhada entre quem gera e quem valida o token |
+| **Tempo de expiração** | 60 minutos (`Jwt:ExpiracaoMinutos` no `appsettings.json`); passado esse prazo, é preciso logar novamente |
+| **Chave secreta** | Não fica no Git: em desenvolvimento cada aluno gera a sua com *user-secrets*; no Docker vem da variável `JWT_SECRET_KEY` (arquivo `.env`) |
+| **Emissor e público** | `ImuniKids.Api` e `ImuniKids.Clientes`, definidos no `appsettings.json` |
+
+#### Campos que vão no token
+
+| Campo | O que representa |
+| :--- | :--- |
+| `sub` | id do usuário no banco de dados |
+| `role` / `tipoUsuario` | perfil do usuário (`profissional` ou `responsavel`) |
+| `cns` / `nome` | identificação do profissional, obtida na consulta ao CNES/DATASUS |
+| `cnes` / `estabelecimento` | unidade escolhida no login, usada pelo painel e pelos registros de atendimento |
+| `exp` / `iss` / `aud` | validade, emissor e público (campos padrão do JWT) |
+
+#### Senhas
+
+As senhas nunca são gravadas em texto claro: a API aplica **hash com BCrypt** antes de salvar no MongoDB e, no login, compara a senha digitada com o hash guardado. A coleção `profissional` registra apenas o CNS, o hash da senha e a data de criação da conta.
+
+#### Fluxo de autenticação do profissional (RF-101)
+
+1. O profissional informa o **CNS** e a API consulta o CNES/DATASUS, devolvendo os vínculos ativos (`POST /api/v1/auth/profissional/consulta-cns`).
+2. No **primeiro acesso**, ele escolhe a unidade (CNES) e cria uma senha; a API confirma no DATASUS que o CNES é um vínculo ativo antes de criar a conta (`POST /api/v1/auth/profissional/primeiro-acesso`).
+3. No **login**, ele informa CNS, unidade e senha; a API valida a senha e consulta o DATASUS novamente (fonte da verdade) para confirmar o vínculo e obter nome e estabelecimento, que entram no token (`POST /api/v1/auth/profissional/login`).
+
+#### Perfis de acesso (RBAC)
+
+O sistema tem dois perfis de usuário: **responsável** (aplicativo móvel) e **profissional de saúde** (painel web). O perfil é gravado no token (`tipoUsuario`/`role`), o que permite restringir cada endpoint ao perfil correto com `[Authorize(Roles = "profissional")]` conforme forem implementados (RNF-204).
 
 ---
 

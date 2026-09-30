@@ -59,3 +59,94 @@ dotnet run --launch-profile http
 
 - Swagger: <http://localhost:5149/swagger>
 - Perfil `https` (`dotnet run --launch-profile https`): <https://localhost:7150/swagger>. Se o navegador reclamar do certificado, rode uma vez `dotnet dev-certs https --trust`.
+
+### 5. Execução com Docker (API + MongoDB)
+
+Alternativa ao `dotnet run`: sobe a API e o MongoDB juntos via Docker Compose, sem instalar o Mongo na máquina. Requer o Docker Desktop em execução.
+
+**Uma vez por máquina**, crie o `.env` na raiz do repositório com a chave do JWT (no Docker ela vem dessa variável, não dos *user-secrets*):
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$key = ($bytes | ForEach-Object { $_.ToString("x2") }) -join ""
+Set-Content -Path .env -Value "JWT_SECRET_KEY=$key"
+```
+
+Na raiz do repositório:
+
+```bash
+docker compose up -d --build
+```
+
+- Swagger: <http://localhost:5050/swagger>
+- MongoDB exposto apenas em `127.0.0.1:27017` (usuário `admin` / senha `admin123`, padrão de desenvolvimento)
+
+Comandos úteis:
+
+```bash
+docker compose logs -f api   # acompanha os logs da API
+docker compose down          # para os containers (os dados do Mongo ficam no volume)
+docker compose up -d --build # reaplica depois de mudar o código
+```
+
+---
+
+## 🔐 Como proteger um endpoint com JWT
+
+A API já valida o token em toda requisição (configuração no `Program.cs`). Para exigir autenticação em um endpoint novo, decore a action com `[Authorize]`:
+
+```csharp
+[Authorize] // exige um token valido, de qualquer perfil
+[HttpGet("criancas/{criancaId}")]
+public async Task<IActionResult> Obter(string criancaId, CancellationToken cancellationToken)
+```
+
+Para restringir por perfil, use o papel (`role`) gravado no token:
+
+```csharp
+[Authorize(Roles = TiposUsuario.Profissional)]
+[HttpPost("{criancaId}/vacinacao")]
+public async Task<IActionResult> Registrar(string criancaId, [FromBody] RegistrarVacinacaoRequest request, CancellationToken cancellationToken)
+```
+
+> Os exemplos são ilustrativos. A constante `TiposUsuario` fica em `ImuniKids.Backend.Models` e, para `ClaimTypes`, importe `System.Security.Claims`.
+
+- Sem token, com token vencido ou adulterado → `401 Unauthorized`.
+- Com token válido, mas perfil diferente do exigido → `403 Forbidden`.
+- Endpoints públicos (login, primeiro acesso, consulta-cns) usam `[AllowAnonymous]`, como no `AuthProfissionalController`.
+
+### Quem está chamando?
+
+Nunca confie em um id vindo do corpo da requisição: leia a identidade do token. Os campos disponíveis são:
+
+| Campo do token | Como ler no controller | O que é |
+| :--- | :--- | :--- |
+| `sub` | `User.FindFirstValue(ClaimTypes.NameIdentifier)` | id do usuário autenticado |
+| `tipoUsuario` | `User.FindFirstValue("tipoUsuario")` | `profissional` ou `responsavel` |
+| `cns` | `User.FindFirstValue("cns")` | CNS do profissional |
+| `cnes` | `User.FindFirstValue("cnes")` | unidade escolhida no login |
+| `nome` / `estabelecimento` | `User.FindFirstValue("nome")` / `User.FindFirstValue("estabelecimento")` | dados para exibição e registro |
+
+```csharp
+[Authorize(Roles = TiposUsuario.Profissional)]
+[HttpPost("{criancaId}/vacinacao")]
+public async Task<IActionResult> Registrar(string criancaId, [FromBody] RegistrarVacinacaoRequest request, CancellationToken cancellationToken)
+{
+    var profissionalId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var cnes = User.FindFirstValue("cnes");
+    // ...
+}
+```
+
+> O token diz **quem é** o usuário. **O que ele pode fazer** com um recurso específico (ex.: responsável só acessa criança vinculada a ele; profissional só com autorização aprovada — RNF-204) é regra de negócio do service de cada endpoint.
+
+### Testando no Swagger
+
+1. Faça login (`POST /api/v1/auth/profissional/login`) e copie o campo `token` da resposta.
+2. Clique em **Authorize**, cole **apenas o token** (sem a palavra `Bearer` — a interface adiciona o prefixo sozinha) e confirme.
+3. Chame o endpoint protegido; sem o passo 2 a resposta é `401`.
+
+No Swagger, só os endpoints com `[Authorize]` aparecem com o cadeado; os públicos (login, primeiro acesso, consulta-cns) ficam sem ele.
+
+O token expira em 60 minutos (`Jwt:ExpiracaoMinutos`); vencido, faça login novamente.

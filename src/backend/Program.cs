@@ -23,18 +23,9 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Informe: Bearer {seu token}"
+        Description = "Cole apenas o token retornado no login; a interface acrescenta o prefixo Bearer."
     });
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-            },
-            Array.Empty<string>()
-        }
-    });
+    options.OperationFilter<SecurityRequirementsOperationFilter>();
 });
 
 builder.Services.Configure<DatasusOptions>(builder.Configuration.GetSection(DatasusOptions.SectionName));
@@ -56,10 +47,13 @@ builder.Services.AddSingleton<CnsValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
 builder.Services.AddScoped<CrescimentoService>();
+builder.Services.AddScoped<ProfissionalService>();
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddScoped<AuthService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]
-    ?? throw new InvalidOperationException("Configura��o 'Jwt:SecretKey' n�o foi definida em appsettings.json.");
+    ?? throw new InvalidOperationException("Configuração 'Jwt:SecretKey' não foi definida em appsettings.json.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

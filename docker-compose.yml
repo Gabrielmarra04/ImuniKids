@@ -4,13 +4,20 @@ services:
     container_name: imunikids-mongo
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-admin123}
       MONGO_INITDB_DATABASE: imunikids
     ports:
-      - "27017:27017"
+      # Exposto apenas em loopback para ferramentas locais (Compass, mongosh)
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   api:
     build:
@@ -19,9 +26,10 @@ services:
     container_name: imunikids-api
     restart: unless-stopped
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     environment:
-      MongoDb__ConnectionString: "mongodb://admin:admin123@mongo:27017/imunikids?authSource=admin"
+      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-admin123}@mongo:27017/imunikids?authSource=admin"
       Jwt__SecretKey: "${JWT_SECRET_KEY:?defina JWT_SECRET_KEY no arquivo .env (veja .env.example)}"
       ASPNETCORE_ENVIRONMENT: Development
     ports:
