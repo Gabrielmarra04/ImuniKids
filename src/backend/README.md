@@ -59,3 +59,33 @@ dotnet run --launch-profile http
 
 - Swagger: <http://localhost:5149/swagger>
 - Perfil `https` (`dotnet run --launch-profile https`): <https://localhost:7150/swagger>. Se o navegador reclamar do certificado, rode uma vez `dotnet dev-certs https --trust`.
+
+### 5. Execução com Docker (API + MongoDB)
+
+Alternativa ao `dotnet run`: sobe a API e o MongoDB juntos via Docker Compose, sem instalar o Mongo na máquina. Requer o Docker Desktop em execução.
+
+**Uma vez por máquina**, crie o `.env` na raiz do repositório com a chave do JWT (no Docker ela vem dessa variável, não dos *user-secrets*):
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$key = ($bytes | ForEach-Object { $_.ToString("x2") }) -join ""
+Set-Content -Path .env -Value "JWT_SECRET_KEY=$key"
+```
+
+Na raiz do repositório:
+
+```bash
+docker compose up -d --build
+```
+
+- Swagger: <http://localhost:5050/swagger>
+- MongoDB exposto apenas em `127.0.0.1:27017` (usuário `admin` / senha `admin123`, padrão de desenvolvimento)
+
+Comandos úteis:
+
+```bash
+docker compose logs -f api   # acompanha os logs da API
+docker compose down          # para os containers (os dados do Mongo ficam no volume)
+docker compose up -d --build # reaplica depois de mudar o código
+```

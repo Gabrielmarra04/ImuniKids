@@ -1,0 +1,17 @@
+# Artefatos de build (.NET) gerados no host Windows
+bin/
+obj/
+
+# Configuracoes de IDE / usuario
+.vs/
+*.user
+*.suo
+
+# Arquivos do proprio Docker (evita inclusao recursiva no contexto)
+Dockerfile*
+.dockerignore
+
+# Segredos e documentacao
+.env
+.env.*
+*.md
