@@ -99,4 +99,50 @@ public sealed class AuthProfissionalController : ControllerBase
             })
         };
     }
+
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<IActionResult> Login([FromBody] LoginProfissionalRequest request, CancellationToken cancellationToken)
+    {
+        var resultado = await _authService.LoginAsync(request, cancellationToken);
+
+        return resultado.Status switch
+        {
+            StatusLogin.Ok => Ok(resultado.Resposta),
+            StatusLogin.CnsInvalido => BadRequest(new
+            {
+                errorCode = "CNS_INVALIDO",
+                message = "O CNS deve conter 15 digitos e possuir digito verificador valido."
+            }),
+            StatusLogin.DadosInvalidos => BadRequest(new
+            {
+                errorCode = "DADOS_INVALIDOS",
+                message = "Informe o CNS, o CNES da unidade e a senha."
+            }),
+            StatusLogin.CredenciaisInvalidas => Unauthorized(new
+            {
+                errorCode = "CREDENCIAIS_INVALIDAS",
+                message = "CNS ou senha incorretos."
+            }),
+            StatusLogin.ProfissionalNaoEncontrado => NotFound(new
+            {
+                errorCode = "PROFISSIONAL_NAO_ENCONTRADO",
+                message = "Nenhum profissional foi encontrado para o CNS informado."
+            }),
+            StatusLogin.CnesNaoVinculado => BadRequest(new
+            {
+                errorCode = "CNES_NAO_VINCULADO",
+                message = "O CNES informado nao e um vinculo ativo do profissional."
+            }),
+            _ => StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                errorCode = "DATASUS_INDISPONIVEL",
+                message = "Nao foi possivel consultar o DATASUS no momento. Tente novamente."
+            })
+        };
+    }
 }
