@@ -30,7 +30,10 @@ public sealed class ConsultaProfissionalService
         _logger = logger;
     }
 
-    public async Task<ResultadoConsultaCns> ConsultarAsync(string? cns, CancellationToken cancellationToken)
+    public async Task<ResultadoConsultaCns> ConsultarAsync(
+        string? cns,
+        CancellationToken cancellationToken,
+        bool incluirSituacaoUnidades = true)
     {
         var numero = CnsValidator.Normalizar(cns);
         if (!_cnsValidator.EhValido(numero))
@@ -54,7 +57,7 @@ public sealed class ConsultaProfissionalService
                 return ResultadoConsultaCns.SemVinculos();
             }
 
-            var situacaoUnidades = await ObterSituacaoUnidadesAsync(vinculos, cancellationToken);
+            var situacaoUnidades = await ObterSituacaoUnidadesAsync(vinculos, incluirSituacaoUnidades, cancellationToken);
 
             var resposta = new ConsultaCnsResponse
             {
@@ -104,10 +107,11 @@ public sealed class ConsultaProfissionalService
 
     private async Task<IReadOnlyDictionary<string, bool?>> ObterSituacaoUnidadesAsync(
         IEnumerable<VinculoCnes> vinculos,
+        bool incluirSituacaoUnidades,
         CancellationToken cancellationToken)
     {
         var situacoes = new Dictionary<string, bool?>(StringComparer.Ordinal);
-        if (!_options.EnriquecerEstabelecimentos)
+        if (!incluirSituacaoUnidades || !_options.EnriquecerEstabelecimentos)
         {
             return situacoes;
         }
