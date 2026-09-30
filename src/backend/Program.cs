@@ -2,6 +2,7 @@ using ImuniKids.Backend.Clients;
 using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.Data;
 using ImuniKids.Backend.Middleware;
+using ImuniKids.Backend.Repositories;
 using ImuniKids.Backend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -33,6 +34,9 @@ builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection(Mon
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
 
 builder.Services.AddSingleton<MongoDbContext>();
+builder.Services.AddScoped<ICriancaRepository, CriancaRepository>();
+builder.Services.AddScoped<AcessoCriancaService>();
+builder.Services.AddScoped<VacinacaoService>();
 
 builder.Services.AddHttpClient<IDatasusCnesClient, DatasusCnesClient>(client =>
 {
