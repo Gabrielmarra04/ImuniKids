@@ -1,0 +1,8 @@
+# Copie este arquivo para ".env" (na raiz do repositorio) e preencha.
+# O ".env" nao e versionado. Gere uma chave com: openssl rand -hex 32
+JWT_SECRET_KEY=
+
+# Opcionais: sobrescrevem as credenciais locais do MongoDB usadas pelo docker-compose.yml.
+# Troque aqui (e recrie o volume mongo_data) se quiser credenciais diferentes do padrao de desenvolvimento.
+# MONGO_ROOT_USERNAME=admin
+# MONGO_ROOT_PASSWORD=admin123
