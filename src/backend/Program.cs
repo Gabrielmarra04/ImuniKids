@@ -57,6 +57,7 @@ builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
+builder.Services.AddScoped<CriancaService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]

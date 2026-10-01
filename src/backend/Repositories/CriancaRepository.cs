@@ -19,4 +19,18 @@ public sealed class CriancaRepository : ICriancaRepository
             .Find(crianca => crianca.Id == id)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    public async Task<Crianca?> ObterPorCpfAsync(string cpf, CancellationToken cancellationToken)
+    {
+        return await _context.Criancas
+            .Find(crianca => crianca.Cpf == cpf)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken)
+    {
+        await _context.Criancas.InsertOneAsync(crianca, cancellationToken: cancellationToken);
+
+        return crianca;
+    }
 }
