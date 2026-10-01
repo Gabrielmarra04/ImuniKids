@@ -120,7 +120,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
 | :---: | :--- | :---: | :---: | :---: |
 | `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web/API | Alta | `H37a` |
-| `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel | Alta | `H38a` |
+| `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel/API | Alta | `H38a` |
 | `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Móvel/WEB/API | Alta | `H36a` |
 | `RF-104` | o Sistema deve exibir ao responsável o histórico completo de vacinas aplicadas da criança | Móvel/WEB/API | Alta | `H37a` |
 | `RF-105` | Calcular e expor a data prevista da próxima dose de vacina de cada criança, com base no calendário do PNI | Móvel/WEB/API | Alta | `H36a` |
