@@ -20,7 +20,13 @@ public sealed class Usuario
 
     public string NomeCompleto { get; set; } = string.Empty;
 
+    public string Cpf { get; set; } = string.Empty;
+
+    public string Parentesco { get; set; } = string.Empty;
+
     public string Email { get; set; } = string.Empty;
+
+    public string Telefone { get; set; } = string.Empty;
 
     public string SenhaHash { get; set; } = string.Empty;
 
