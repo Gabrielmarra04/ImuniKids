@@ -73,7 +73,10 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
   "_id": ObjectId,
   "tipoUsuario": "responsavel",
   "nomeCompleto": String,
+  "cpf": String,
+  "parentesco": String,
   "email": String, 
+  "telefone": String,
   "senhaHash": String,
   "criadoEm": ISODate
 }
@@ -283,8 +286,9 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/profissional/consulta-cns` | Consulta os vínculos ativos do profissional no CNES/DATASUS para montar a lista de unidades | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/profissional/primeiro-acesso` | Cria a conta do profissional vinculando uma senha ao CNS | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/profissional/login` | Autentica o profissional e gera o token JWT | Não | Melquizedeque S. Lobo |
-| `POST` | `/api/v1/users/register` | Cadastro de responsável *(planejado)* | Não | [Nome do Aluno] |
-| `POST` | `/api/v1/auth/login` | Login do responsável com e-mail e senha *(planejado)* | Não | [Nome do Aluno] |
+| `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, e-mail e senha) | Não | Melquizedeque S. Lobo |
+| `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
+| `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 
 ---
 
@@ -367,6 +371,94 @@ As senhas nunca são gravadas em texto claro: a API aplica **hash com BCrypt** a
 #### Perfis de acesso (RBAC)
 
 O sistema tem dois perfis de usuário: **responsável** (aplicativo móvel) e **profissional de saúde** (painel web). O perfil é gravado no token (`tipoUsuario`/`role`), o que permite restringir cada endpoint ao perfil correto com `[Authorize(Roles = "profissional")]` conforme forem implementados (RNF-204).
+
+### 3.4. Cadastro do responsável e da criança (RF-102)
+
+O fluxo do aplicativo móvel é: criar a conta do responsável, autenticar e cadastrar a criança. A criança é vinculada ao responsável pelo id extraído do **token JWT** (`sub`); o corpo da requisição nunca informa quem é o responsável (RNF-204).
+
+| Método | Caminho | Autenticação | Sucesso |
+| :---: | :--- | :--- | :---: |
+| `POST` | `/api/v1/auth/responsavel/cadastro` | Não | `201 Created` |
+| `POST` | `/api/v1/auth/responsavel/login` | Não | `200 OK` |
+| `POST` | `/api/v1/crianca/cadastro` | Sim (papel `responsavel`) | `201 Created` |
+
+#### Cadastro do responsável
+
+Payload de requisição:
+
+```json
+{
+   "nomeCompleto": "Ana Carvalho",
+   "cpf": "123.456.789-09",
+   "parentesco": "Mãe",
+   "email": "ana@email.com",
+   "telefone": "(31) 99999-0000",
+   "senha": "123456"
+}
+```
+
+Resposta `201 Created`:
+
+```json
+{
+   "id": "usuarioId",
+   "nomeCompleto": "Ana Carvalho",
+   "cpf": "12345678909",
+   "parentesco": "Mãe",
+   "email": "ana@email.com",
+   "telefone": "31999990000",
+   "criadoEm": "2026-10-01T14:00:00Z"
+}
+```
+
+Erros: `400 Bad Request` (`DADOS_INVALIDOS`: nome fora de 3 a 120 caracteres, parentesco fora de 3 a 40 caracteres, telefone sem 10 ou 11 dígitos, e-mail inválido ou senha com menos de 6 caracteres; `CPF_INVALIDO`: CPF sem 11 dígitos ou com dígito verificador inválido) e `409 Conflict` (`EMAIL_JA_CADASTRADO` ou `CPF_JA_CADASTRADO`). CPF e telefone são aceitos com ou sem máscara e gravados normalizados; o e-mail é normalizado para minúsculas; a senha é gravada somente com hash BCrypt.
+
+#### Login do responsável
+
+Payload de requisição:
+
+```json
+{
+   "email": "ana@email.com",
+   "senha": "123456"
+}
+```
+
+Resposta `200 OK`: mesmo formato do login do profissional — `token`, `tipoUsuario` (`responsavel`) e `expiraEm`.
+
+Erros: `400 Bad Request` (`DADOS_INVALIDOS`) e `401 Unauthorized` (`CREDENCIAIS_INVALIDAS`, também para e-mail inexistente, para não revelar se a conta existe).
+
+#### Cadastro da criança
+
+Payload de requisição (o campo `responsaveis` não é enviado; vem do token):
+
+```json
+{
+   "nomeCompleto": "Helena Carvalho",
+   "dataNascimento": "2020-05-10",
+   "sexo": "feminino",
+   "cpf": "123.456.789-09",
+   "alergia": "lactose"
+}
+```
+
+Regras: nome de 3 a 120 caracteres; `dataNascimento` válida e não futura; `sexo` `masculino` ou `feminino`; CPF com 11 dígitos e dígito verificador válido (aceito com ou sem máscara e gravado normalizado); `alergia` opcional (até 200 caracteres).
+
+Resposta `201 Created`:
+
+```json
+{
+   "id": "criancaId",
+   "nomeCompleto": "Helena Carvalho",
+   "dataNascimento": "2020-05-10",
+   "sexo": "feminino",
+   "cpf": "12345678909",
+   "alergia": "lactose",
+   "responsaveis": [ "usuarioId" ]
+}
+```
+
+Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorized`, `403 Forbidden` (token de profissional) e `409 Conflict` (`CRIANCA_JA_CADASTRADA`). Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
 
 ---
 

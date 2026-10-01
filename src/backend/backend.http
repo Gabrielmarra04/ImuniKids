@@ -17,3 +17,44 @@ Content-Type: application/json
 }
 
 ###
+
+# RF-102: cadastro do responsavel
+POST {{backend_HostAddress}}/api/v1/auth/responsavel/cadastro
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Ana Carvalho",
+  "cpf": "123.456.789-09",
+  "parentesco": "Mae",
+  "email": "ana@email.com",
+  "telefone": "(31) 99999-0000",
+  "senha": "123456"
+}
+
+###
+
+# RF-102: login do responsavel (copie o token para o cadastro da crianca)
+POST {{backend_HostAddress}}/api/v1/auth/responsavel/login
+Content-Type: application/json
+
+{
+  "email": "ana@email.com",
+  "senha": "123456"
+}
+
+###
+
+# RF-102: cadastro da crianca vinculada ao responsavel do token
+POST {{backend_HostAddress}}/api/v1/crianca/cadastro
+Content-Type: application/json
+Authorization: Bearer COLE_O_TOKEN_DO_LOGIN_AQUI
+
+{
+  "nomeCompleto": "Helena Carvalho",
+  "dataNascimento": "2020-05-10",
+  "sexo": "feminino",
+  "cpf": "123.456.789-09",
+  "alergia": "lactose"
+}
+
+###

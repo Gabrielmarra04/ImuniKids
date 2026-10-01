@@ -202,7 +202,9 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 # 5. Especificação de Contratos de APIs
 
-### Endpoint 1: Autenticação de Usuário (/auth/login)
+### Endpoint 1: Autenticação do Responsável (/api/v1/auth/responsavel/login)
+
+> O cadastro da conta do responsável é feito por `POST /api/v1/auth/responsavel/cadastro` (nome completo, e-mail e senha). Abaixo, o login do responsável e, em seguida, o login do profissional.
 
 - **Método**: `POST`
 - **Objetivo**: Permitir a autenticação de responsáveis no sistema.
@@ -252,21 +254,19 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 
 
-### Endpoint 2: Cadastro de Criança (/crianca)
+### Endpoint 2: Cadastro de Criança (/api/v1/crianca/cadastro)
 
 - **Método**: `POST`
 - - **Objetivo**: Permitir o cadastro uma criança e a vinculação um ou mais responsáveis.
 - **Payload de Requisição**:
+  > O vínculo não é enviado no corpo: a API usa o id do responsável autenticado (claim `sub` do JWT), conforme o fluxo do aplicativo móvel (RF-102).
   ```json
   {
      "nomeCompleto": "Nome da Criança",
      "dataNascimento": "2020-05-10",
      "sexo": "masculino",
-     "cpf": "123.345.567-89",
-     "alergia": "lactose",
-     "responsaveis": [
-      "responsavelId"
-    ]
+     "cpf": "123.456.789-09",
+     "alergia": "lactose"
   }
   ```
 - **Resposta Sucesso (`201 Created`)**:
@@ -276,7 +276,7 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
      "nomeCompleto": "Nome da Criança",
      "dataNascimento": "2020-05-10",
      "sexo": "masculino",
-     "cpf": "123.345.567-89",
+     "cpf": "12345678909",
      "alergia": "lactose",
      "responsaveis": [
        "responsavelId"
