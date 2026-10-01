@@ -19,4 +19,6 @@ public sealed class Vacinacao
 
     [BsonRepresentation(BsonType.ObjectId)]
     public string ProfissionalId { get; set; } = string.Empty;
+
+    public string? ProfissionalNome { get; set; }
 }
