@@ -328,6 +328,51 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
   }
   ```
 
+  Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Registro de Vacinação - RF-103)
+
+* Verbo: `POST`
+* Perfil autorizado: profissional de saúde, com autorização de acesso aprovada e dentro do prazo (RF-111)
+* Parâmetro de Rota: `criancaId` (identificador da criança)
+* Headers Requeridos: `Authorization: Bearer <token_jwt>`
+* Payload de Entrada (JSON):
+
+```
+{
+  "vacina": "BCG",
+  "dataAplicacao": "2026-09-02",
+  "lote": "ABC123",
+  "dose": "Única"
+}
+```
+
+* Payload de Resposta de Sucesso (`201 Created`):
+
+```
+{
+  "id": "vacinacaoId",
+  "vacina": "BCG",
+  "dataAplicacao": "2026-09-02",
+  "lote": "ABC123",
+  "dose": "Única",
+  "profissional": {
+    "id": "profissionalId",
+    "nome": "Nome do Profissional"
+  }
+}
+```
+
+* Comportamento em caso de Erro (`403 Forbidden` - Acesso Negado):
+
+```
+{
+  "errorCode": "ACESSO_NEGADO",
+  "message": "O usuario nao possui permissao para acessar os dados desta crianca."
+}
+```
+
+* Outros códigos de resposta: `400 Bad Request`, `401 Unauthorized` e `404 Not Found`.
+
+
 ---
 
 ### 3.3. Segurança e Autorização
