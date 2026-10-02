@@ -328,13 +328,13 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
   }
   ```
 
-  Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Registro de Vacinação - RF-103)
+#### Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Registro de Vacinação - RF-103)
 
-* Verbo: `POST`
-* Perfil autorizado: profissional de saúde, com autorização de acesso aprovada e dentro do prazo (RF-111)
-* Parâmetro de Rota: `criancaId` (identificador da criança)
-* Headers Requeridos: `Authorization: Bearer <token_jwt>`
-* Payload de Entrada (JSON):
+**Verbo**: `POST`
+**Perfil autorizado**: profissional de saúde, com autorização de acesso aprovada e dentro do prazo (RF-111)
+**Parâmetro de Rota**: `criancaId` (identificador da criança)
+**Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+**Payload de Entrada (JSON)**:
 
 ```
 {
@@ -361,7 +361,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 }
 ```
 
-* Comportamento em caso de Erro (`403 Forbidden` - Acesso Negado):
+**Comportamento em caso de Erro (`403 Forbidden` - Acesso Negado)**:
 
 ```
 {
@@ -370,7 +370,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 }
 ```
 
-* Outros códigos de resposta: `400 Bad Request`, `401 Unauthorized` e `404 Not Found`.
+**Outros códigos de resposta**: `400 Bad Request`, `401 Unauthorized` e `404 Not Found`.
 
 
 ---
