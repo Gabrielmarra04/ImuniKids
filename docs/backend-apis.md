@@ -289,7 +289,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, e-mail e senha) | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
-
+| `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
