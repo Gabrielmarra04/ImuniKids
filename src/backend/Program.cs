@@ -48,11 +48,16 @@ builder.Services.AddHttpClient<IDatasusCnesClient, DatasusCnesClient>(client =>
 .AddStandardResilienceHandler();
 
 builder.Services.AddSingleton<CnsValidator>();
+builder.Services.AddSingleton<CpfValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
+builder.Services.AddScoped<CrescimentoService>();
 builder.Services.AddScoped<ProfissionalService>();
+builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AuthResponsavelService>();
+builder.Services.AddScoped<CriancaService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]
