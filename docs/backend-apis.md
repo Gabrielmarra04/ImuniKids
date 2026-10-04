@@ -118,8 +118,8 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
   ],
   "autorizacoesAcesso": [
     { "_id": ObjectId, "profissionalId": ObjectId,
-      "status": "pendente" | "aprovado" | "negado",
-      "dataSolicitacao": ISODate, "dataResposta": ISODate,
+      "profissionalNome": String, "cnes": String, "estabelecimento": String,  // cópia do token no pedido
+      "status": "pendente" | "aprovado" | "negado",   // "expirado" é calculado na leitura, nunca gravado
       "dataExpiracao": ISODate }   // preenchidos só na resposta; dataExpiracao = dataResposta + 2h (aprovado)
   ]
 }
@@ -290,43 +290,10 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
+| `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
-
-#### Endpoint: `/api/v1/orders` (Criação de Pedidos)
-- **Verbo**: `POST`
-- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
-- **Payload de Entrada (JSON)**:
-  ```json
-  {
-    "userId": 45,
-    "itens": [
-      { "produtoId": 302, "quantidade": 2 }
-    ],
-    "enderecoEntrega": {
-      "rua": "Av. Dom José Gaspar",
-      "numero": "500",
-      "cidade": "Belo Horizonte"
-    }
-  }
-  ```
-- **Payload de Resposta de Sucesso (`201 Created`)**:
-  ```json
-  {
-    "orderId": 8092,
-    "status": "pending",
-    "createdAt": "2026-07-28T14:32:00Z",
-    "previsaoEntrega": "2026-07-28T16:00:00Z"
-  }
-  ```
-- **Comportamento em caso de Erro (`400 Bad Request` - Parâmetro Ausente)**:
-  ```json
-  {
-    "errorCode": "INVALID_PARAMETERS",
-    "message": "O campo 'enderecoEntrega.cidade' é obrigatório."
-  }
-  ```
 
 #### Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Registro de Vacinação - RF-103)
 
@@ -374,6 +341,61 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 
 
 ---
+
+#### Convenções do endpoint do RF-104
+
+- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
+- **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
+- **Datas:** `dataAplicacao` no formato `AAAA-MM-DD`.
+- **Identificadores:** `criancaId` é um ObjectId do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como criança inexistente (`404`).
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Histórico de Vacinação - RF-104)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: responsável vinculado à criança; profissional de saúde somente com autorização de acesso aprovada e dentro do prazo (RF-111)
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso (`200 OK`)**: o histórico completo, da aplicação mais recente para a mais antiga; vacinas aplicadas no mesmo dia aparecem em ordem alfabética. Uma criança sem vacinas devolve `[]`.
+
+```json
+[
+  {
+    "id": "vacinacaoId",
+    "vacina": "BCG",
+    "dataAplicacao": "2026-09-28",
+    "lote": "ABC123",
+    "dose": "Unica",
+    "profissional": {
+      "id": "profissionalId",
+      "nome": "Rodrigo Figueiredo"
+    }
+  }
+]
+```
+
+O campo `profissional` vem `null` quando a dose foi registrada sem profissional, e `profissional.nome` vem `null` quando o nome não foi gravado no registro.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
+| `403` | `AUTORIZACAO_NAO_CONCEDIDA` | Profissional sem aprovação: nunca pediu, pedido pendente, negado ou sem resposta no prazo |
+| `403` | `AUTORIZACAO_EXPIRADA` | Profissional cuja última aprovação passou de `dataExpiracao` |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+
+Exemplo (`403 Forbidden` - autorização expirada):
+
+```json
+{
+  "errorCode": "AUTORIZACAO_EXPIRADA",
+  "message": "A sua autorizacao de acesso a esta crianca expirou. Solicite um novo acesso ao responsavel."
+}
+```
+
+
 
 ### 3.3. Segurança e Autorização
 
