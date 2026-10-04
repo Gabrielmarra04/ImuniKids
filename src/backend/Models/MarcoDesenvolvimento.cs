@@ -13,10 +13,17 @@ public sealed class MarcoDesenvolvimento
 
     public DateOnly DataAvaliacao { get; set; }
 
-    public bool MarcosAtingidos { get; set; }
+    public List<MarcoAvaliado> Marcos { get; set; } = new();
 
     public string? Observacoes { get; set; }
 
     [BsonRepresentation(BsonType.ObjectId)]
     public string ProfissionalId { get; set; } = string.Empty;
+}
+
+public sealed class MarcoAvaliado
+{
+    public string Descricao { get; set; } = string.Empty;
+
+    public bool Atingido { get; set; }
 }
