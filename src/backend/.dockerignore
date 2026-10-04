@@ -15,3 +15,6 @@ Dockerfile*
 .env
 .env.*
 *.md
+
+# Projeto de testes (nao entra na imagem da API)
+backend.Tests/
