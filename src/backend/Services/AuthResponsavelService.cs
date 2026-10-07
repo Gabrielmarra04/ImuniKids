@@ -115,6 +115,39 @@ public sealed class AuthResponsavelService
         });
     }
 
+    public async Task<ResultadoRecuperacaoSenhaResponsavel> RecuperarSenhaAsync(
+        RecuperarSenhaResponsavelRequest request,
+        CancellationToken cancellationToken)
+    {
+        var email = NormalizarEmail(request.Email);
+
+        if (email is null
+            || string.IsNullOrWhiteSpace(request.NovaSenha)
+            || request.NovaSenha.Length < TamanhoMinimoSenha)
+        {
+            return ResultadoRecuperacaoSenhaResponsavel.DadosInvalidos();
+        }
+
+        var usuario = await _usuarios.ObterPorEmailAsync(email, cancellationToken);
+
+        if (usuario is null)
+        {
+            return ResultadoRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado();
+        }
+
+        var atualizada = await _usuarios.AtualizarSenhaAsync(
+            usuario.Id!,
+            request.NovaSenha,
+            cancellationToken);
+
+        if (!atualizada)
+        {
+            return ResultadoRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado();
+        }
+
+        return ResultadoRecuperacaoSenhaResponsavel.Ok();
+    }
+
     private static string? NormalizarTelefone(string? telefone)
     {
         if (string.IsNullOrWhiteSpace(telefone))

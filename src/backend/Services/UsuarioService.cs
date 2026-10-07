@@ -58,4 +58,20 @@ public sealed class UsuarioService
     {
         return BCryptHasher.Verify(senha, usuario.SenhaHash);
     }
+
+    public async Task<bool> AtualizarSenhaAsync(
+    string usuarioId,
+    string novaSenha,
+    CancellationToken cancellationToken)
+    {
+        var senhaHash = BCryptHasher.HashPassword(novaSenha);
+
+        var resultado = await _context.Usuarios.UpdateOneAsync(
+            usuario => usuario.Id == usuarioId
+                && usuario.TipoUsuario == TiposUsuario.Responsavel,
+            Builders<Usuario>.Update.Set(usuario => usuario.SenhaHash, senhaHash),
+            cancellationToken: cancellationToken);
+
+        return resultado.ModifiedCount > 0;
+    }
 }
