@@ -531,10 +531,15 @@ Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorize
 
 # 4. Estratégia e Relatório de Testes Automatizados
 
-Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de service são unitários: o acesso ao MongoDB é substituído por um repositório fake em memória (`CriancaRepositoryFake`), então rodam sem banco e sem rede. 
+Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de service são unitários: o acesso ao MongoDB é substituído por um repositório fake em memória (`CriancaRepositoryFake`).
 
 1. **Ferramenta de Asserção Utilizada**: `xUnit` 2.9.2 (.NET 8)
-2. **Método de Execução do Comando de Teste**: `cd src/backend/backend.Tests` e depois `dotnet test`.
+2. **Método de Execução do Comando de Teste**: 
+
+```
+   cd src/backend/backend.Tests
+   dotnet test
+```
 
 3. **Cobertura Esperada/Alcançada**: (Porcentagem geral de caminhos de controle avaliados).
 
