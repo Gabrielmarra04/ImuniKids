@@ -531,13 +531,11 @@ Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorize
 
 # 4. Estratégia e Relatório de Testes Automatizados
 
-*(Esta seção atende diretamente à rubrica **H36c**)*
+Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de service são unitários: o acesso ao MongoDB é substituído por um repositório fake em memória (`CriancaRepositoryFake`), então rodam sem banco e sem rede. 
 
-[Explique a estratégia adotada pela equipe para testar as rotas de backend. Detalhe como rodar os testes localmente no repositório. O processo de avaliação pedagógica identificará a implementação física destes testes no diretório de código para validar as metas da rubrica.]
+1. **Ferramenta de Asserção Utilizada**: `xUnit` 2.9.2 (.NET 8)
+2. **Método de Execução do Comando de Teste**: `cd src/backend/backend.Tests` e depois `dotnet test`.
 
-1. **Ferramenta de Asserção Utilizada**: (Ex: `Jest` em Node, `pytest` em Python, `xUnit/NUnit` em .NET).
-2. **Método de Execução do Comando de Teste**:
-   *(Exemplo)*: `npm run test:cov` ou `dotnet test`.
 3. **Cobertura Esperada/Alcançada**: (Porcentagem geral de caminhos de controle avaliados).
 
 ### Exemplo de Quadro de Cobertura de Testes:
