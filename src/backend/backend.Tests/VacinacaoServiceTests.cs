@@ -11,7 +11,7 @@ public class VacinacaoServiceTests
 
     public VacinacaoServiceTests()
     {
-        _servico = new VacinacaoService(new AcessoCriancaService(_repositorio));
+        _servico = new VacinacaoService(new AcessoCriancaService(_repositorio), _repositorio);
     }
 
     private Task<ResultadoListaVacinacao> Listar(string responsavelId = Dados.ResponsavelVinculado) =>
@@ -102,5 +102,72 @@ public class VacinacaoServiceTests
 
         Assert.Equal(StatusAcessoCrianca.SemPermissao, resultado.Status);
         Assert.Empty(resultado.Vacinacoes);
+    }
+
+    private static ImuniKids.Backend.DTOs.RegistrarVacinacaoRequest NovoRequest() => new()
+    {
+        Vacina = "BCG",
+        DataAplicacao = new DateOnly(2026, 9, 2),
+        Lote = "ABC123",
+        Dose = "Unica"
+    };
+
+    private Task<ResultadoRegistroVacinacao> Registrar(
+        string usuarioId = Dados.ResponsavelVinculado,
+        string criancaId = Dados.CriancaId) =>
+        _servico.RegistrarAsync(
+            criancaId, usuarioId, TiposUsuario.Responsavel, null, NovoRequest(), CancellationToken.None);
+
+    [Fact]
+    public async Task Registro_com_acesso_negado_nao_grava_a_vacinacao()
+    {
+        var crianca = Dados.NovaCrianca();
+        _repositorio.Adicionar(crianca);
+
+        var resultado = await Registrar(Dados.OutroResponsavel);
+
+        Assert.Equal(StatusAcessoCrianca.SemPermissao, resultado.Status);
+        Assert.Null(resultado.Vacinacao);
+        Assert.Empty(crianca.Vacinacoes);
+    }
+
+    [Fact]
+    public async Task Registro_em_crianca_inexistente_retorna_nao_encontrada()
+    {
+        var resultado = await Registrar();
+
+        Assert.Equal(StatusAcessoCrianca.CriancaNaoEncontrada, resultado.Status);
+        Assert.Null(resultado.Vacinacao);
+    }
+
+    [Fact]
+    public async Task Registro_com_id_invalido_retorna_nao_encontrada()
+    {
+        var resultado = await Registrar(criancaId: "abc");
+
+        Assert.Equal(StatusAcessoCrianca.CriancaNaoEncontrada, resultado.Status);
+        Assert.Null(resultado.Vacinacao);
+    }
+
+    [Fact]
+    public async Task Registro_com_acesso_permitido_grava_a_vacinacao_na_crianca_e_devolve_o_contrato()
+    {
+        var crianca = Dados.NovaCrianca();
+        _repositorio.Adicionar(crianca);
+
+        var resultado = await Registrar();
+
+        Assert.Equal(StatusAcessoCrianca.Permitido, resultado.Status);
+
+        var gravada = Assert.Single(crianca.Vacinacoes);
+        Assert.Equal("BCG", gravada.Vacina);
+        Assert.Equal(new DateOnly(2026, 9, 2), gravada.DataAplicacao);
+        Assert.Equal("ABC123", gravada.Lote);
+        Assert.Equal("Unica", gravada.Dose);
+
+        Assert.NotNull(resultado.Vacinacao);
+        Assert.Equal(gravada.Id, resultado.Vacinacao!.Id);
+        Assert.Equal("BCG", resultado.Vacinacao.Vacina);
+        Assert.Equal("ABC123", resultado.Vacinacao.Lote);
     }
 }

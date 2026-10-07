@@ -20,4 +20,40 @@ internal sealed class CriancaRepositoryFake : ICriancaRepository
         Consultas++;
         return Task.FromResult(_criancas.GetValueOrDefault(id));
     }
+
+    public Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken) 
+    {
+        if (_criancas.TryGetValue(criancaId, out var crianca))
+        {
+            crianca.Vacinacoes.Add(vacinacao);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // Membros de ICriancaRepository ainda não usados pelos testes. Existem apenas para a classe compilar; implementar quando algum teste precisar.
+
+    public Task<Crianca?> ObterPorCpfAsync(string cpf, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task AdicionarMarcoDesenvolvimentoAsync(string criancaId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<bool> AtualizarMarcoDesenvolvimentoAsync(string criancaId, string marcoId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<bool> RemoverMarcoDesenvolvimentoAsync(string criancaId, string marcoId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task AdicionarAnexoAsync(string criancaId, Anexo anexo, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<bool> AtualizarAnexoAsync(string criancaId, string anexoId, Anexo anexo, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
+
+    public Task<bool> RemoverAnexoAsync(string criancaId, string anexoId, CancellationToken cancellationToken) =>
+        throw new NotImplementedException();
 }
