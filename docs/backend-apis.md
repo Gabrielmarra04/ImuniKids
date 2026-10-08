@@ -40,7 +40,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Melquizedeque .S Lobo] [Gabriel Yuri] | `zdekdev` ; `Gabrielmarra04` | `✔️ Entregue` | [Seção 3.3](#33-seguranca-e-autorizacao) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Thais] | `thaislellis` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Luiz Felipe] | `felipeliquer` | `📝 Em Progresso` | [Seção 4.0](#4-estrategia-e-relatorio-de-testes-automatizados) | [ ] |
-| **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [João] | `joaomacedo02` | `📝 Em Progresso` | [Seção 5.1](#51-conteinerizacao-de-servicos) | [ ] |
+| **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [João] | `joaomacedo02` | `✔️ Entregue`| [Seção 5.1](#51-conteinerizacao-de-servicos) | [ ] |
 | **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nathaliene] | `Nathaliene` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
 
 ---
@@ -291,6 +291,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
 | `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
+| `GET` | `/api/v1/crianca/{criancaId}/crescimento` | Histórico de crescimento da criança (peso, altura, perímetro cefálico, IMC e idade em meses) - RF-108 | Sim | João Vitor Macedo |
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
@@ -394,6 +395,31 @@ Exemplo (`403 Forbidden` - autorização expirada):
   "message": "A sua autorizacao de acesso a esta crianca expirou. Solicite um novo acesso ao responsavel."
 }
 ```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/crescimento` (Histórico de Crescimento - RF-108)
+- **Verbo**: `GET`
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Parâmetro de rota**: `criancaId` (identificador da criança)
+- **Regras de acesso**: o responsável precisa estar vinculado à criança; o profissional precisa ter autorização de acesso aprovada e dentro do prazo.
+- **Payload de Resposta de Sucesso (`200 OK`)**: lista ordenada da consulta mais recente para a mais antiga. `imc` é calculado pela API (peso em kg / altura em m ao quadrado) e vem nulo se faltar peso ou altura; `idadeMeses` é a idade da criança na data da consulta.
+```json
+  [
+    {
+      "id": "650000000000000000000102",
+      "dataConsulta": "2026-03-10",
+      "idadeMeses": 12,
+      "peso": 9.1,
+      "altura": 73,
+      "perimetroCefalico": 45,
+      "imc": 17.1
+    }
+  ]
+```
+- **Comportamento em caso de Erro**:
+  - `400 Bad Request`: `{ "errorCode": "ID_INVALIDO", ... }` (identificador mal formado)
+  - `401 Unauthorized`: token ausente ou inválido
+  - `403 Forbidden`: `ACESSO_NEGADO` (responsável não vinculado), `AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA` (profissional)
+  - `404 Not Found`: `{ "errorCode": "CRIANCA_NAO_ENCONTRADA", ... }`
 
 
 
