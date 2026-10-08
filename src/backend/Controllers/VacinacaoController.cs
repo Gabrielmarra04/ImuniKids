@@ -59,7 +59,8 @@ public sealed class VacinacaoController : ControllerBase
             return Unauthorized();
         }
 
-        string? profissionalNome = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+        // O nome do profissional vai no token como "nome" (AuthService), nao como ClaimTypes.Name.
+        var profissionalNome = User.ObterNome();
 
         var resultado = await _vacinacaoService.RegistrarAsync(
             criancaId,

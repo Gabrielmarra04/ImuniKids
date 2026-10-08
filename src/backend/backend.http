@@ -58,3 +58,57 @@ Authorization: Bearer COLE_O_TOKEN_DO_LOGIN_AQUI
 }
 
 ###
+
+# RF-111 (Endpoint 10): o profissional localiza a crianca pelo CPF (token do login do profissional)
+POST {{backend_HostAddress}}/api/v1/crianca/busca
+Content-Type: application/json
+Authorization: Bearer COLE_O_TOKEN_DO_PROFISSIONAL_AQUI
+
+{
+  "cpf": "123.456.789-09"
+}
+
+###
+
+# RF-111 (Endpoint 11): o profissional pede acesso (use o "id" devolvido pela busca)
+POST {{backend_HostAddress}}/api/v1/crianca/COLE_O_ID_DA_CRIANCA/autorizacao
+Authorization: Bearer COLE_O_TOKEN_DO_PROFISSIONAL_AQUI
+
+###
+
+# RF-111 (Endpoint 13): o responsavel ve os pedidos pendentes (o id dele vem no cadastro e no "sub" do token)
+GET {{backend_HostAddress}}/api/v1/responsavel/COLE_O_ID_DO_RESPONSAVEL/autorizacao?status=pendente
+Authorization: Bearer COLE_O_TOKEN_DO_RESPONSAVEL_AQUI
+
+###
+
+# RF-111 (Endpoint 14): o responsavel aprova (acesso por 2 horas) ou nega ("negado")
+PATCH {{backend_HostAddress}}/api/v1/crianca/COLE_O_ID_DA_CRIANCA/autorizacao/COLE_O_ID_DA_SOLICITACAO
+Content-Type: application/json
+Authorization: Bearer COLE_O_TOKEN_DO_RESPONSAVEL_AQUI
+
+{
+  "status": "aprovado"
+}
+
+###
+
+# RF-111 (Endpoint 12): situacao do pedido, para o profissional solicitante ou o responsavel
+GET {{backend_HostAddress}}/api/v1/crianca/COLE_O_ID_DA_CRIANCA/autorizacao/COLE_O_ID_DA_SOLICITACAO
+Authorization: Bearer COLE_O_TOKEN_DO_PROFISSIONAL_AQUI
+
+###
+
+# RF-103 + RF-111: com o acesso aprovado, o profissional registra a vacina (por ate 2 horas)
+POST {{backend_HostAddress}}/api/v1/crianca/COLE_O_ID_DA_CRIANCA/vacinacao
+Content-Type: application/json
+Authorization: Bearer COLE_O_TOKEN_DO_PROFISSIONAL_AQUI
+
+{
+  "vacina": "BCG",
+  "dataAplicacao": "2026-09-28",
+  "lote": "ABC123",
+  "dose": "Unica"
+}
+
+###

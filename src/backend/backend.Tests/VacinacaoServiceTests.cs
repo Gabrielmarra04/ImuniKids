@@ -11,7 +11,8 @@ public class VacinacaoServiceTests
 
     public VacinacaoServiceTests()
     {
-        _servico = new VacinacaoService(new AcessoCriancaService(_repositorio));
+        var acesso = new AcessoCriancaService(_repositorio, new RelogioFake(Dados.Agora));
+        _servico = new VacinacaoService(acesso, _repositorio);
     }
 
     private Task<ResultadoListaVacinacao> Listar(string responsavelId = Dados.ResponsavelVinculado) =>

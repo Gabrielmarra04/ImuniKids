@@ -6,7 +6,9 @@ public enum StatusAcessoCrianca
 {
     Permitido,
     CriancaNaoEncontrada,
-    SemPermissao
+    SemPermissao,
+    AutorizacaoNaoConcedida,
+    AutorizacaoExpirada
 }
 
 public sealed class ResultadoAcessoCrianca
@@ -26,4 +28,6 @@ public sealed class ResultadoAcessoCrianca
     public static ResultadoAcessoCrianca CriancaNaoEncontrada() => new(StatusAcessoCrianca.CriancaNaoEncontrada, null);
 
     public static ResultadoAcessoCrianca SemPermissao() => new(StatusAcessoCrianca.SemPermissao, null);
+
+    public static ResultadoAcessoCrianca Negado(StatusAcessoCrianca status) => new(status, null);
 }

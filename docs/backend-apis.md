@@ -118,8 +118,11 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
   ],
   "autorizacoesAcesso": [
     { "_id": ObjectId, "profissionalId": ObjectId,
-      "status": "pendente" | "aprovado" | "negado",
-      "dataSolicitacao": ISODate, "dataResposta": ISODate,
+      "profissionalNome": String, "cnes": String, "estabelecimento": String,  // cópia do token no pedido
+      "status": "pendente" | "aprovado" | "negado",   // "expirado" é calculado na leitura, nunca gravado
+      "dataSolicitacao": ISODate,
+      "prazoResposta": ISODate,                        // dataSolicitacao + 2h
+      "dataResposta": ISODate,
       "dataExpiracao": ISODate }   // preenchidos só na resposta; dataExpiracao = dataResposta + 2h (aprovado)
   ]
 }
@@ -290,6 +293,13 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
+| `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
+| `POST` | `/api/v1/crianca/busca` | Busca da criança pelo CPF, só com dados de identificação (RF-111, Endpoint 10) | Sim (`profissional`) | Gabriel Yuri |
+| `POST` | `/api/v1/crianca/{criancaId}/autorizacao` | Solicitação de acesso aos dados da criança (RF-111, Endpoint 11) | Sim (`profissional`) | Gabriel Yuri |
+| `GET` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Situação da solicitação (RF-111, Endpoint 12) | Sim (`profissional` solicitante ou `responsavel` vinculado) | Gabriel Yuri |
+| `GET` | `/api/v1/responsavel/{responsavelId}/autorizacao` | Solicitações feitas às crianças do responsável, com filtro por status (RF-111, Endpoint 13) | Sim (`responsavel`) | Gabriel Yuri |
+| `PATCH` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Aprovação ou negação da solicitação pelo responsável (RF-111, Endpoint 14) | Sim (`responsavel` vinculado) | Gabriel Yuri |
+
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
@@ -371,6 +381,59 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 ```
 
 **Outros códigos de resposta**: `400 Bad Request`, `401 Unauthorized` e `404 Not Found`.
+
+#### Convenções do endpoint do RF-104
+
+- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
+- **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
+- **Datas:** `dataAplicacao` no formato `AAAA-MM-DD`.
+- **Identificadores:** `criancaId` é um ObjectId do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como criança inexistente (`404`).
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Histórico de Vacinação - RF-104)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: responsável vinculado à criança; profissional de saúde somente com autorização de acesso aprovada e dentro do prazo (RF-111)
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso (`200 OK`)**: o histórico completo, da aplicação mais recente para a mais antiga; vacinas aplicadas no mesmo dia aparecem em ordem alfabética. Uma criança sem vacinas devolve `[]`.
+
+```json
+[
+  {
+    "id": "vacinacaoId",
+    "vacina": "BCG",
+    "dataAplicacao": "2026-09-28",
+    "lote": "ABC123",
+    "dose": "Unica",
+    "profissional": {
+      "id": "profissionalId",
+      "nome": "Rodrigo Figueiredo"
+    }
+  }
+]
+```
+
+O campo `profissional` vem `null` quando a dose foi registrada sem profissional, e `profissional.nome` vem `null` quando o nome não foi gravado no registro.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
+| `403` | `AUTORIZACAO_NAO_CONCEDIDA` | Profissional sem aprovação: nunca pediu, pedido pendente, negado ou sem resposta no prazo |
+| `403` | `AUTORIZACAO_EXPIRADA` | Profissional cuja última aprovação passou de `dataExpiracao` |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+
+Exemplo (`403 Forbidden` - autorização expirada):
+
+```json
+{
+  "errorCode": "AUTORIZACAO_EXPIRADA",
+  "message": "A sua autorizacao de acesso a esta crianca expirou. Solicite um novo acesso ao responsavel."
+}
+```
 
 
 ---
@@ -504,6 +567,315 @@ Resposta `201 Created`:
 ```
 
 Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorized`, `403 Forbidden` (token de profissional) e `409 Conflict` (`CRIANCA_JA_CADASTRADA`). Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
+
+### 3.5. Autorização de acesso do profissional aos dados da criança (RF-111)
+
+As regras de negócio completas (status, prazos e regras 1 a 12) estão na [seção 5.1 do contexto.md](contexto.md#51-autorização-de-acesso-do-profissional-aos-dados-da-criança-rf-111). Esta seção especifica os endpoints do RF-111 e descreve como ele foi implementado.
+
+#### Fluxo
+
+1. O profissional faz login (RF-101) e localiza a criança pelo CPF: `POST /api/v1/crianca/busca`.
+2. Solicita o acesso: `POST /api/v1/crianca/{criancaId}/autorizacao`. O pedido nasce `pendente`, com `prazoResposta` de 2 horas, e cada responsável da criança recebe uma notificação.
+3. O responsável vê o pedido no aplicativo (`GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente`) e responde com `aprovado` ou `negado`: `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+4. Enquanto isso, o painel acompanha a situação: `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+5. Aprovado, o profissional lê e registra os dados de saúde da criança por 2 horas a partir da aprovação. Depois disso recebe `403 AUTORIZACAO_EXPIRADA` e pode pedir de novo. Negado ou sem resposta em 2 horas, os dados continuam fechados (`403 AUTORIZACAO_NAO_CONCEDIDA`).
+
+O diagrama mostra o mesmo fluxo, requisição por requisição:
+
+```mermaid
+sequenceDiagram
+    actor P as Profissional (painel web)
+    participant API as API ImuniKids
+    actor R as Responsável (aplicativo)
+    P->>API: POST /crianca/busca com o CPF
+    API-->>P: 200 identificação da criança, autorizacao null
+    P->>API: POST /crianca/{criancaId}/autorizacao
+    Note over API: grava o pedido pendente e notifica os responsáveis
+    API-->>P: 201 pendente, prazoResposta = agora + 2h
+    R->>API: GET /responsavel/{responsavelId}/autorizacao?status=pendente
+    API-->>R: 200 lista com o pedido
+    loop enquanto o pedido estiver pendente, a cada 5 s
+        P->>API: GET /crianca/{criancaId}/autorizacao/{autorizacaoId}
+        API-->>P: 200 status atual
+    end
+    R->>API: PATCH /crianca/{criancaId}/autorizacao/{autorizacaoId} com status aprovado
+    API-->>R: 200 aprovado, dataExpiracao = agora + 2h
+    P->>API: GET e POST /crianca/{criancaId}/vacinacao
+    API-->>P: 200 ou 201 até a dataExpiracao, depois 403 AUTORIZACAO_EXPIRADA
+```
+
+#### Convenções dos endpoints do RF-111
+
+- **Autenticação:** todos exigem `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
+- **Perfil errado:** quando a rota exige um perfil (`profissional` ou `responsavel`) e o token é do outro, a resposta é `403 Forbidden` sem corpo. Os demais `403` trazem `errorCode`.
+- **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
+- **JSON malformado ou corpo ausente:** `400 Bad Request` no formato padrão do ASP.NET (`application/problem+json`).
+- **Datas:** `dataNascimento` no formato `AAAA-MM-DD`; os instantes (`dataSolicitacao`, `prazoResposta`, `dataResposta` e `dataExpiracao`) em UTC, no padrão ISO 8601 com `Z` no final. Campo sem valor vem como `null`.
+- **Identificadores:** `criancaId`, `autorizacaoId` e `responsavelId` são ObjectIds do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como inexistente (`404`).
+- **Cache:** as respostas trazem `Cache-Control: no-store, no-cache` e `Pragma: no-cache`, para o painel sempre ler a situação atual e os dados do menor não ficarem guardados no navegador ou em proxies.
+
+#### Endpoint: `/api/v1/crianca/busca` (Busca da Criança por CPF - RF-111, Endpoint 10)
+
+- **Verbo**: `POST`. O CPF vai no corpo, e não na URL, para não ficar registrado em logs de acesso, históricos de navegação e proxies.
+- **Perfil autorizado**: profissional de saúde. Não exige autorização prévia do responsável.
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json`
+- **Limite de uso**: 30 buscas por minuto por profissional (`Autorizacao:LimiteBuscasPorMinuto`), para dificultar a varredura de CPFs.
+- **Payload de Entrada (JSON)**: o CPF é aceito com ou sem máscara.
+
+```json
+{
+  "cpf": "123.456.789-09"
+}
+```
+
+- **Payload de Resposta de Sucesso (`200 OK`)**: somente dados de identificação. CPF, sexo, alergia e dados de saúde nunca são devolvidos.
+
+```json
+{
+  "id": "criancaId",
+  "nomeCompleto": "Helena Carvalho",
+  "dataNascimento": "2024-05-10",
+  "responsaveis": [
+    { "nome": "Ana Carvalho" }
+  ],
+  "autorizacao": {
+    "id": "autorizacaoId",
+    "status": "aprovado",
+    "dataExpiracao": "2026-09-28T16:03:10Z"
+  }
+}
+```
+
+O campo `autorizacao` é a solicitação mais recente do profissional autenticado para esta criança, com o status já calculado, e vem `null` quando ele nunca solicitou. O painel decide o próximo passo por ele: `aprovado` abre o prontuário, `pendente` aguarda a resposta, e `negado`, `expirado` ou `null` oferecem uma nova solicitação.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `CPF_INVALIDO` | CPF ausente, sem 11 dígitos ou com dígito verificador inválido |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | — (corpo vazio) | Token de responsável |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Nenhuma criança cadastrada com o CPF informado |
+| `429` | `LIMITE_DE_BUSCAS_EXCEDIDO` | Mais de 30 buscas no mesmo minuto; o cabeçalho `Retry-After` informa quantos segundos esperar |
+
+Exemplo (`429 Too Many Requests`):
+
+```json
+{
+  "errorCode": "LIMITE_DE_BUSCAS_EXCEDIDO",
+  "message": "Muitas buscas em pouco tempo. Aguarde um minuto e tente novamente."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/autorizacao` (Solicitação de Acesso - RF-111, Endpoint 11)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: profissional de saúde, identificado pelo token
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui. Qualquer corpo enviado é ignorado: status, datas e ids nunca vêm do cliente.
+- **Efeitos**: grava a solicitação `pendente` com `prazoResposta = dataSolicitacao + 2 horas`, copia do token o nome, o CNES e o estabelecimento do profissional e cria uma notificação (`tipo` igual a `AutorizacaoAcesso`) para cada responsável da criança.
+- **Payload de Resposta de Sucesso (`201 Created`)**: o cabeçalho `Location` aponta para a consulta desta solicitação (`/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`).
+
+```json
+{
+  "id": "autorizacaoId",
+  "criancaId": "criancaId",
+  "profissionalId": "profissionalId",
+  "status": "pendente",
+  "dataSolicitacao": "2026-09-28T14:00:00Z",
+  "prazoResposta": "2026-09-28T16:00:00Z",
+  "dataResposta": null,
+  "dataExpiracao": null
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | — (corpo vazio) | Token de responsável |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+| `409` | `SOLICITACAO_PENDENTE` | O profissional já tem um pedido pendente, dentro do prazo, para esta criança |
+| `409` | `ACESSO_JA_CONCEDIDO` | O profissional já tem uma aprovação válida para esta criança |
+
+Exemplo (`409 Conflict`):
+
+```json
+{
+  "errorCode": "SOLICITACAO_PENDENTE",
+  "message": "Ja existe uma solicitacao pendente para esta crianca."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` (Situação da Solicitação - RF-111, Endpoint 12)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: o profissional que fez a solicitação ou um responsável vinculado à criança
+- **Parâmetros de Rota**: `criancaId` (identificador da criança) e `autorizacaoId` (identificador da solicitação)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Uso**: o painel consulta este endpoint repetidamente (sugestão: a cada 5 segundos) enquanto o pedido estiver `pendente`.
+- **Payload de Resposta de Sucesso (`200 OK`)**: mesmo formato do Endpoint 11, com o status calculado no momento da consulta (`pendente`, `aprovado`, `negado` ou `expirado`).
+
+```json
+{
+  "id": "autorizacaoId",
+  "criancaId": "criancaId",
+  "profissionalId": "profissionalId",
+  "status": "aprovado",
+  "dataSolicitacao": "2026-09-28T14:00:00Z",
+  "prazoResposta": "2026-09-28T16:00:00Z",
+  "dataResposta": "2026-09-28T14:03:10Z",
+  "dataExpiracao": "2026-09-28T16:03:10Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | `ACESSO_NEGADO` | Outro profissional, ou responsável não vinculado à criança |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+| `404` | `SOLICITACAO_NAO_ENCONTRADA` | A solicitação não existe para esta criança |
+
+Exemplo (`403 Forbidden`):
+
+```json
+{
+  "errorCode": "ACESSO_NEGADO",
+  "message": "Voce nao possui permissao para esta operacao."
+}
+```
+
+#### Endpoint: `/api/v1/responsavel/{responsavelId}/autorizacao` (Solicitações do Responsável - RF-111, Endpoint 13)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: responsável; o `responsavelId` da rota precisa ser o mesmo do token
+- **Parâmetro de Rota**: `responsavelId` (identificador do responsável, que aparece na resposta do cadastro e no campo `sub` do token)
+- **Parâmetro de Consulta (opcional)**: `status`, com `pendente`, `aprovado`, `negado` ou `expirado` (sem diferenciar maiúsculas). Sem o parâmetro, retorna todas.
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso (`200 OK`)**: as solicitações feitas a todas as crianças do responsável, da mais recente para a mais antiga. Sem nenhuma, a lista vem vazia (`[]`).
+
+```json
+[
+  {
+    "id": "autorizacaoId",
+    "criancaId": "criancaId",
+    "nomeCrianca": "Helena Carvalho",
+    "profissional": {
+      "id": "profissionalId",
+      "nome": "Rodrigo Figueiredo",
+      "estabelecimento": "UBS Centro"
+    },
+    "status": "pendente",
+    "dataSolicitacao": "2026-09-28T14:00:00Z",
+    "prazoResposta": "2026-09-28T16:00:00Z",
+    "dataResposta": null,
+    "dataExpiracao": null
+  }
+]
+```
+
+O nome e o estabelecimento do profissional são copiados do token dele no momento do pedido, para o responsável saber quem está pedindo, e de qual unidade, antes de decidir.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `STATUS_INVALIDO` | Valor de `status` fora da lista |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | — (corpo vazio) | Token de profissional |
+| `403` | `ACESSO_NEGADO` | O `responsavelId` da rota é de outra conta |
+| `404` | `RESPONSAVEL_NAO_ENCONTRADO` | A conta do responsável não existe |
+
+Exemplo (`400 Bad Request`):
+
+```json
+{
+  "errorCode": "STATUS_INVALIDO",
+  "message": "Filtre por pendente, aprovado, negado ou expirado."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` (Resposta do Responsável - RF-111, Endpoint 14)
+
+- **Verbo**: `PATCH`
+- **Perfil autorizado**: responsável vinculado à criança. O profissional nunca consegue aprovar o próprio pedido.
+- **Parâmetros de Rota**: `criancaId` (identificador da criança) e `autorizacaoId` (identificador da solicitação)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json`
+- **Payload de Entrada (JSON)**: `status` aceita apenas `aprovado` ou `negado` (sem diferenciar maiúsculas); outros campos enviados são ignorados.
+
+```json
+{
+  "status": "aprovado"
+}
+```
+
+- **Regras**: a resposta é definitiva e só é aceita enquanto o pedido estiver `pendente` e dentro do `prazoResposta`. Ao aprovar, `dataResposta` recebe o instante da aprovação e `dataExpiracao = dataResposta + 2 horas`; ao negar, `dataExpiracao` fica `null`. Se dois responsáveis respondem ao mesmo tempo, vale a primeira resposta gravada.
+- **Payload de Resposta de Sucesso (`200 OK`)**:
+
+```json
+{
+  "id": "autorizacaoId",
+  "criancaId": "criancaId",
+  "profissionalId": "profissionalId",
+  "status": "aprovado",
+  "dataSolicitacao": "2026-09-28T14:00:00Z",
+  "prazoResposta": "2026-09-28T16:00:00Z",
+  "dataResposta": "2026-09-28T14:03:10Z",
+  "dataExpiracao": "2026-09-28T16:03:10Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `STATUS_INVALIDO` | `status` ausente ou diferente de `aprovado` e `negado` |
+| `401` | — | Sem token, ou token vencido ou inválido |
+| `403` | — (corpo vazio) | Token de profissional |
+| `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+| `404` | `SOLICITACAO_NAO_ENCONTRADA` | A solicitação não existe para esta criança |
+| `409` | `SOLICITACAO_JA_RESPONDIDA` | O pedido já foi aprovado ou negado |
+| `409` | `SOLICITACAO_EXPIRADA` | Passaram as 2 horas do `prazoResposta` sem resposta |
+
+Exemplo (`409 Conflict` - prazo de resposta vencido):
+
+```json
+{
+  "errorCode": "SOLICITACAO_EXPIRADA",
+  "message": "O prazo para responder a esta solicitacao terminou. O profissional pode solicitar novamente."
+}
+```
+
+#### Onde está no código
+
+| Arquivo (`src/backend/`) | Responsabilidade |
+| :--- | :--- |
+| `Controllers/AutorizacaoAcessoController.cs` | Endpoints 10 a 14: perfil exigido em cada rota (`[Authorize(Roles)]`), limite de buscas e `Cache-Control: no-store` |
+| `Services/AutorizacaoAcessoService.cs` | Regras da busca, da solicitação, da listagem e da resposta; notificação dos responsáveis |
+| `Services/AcessoCriancaService.cs` | Regra única de acesso aos dados da criança (Endpoints 3 a 8): o responsável vinculado sempre acessa; o profissional, só com aprovação dentro do prazo. Já usada pela vacinação e pelo crescimento, e pronta para os Endpoints 3, 6 e 8 |
+| `Models/AutorizacaoAcesso.cs` | Status calculado na leitura (`StatusEm`): `pendente` e `aprovado` viram `expirado` quando o respectivo prazo passa |
+| `Repositories/CriancaRepository.cs` | Gravações atômicas das regras 5 (uma solicitação por vez) e 8 (resposta definitiva) |
+| `Configuration/AutorizacaoSettings.cs` e `Configuration/LimiteDeBusca.cs` | `Autorizacao:DuracaoHoras` (2) e `Autorizacao:LimiteBuscasPorMinuto` (30), validados quando a API sobe |
+
+#### Segurança
+
+- **Liberação só pelo responsável:** somente um usuário de perfil `responsavel` vinculado à criança aprova. O profissional não consegue aprovar o próprio pedido nem enviar status, datas ou ids no corpo: a identidade vem sempre do JWT.
+- **Validade de 2 horas conferida no servidor:** cada requisição compara os prazos gravados com o relógio do servidor (`TimeProvider`), nunca com datas enviadas pelo cliente. Como `expirado` é calculado na leitura, nenhuma rotina agendada precisa "fechar" autorizações vencidas.
+- **Operações atômicas no MongoDB:** a nova solicitação só faz o `$push` se o filtro `$not`/`$elemMatch` confirmar que o profissional não tem pedido em aberto; a resposta só grava se `$elemMatch` confirmar que o responsável é vinculado e o pedido ainda está pendente no prazo, atualizando o item por `arrayFilters` (`$[solicitacao]`). Assim, requisições simultâneas não criam pedidos duplicados nem sobrescrevem uma resposta já dada. O operador posicional `$` não foi usado porque o filtro toca dois arrays (`responsaveis` e `autorizacoesAcesso`), caso em que o MongoDB não garante qual posição seria atualizada.
+- **Minimização de dados (LGPD):** a busca por CPF devolve apenas nome, data de nascimento e nome dos responsáveis. O CPF vai no corpo da requisição (não na URL) e nunca é registrado em log; a consulta dos responsáveis projeta somente `nomeCompleto`.
+- **Anti-enumeração:** até 30 buscas por minuto por profissional (`429 LIMITE_DE_BUSCAS_EXCEDIDO`, com `Retry-After`); buscas sem resultado ficam no log com o id do profissional.
+- **Trilha de auditoria:** nenhuma solicitação é apagada, e o log registra busca, solicitação e resposta somente com identificadores.
+
+#### Testes
+
+`AutorizacaoAcessoServiceTests`, `AutorizacaoAcessoEndpointTests`, `AutorizacaoAcessoTests`, `AcessoCriancaServiceTests`, `LimiteDeBuscaTests` e `MapeamentoMongoTests` (em `src/backend/backend.Tests`) cobrem todos os status, os dois prazos de 2 horas (com relógio simulado), os conflitos, a concorrência, as permissões de cada perfil e o formato das operações atômicas no MongoDB. Para rodar: `dotnet test` dentro de `src/backend/backend.Tests`.
 
 ---
 

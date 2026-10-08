@@ -1,18 +1,26 @@
 using ImuniKids.Backend.Data;
 using ImuniKids.Backend.Models;
+using ImuniKids.Backend.Repositories;
 using ImuniKids.Backend.Tests.Suporte;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
+using MongoDB.Bson.Serialization.Serializers;
+using MongoDB.Driver;
 using System.Runtime.CompilerServices;
 
 namespace ImuniKids.Backend.Tests;
 
 public class MapeamentoMongoTests
 {
+    private const string AutorizacaoId = "650000000000000000000301";
+
     static MapeamentoMongoTests()
     {
         RuntimeHelpers.RunClassConstructor(typeof(MongoDbContext).TypeHandle);
     }
+
+    private static RenderArgs<Crianca> ArgumentosDeRenderizacao() =>
+        new(BsonSerializer.SerializerRegistry.GetSerializer<Crianca>(), BsonSerializer.SerializerRegistry);
 
     [Fact]
     public void Vacinacao_e_gravada_no_formato_do_schema_documentado()
@@ -91,5 +99,132 @@ public class MapeamentoMongoTests
         Assert.Equal("Rodrigo Figueiredo", bcg.ProfissionalNome);
         Assert.Null(crianca.Vacinacoes[1].ProfissionalNome);
         Assert.Empty(crianca.Crescimento);
+    }
+
+    [Fact]
+    public void Solicitacao_pendente_e_gravada_sem_resposta_nem_expiracao()
+    {
+        var crianca = Dados.NovaCrianca(autorizacoes: new[] { Dados.Pendente(Dados.Agora) });
+
+        var autorizacao = crianca.ToBsonDocument()["autorizacoesAcesso"].AsBsonArray.Single().AsBsonDocument;
+
+        Assert.Equal(
+            new[] { "_id", "profissionalId", "profissionalNome", "cnes", "estabelecimento", "status", "dataSolicitacao", "prazoResposta" },
+            autorizacao.Names);
+        Assert.Equal(BsonType.ObjectId, autorizacao["_id"].BsonType);
+        Assert.Equal(BsonType.ObjectId, autorizacao["profissionalId"].BsonType);
+        Assert.Equal("pendente", autorizacao["status"].AsString);
+        Assert.Equal(Dados.Agora, autorizacao["dataSolicitacao"].ToUniversalTime());
+        Assert.Equal(Dados.Agora.AddHours(2), autorizacao["prazoResposta"].ToUniversalTime());
+    }
+
+    [Fact]
+    public void Status_expirado_nao_e_gravado_pois_e_calculado_na_leitura()
+    {
+        var vencida = Dados.Aprovada(Dados.Agora.AddHours(-3));
+
+        var documento = vencida.ToBsonDocument();
+
+        Assert.Equal(StatusAutorizacao.Expirado, vencida.StatusEm(Dados.Agora));
+        Assert.Equal("aprovado", documento["status"].AsString);
+        Assert.Equal(Dados.Agora.AddHours(-1), documento["dataExpiracao"].ToUniversalTime());
+    }
+
+    [Fact]
+    public void Notificacao_e_gravada_no_formato_do_schema_documentado()
+    {
+        var notificacao = new Notificacao
+        {
+            ResponsavelId = Dados.ResponsavelVinculado,
+            CriancaId = Dados.CriancaId,
+            Tipo = TiposNotificacao.AutorizacaoAcesso,
+            Mensagem = "Rodrigo Figueiredo (UBS Centro) pediu acesso aos dados de Helena.",
+            Data = Dados.Agora
+        };
+
+        var documento = notificacao.ToBsonDocument();
+
+        Assert.Equal(new[] { "responsavelId", "criancaId", "tipo", "mensagem", "data", "lida" }, documento.Names);
+        Assert.Equal(BsonType.ObjectId, documento["responsavelId"].BsonType);
+        Assert.Equal(BsonType.ObjectId, documento["criancaId"].BsonType);
+        Assert.Equal("AutorizacaoAcesso", documento["tipo"].AsString);
+        Assert.False(documento["lida"].AsBoolean);
+    }
+
+    [Fact]
+    public void Nova_solicitacao_so_e_gravada_sem_pendente_ou_aprovacao_no_prazo_do_mesmo_profissional()
+    {
+        var filtro = CriancaRepository
+            .FiltroSemSolicitacaoEmAberto(Dados.CriancaId, Dados.Profissional, Dados.Agora)
+            .Render(ArgumentosDeRenderizacao());
+
+        // Regra 5 em uma unica operacao: duas solicitacoes simultaneas nao geram dois pedidos pendentes.
+        Assert.Equal(BsonDocument.Parse("""
+        {
+          "_id": ObjectId("650000000000000000000101"),
+          "autorizacoesAcesso": { "$not": { "$elemMatch": {
+            "profissionalId": ObjectId("650000000000000000000011"),
+            "$or": [
+              { "status": "pendente", "prazoResposta": { "$gt": ISODate("2026-09-28T14:00:00Z") } },
+              { "status": "aprovado", "dataExpiracao": { "$gt": ISODate("2026-09-28T14:00:00Z") } }
+            ]
+          } } }
+        }
+        """), filtro);
+    }
+
+    [Fact]
+    public void Resposta_so_e_gravada_por_responsavel_vinculado_em_solicitacao_pendente_no_prazo()
+    {
+        var filtro = CriancaRepository
+            .FiltroSolicitacaoAguardandoResposta(Dados.CriancaId, AutorizacaoId, Dados.ResponsavelVinculado, Dados.Agora)
+            .Render(ArgumentosDeRenderizacao());
+
+        // Regra 8 em uma unica operacao: se outro responsavel respondeu antes, nada e sobrescrito.
+        Assert.Equal(BsonDocument.Parse("""
+        {
+          "_id": ObjectId("650000000000000000000101"),
+          "responsaveis": ObjectId("650000000000000000000001"),
+          "autorizacoesAcesso": { "$elemMatch": {
+            "_id": ObjectId("650000000000000000000301"),
+            "status": "pendente",
+            "prazoResposta": { "$gt": ISODate("2026-09-28T14:00:00Z") }
+          } }
+        }
+        """), filtro);
+    }
+
+    [Fact]
+    public void Aprovacao_grava_status_resposta_e_expiracao_somente_na_solicitacao_respondida()
+    {
+        var atualizacao = CriancaRepository
+            .AtualizacaoDaResposta(StatusAutorizacao.Aprovado, Dados.Agora, Dados.Agora.AddHours(2))
+            .Render(ArgumentosDeRenderizacao());
+        var filtroDoArray = ((BsonDocumentArrayFilterDefinition<BsonDocument>)CriancaRepository.FiltroDaSolicitacao(AutorizacaoId))
+            .Render(BsonDocumentSerializer.Instance, BsonSerializer.SerializerRegistry);
+
+        Assert.Equal(BsonDocument.Parse("""
+        { "$set": {
+          "autorizacoesAcesso.$[solicitacao].status": "aprovado",
+          "autorizacoesAcesso.$[solicitacao].dataResposta": ISODate("2026-09-28T14:00:00Z"),
+          "autorizacoesAcesso.$[solicitacao].dataExpiracao": ISODate("2026-09-28T16:00:00Z")
+        } }
+        """), atualizacao);
+        Assert.Equal(BsonDocument.Parse("""{ "solicitacao._id": ObjectId("650000000000000000000301") }"""), filtroDoArray);
+    }
+
+    [Fact]
+    public void Negacao_nao_grava_data_de_expiracao()
+    {
+        var atualizacao = CriancaRepository
+            .AtualizacaoDaResposta(StatusAutorizacao.Negado, Dados.Agora, null)
+            .Render(ArgumentosDeRenderizacao());
+
+        Assert.Equal(BsonDocument.Parse("""
+        { "$set": {
+          "autorizacoesAcesso.$[solicitacao].status": "negado",
+          "autorizacoesAcesso.$[solicitacao].dataResposta": ISODate("2026-09-28T14:00:00Z")
+        } }
+        """), atualizacao);
     }
 }

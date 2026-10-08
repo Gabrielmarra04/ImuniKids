@@ -544,28 +544,44 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 ## 5.1. Autorização de Acesso do Profissional aos Dados da Criança (RF-111)
 
-O profissional de saúde só pode visualizar ou registrar dados de uma criança depois que o **responsável** autorizar. O fluxo tem quatro passos: o profissional **localiza** a criança pelo CPF, **solicita** o acesso, o responsável **aprova ou nega** pelo aplicativo e, se aprovar, o acesso vale por **2 horas**. Os Endpoints 10 a 14 abaixo especificam esse fluxo.
+O profissional de saúde só pode visualizar ou registrar dados de uma criança depois que o **responsável** autorizar. O fluxo tem quatro passos: o profissional **localiza** a criança pelo CPF, **solicita** o acesso, o responsável **aprova ou nega** pelo aplicativo em até **2 horas** e, se aprovar, o acesso vale por **2 horas**. Os Endpoints 10 a 14 abaixo especificam esse fluxo.
 
 ### Status da autorização
 
 | Status | Significado | Como é definido |
 | :---: | :--- | :--- |
-| `pendente` | Solicitação criada, aguardando a resposta do responsável | Gravado ao solicitar |
+| `pendente` | Solicitação criada, aguardando a resposta do responsável até `prazoResposta` | Gravado ao solicitar |
 | `aprovado` | Responsável permitiu o acesso, que vale até `dataExpiracao` | Gravado ao aprovar |
 | `negado` | Responsável recusou; nenhum acesso é liberado | Gravado ao negar |
-| `expirado` | Uma aprovação passou de `dataExpiracao` | **Calculado na leitura**, não é gravado |
+| `expirado` | Uma aprovação passou de `dataExpiracao` **ou** uma solicitação ficou sem resposta até `prazoResposta` | **Calculado na leitura**, não é gravado |
+
+```mermaid
+stateDiagram-v2
+    [*] --> pendente: profissional solicita (Endpoint 11)
+    pendente --> aprovado: responsável aprova em até 2h (Endpoint 14)
+    pendente --> negado: responsável nega em até 2h (Endpoint 14)
+    pendente --> expirado: 2h sem resposta
+    aprovado --> expirado: 2h após a aprovação
+    negado --> [*]: profissional pode solicitar de novo
+    expirado --> [*]: profissional pode solicitar de novo
+```
+
+Somente o estado `aprovado` (dentro do prazo) libera os dados da criança ao profissional.
 
 ### Regras de negócio
 
-1. **Duração:** ao aprovar, `dataResposta` recebe o instante da aprovação e `dataExpiracao = dataResposta + 2 horas`. A duração fica em configuração (`Autorizacao:DuracaoHoras`, valor `2`), e a `dataExpiracao` é gravada na aprovação para que uma mudança futura na configuração não altere autorizações já concedidas.
+1. **Duração:** ao solicitar, `prazoResposta = dataSolicitacao + 2 horas`; ao aprovar, `dataResposta` recebe o instante da aprovação e `dataExpiracao = dataResposta + 2 horas`. A duração fica em configuração (`Autorizacao:DuracaoHoras`, valor `2`) e vale para os dois prazos. As duas datas são gravadas no momento da solicitação e da aprovação para que uma mudança futura na configuração não altere pedidos já feitos.
 2. **Escopo:** a autorização vale para o par **profissional × criança**. Enquanto estiver `aprovado` e dentro do prazo, libera os Endpoints 3 a 8 (consulta da criança e registro e consulta de vacinação, crescimento e marcos do desenvolvimento) para aquele profissional e somente para aquela criança. A busca (Endpoint 10) e os Endpoints 11 a 14 não exigem autorização prévia.
 3. **Responsável vinculado:** o responsável cadastrado na criança acessa os dados sem precisar de autorização.
-4. **Acesso sem autorização válida:** os Endpoints 3 a 8 respondem `403 Forbidden` quando o usuário é profissional e não há autorização válida, com um destes códigos de erro: `AUTORIZACAO_NAO_CONCEDIDA` (não existe solicitação aprovada: inexistente, pendente ou negada) ou `AUTORIZACAO_EXPIRADA` (a última aprovação passou de `dataExpiracao`).
-5. **Uma solicitação por vez:** não é possível solicitar se já existe uma solicitação `pendente` do mesmo profissional para a criança (`409`, `SOLICITACAO_PENDENTE`), nem se existe uma aprovação ainda válida (`409`, `ACESSO_JA_CONCEDIDO`).
-6. **Nova solicitação:** depois de `negado` ou `expirado`, o profissional pode solicitar novamente. Cada solicitação é um novo registro, e nenhum registro é apagado, o que mantém o histórico de quem acessou os dados de um menor (LGPD).
-7. **Notificação:** ao criar a solicitação, o sistema gera uma notificação para os responsáveis da criança (consultada no Endpoint 9, com `tipo` igual a `"AutorizacaoAcesso"`), informando o nome do profissional.
-8. **Resposta definitiva:** apenas um responsável vinculado à criança responde, e uma solicitação já respondida não pode ser alterada (`409`, `SOLICITACAO_JA_RESPONDIDA`).
-9. **Identidade pelo token:** o `profissionalId` e o `responsavelId` são obtidos do JWT e nunca do corpo da requisição.
+4. **Acesso sem autorização válida:** os Endpoints 3 a 8 respondem `403 Forbidden` quando o usuário é profissional e não há autorização válida, com um destes códigos de erro: `AUTORIZACAO_NAO_CONCEDIDA` (não existe solicitação aprovada: inexistente, pendente, sem resposta no prazo ou negada) ou `AUTORIZACAO_EXPIRADA` (a última aprovação passou de `dataExpiracao`).
+5. **Uma solicitação por vez:** não é possível solicitar se já existe uma solicitação `pendente` do mesmo profissional para a criança, ainda dentro do `prazoResposta` (`409`, `SOLICITACAO_PENDENTE`), nem se existe uma aprovação ainda válida (`409`, `ACESSO_JA_CONCEDIDO`).
+6. **Nova solicitação:** depois de `negado` ou `expirado` (aprovação vencida ou pedido sem resposta em 2 horas), o profissional pode solicitar novamente. Cada solicitação é um novo registro, e nenhum registro é apagado, o que mantém o histórico de quem acessou os dados de um menor (LGPD).
+7. **Notificação:** ao criar a solicitação, o sistema gera uma notificação para cada responsável da criança (coleção `notificacoes`, consultada no Endpoint 9, com `tipo` igual a `"AutorizacaoAcesso"`), informando o nome e a unidade do profissional, por exemplo: *"Rodrigo Figueiredo (UBS Centro) pediu acesso aos dados de Helena. Abra o aplicativo para aprovar ou negar. O pedido vale por 2 horas."* Se a gravação da notificação falhar, a solicitação continua valendo, pois ela aparece ao responsável no Endpoint 13.
+8. **Resposta definitiva:** apenas um responsável vinculado à criança responde; uma solicitação já respondida não pode ser alterada (`409`, `SOLICITACAO_JA_RESPONDIDA`) e uma solicitação que passou de `prazoResposta` não pode mais ser respondida (`409`, `SOLICITACAO_EXPIRADA`).
+9. **Identidade pelo token:** o `profissionalId` e o `responsavelId` são obtidos do JWT e nunca do corpo da requisição. O nome e a unidade do profissional também vêm do token (claims `nome`, `cnes` e `estabelecimento`) e são copiados para a solicitação.
+10. **Concorrência:** a verificação e a gravação das regras 5 e 8 acontecem em uma única operação atômica no MongoDB. Dois pedidos simultâneos do mesmo profissional geram um só registro e, se dois responsáveis respondem ao mesmo tempo, vale a primeira resposta (a segunda recebe `409`, `SOLICITACAO_JA_RESPONDIDA`).
+11. **Proteção da busca por CPF:** a busca devolve nome e data de nascimento de um menor, por isso o Endpoint 10 aceita até 30 buscas por minuto por profissional (`Autorizacao:LimiteBuscasPorMinuto`). Acima disso responde `429 Too Many Requests` (`LIMITE_DE_BUSCAS_EXCEDIDO`) com o cabeçalho `Retry-After`, o que dificulta varrer CPFs em sequência para descobrir quem está cadastrado.
+12. **Sem cache e com trilha de auditoria:** as respostas dos Endpoints 10 a 14 trazem `Cache-Control: no-store` (o painel sempre lê a situação atual e os dados não ficam guardados no navegador ou em proxies) e o log da API registra quem buscou, solicitou e respondeu, somente com identificadores — nunca CPF ou nomes.
 
 Erros de regra de negócio seguem o formato já usado pela API:
 
@@ -576,9 +592,25 @@ Erros de regra de negócio seguem o formato já usado pela API:
 }
 ```
 
+| `errorCode` | HTTP | Quando ocorre |
+| :--- | :---: | :--- |
+| `CPF_INVALIDO` | `400` | CPF ausente, sem 11 dígitos ou com dígito verificador inválido (Endpoint 10) |
+| `STATUS_INVALIDO` | `400` | `status` diferente de `aprovado`/`negado` (Endpoint 14) ou filtro desconhecido (Endpoint 13) |
+| `ACESSO_NEGADO` | `403` | Usuário não é o profissional solicitante nem responsável da criança, ou consulta solicitações de outra conta |
+| `AUTORIZACAO_NAO_CONCEDIDA` | `403` | Profissional sem aprovação para a criança (Endpoints 3 a 8) |
+| `AUTORIZACAO_EXPIRADA` | `403` | A última aprovação do profissional passou de `dataExpiracao` (Endpoints 3 a 8) |
+| `CRIANCA_NAO_ENCONTRADA` | `404` | Criança inexistente (identificador ou CPF) |
+| `SOLICITACAO_NAO_ENCONTRADA` | `404` | Solicitação inexistente para a criança informada |
+| `RESPONSAVEL_NAO_ENCONTRADO` | `404` | Conta do responsável inexistente (Endpoint 13) |
+| `SOLICITACAO_PENDENTE` | `409` | Já existe solicitação pendente dentro do prazo (Endpoint 11) |
+| `ACESSO_JA_CONCEDIDO` | `409` | Já existe aprovação válida (Endpoint 11) |
+| `SOLICITACAO_JA_RESPONDIDA` | `409` | A solicitação já foi aprovada ou negada (Endpoint 14) |
+| `SOLICITACAO_EXPIRADA` | `409` | O responsável tentou responder depois de `prazoResposta` (Endpoint 14) |
+| `LIMITE_DE_BUSCAS_EXCEDIDO` | `429` | Mais buscas por CPF do que o limite por minuto (Endpoint 10) |
+
 ### Impacto no modelo de dados
 
-O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataExpiracao` (`ISODate`, ausente até a aprovação), já incluído no schema de [backend-apis.md](backend-apis.md#21-schema-e-diagrama-entidade-relacionamento). Os demais campos (`profissionalId`, `status`, `dataSolicitacao`, `dataResposta`) já existiam.
+O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `prazoResposta` (`ISODate`, gravado ao solicitar), `dataExpiracao` (`ISODate`, ausente até a aprovação) e a cópia dos dados do profissional no momento do pedido (`profissionalNome`, `cnes` e `estabelecimento`, vindos do token, pois o nome do profissional vem do DATASUS no login e não fica na coleção `profissional`), já incluídos no schema de [backend-apis.md](backend-apis.md#21-schema-e-diagrama-entidade-relacionamento). Os demais campos (`profissionalId`, `status`, `dataSolicitacao`, `dataResposta`) já existiam. A coleção `notificacoes` passa a receber os avisos da regra 7.
 
 ### Endpoint 10: Busca de Criança por CPF (/crianca/busca)
 
@@ -625,6 +657,8 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
 
 404 Not Found: nenhuma criança cadastrada com o CPF informado (`CRIANCA_NAO_ENCONTRADA`).
 
+429 Too Many Requests: o profissional passou do limite de buscas por minuto (`LIMITE_DE_BUSCAS_EXCEDIDO`); o cabeçalho `Retry-After` informa em quantos segundos tentar de novo.
+
 ### Endpoint 11: Solicitação de Acesso à Criança (/crianca/{criancaId}/autorizacao)
 
 - **Método**: `POST`
@@ -632,7 +666,7 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
 - **Perfil autorizado**: profissional de saúde (JWT).
 - **Parâmetro de Rota**:
   criancaId → identificador da criança
-- **Payload de Requisição**: Não possui. O profissional é identificado pelo token.
+- **Payload de Requisição**: Não possui. O profissional é identificado pelo token; qualquer corpo enviado é ignorado.
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
@@ -641,10 +675,12 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
      "profissionalId": "profissionalId",
      "status": "pendente",
      "dataSolicitacao": "2026-09-28T14:00:00Z",
+     "prazoResposta": "2026-09-28T16:00:00Z",
      "dataResposta": null,
      "dataExpiracao": null
   }
   ```
+  O cabeçalho `Location` aponta para o Endpoint 12 desta solicitação, que o painel consulta enquanto aguarda a resposta.
 - **Códigos de Resposta**:
 
 201 Created: solicitação registrada e responsável notificado.
@@ -653,9 +689,9 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
 
 403 Forbidden: usuário autenticado, mas não é profissional de saúde.
 
-404 Not Found: criança não encontrada.
+404 Not Found: criança não encontrada (`CRIANCA_NAO_ENCONTRADA`).
 
-409 Conflict: já existe solicitação pendente (`SOLICITACAO_PENDENTE`) ou acesso ainda válido (`ACESSO_JA_CONCEDIDO`) para esta criança.
+409 Conflict: já existe solicitação pendente dentro do prazo (`SOLICITACAO_PENDENTE`) ou acesso ainda válido (`ACESSO_JA_CONCEDIDO`) para esta criança.
 
 ### Endpoint 12: Consulta da Situação da Autorização (/crianca/{criancaId}/autorizacao/{autorizacaoId})
 
@@ -674,6 +710,7 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
      "profissionalId": "profissionalId",
      "status": "aprovado",
      "dataSolicitacao": "2026-09-28T14:00:00Z",
+     "prazoResposta": "2026-09-28T16:00:00Z",
      "dataResposta": "2026-09-28T14:03:10Z",
      "dataExpiracao": "2026-09-28T16:03:10Z"
   }
@@ -685,9 +722,9 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
 
 401 Unauthorized: usuário não autenticado.
 
-403 Forbidden: usuário autenticado, mas não é o profissional solicitante nem responsável da criança.
+403 Forbidden: usuário autenticado, mas não é o profissional solicitante nem responsável da criança (`ACESSO_NEGADO`).
 
-404 Not Found: criança ou solicitação não encontrada.
+404 Not Found: criança (`CRIANCA_NAO_ENCONTRADA`) ou solicitação (`SOLICITACAO_NAO_ENCONTRADA`) não encontrada.
 
 ### Endpoint 13: Consulta das Solicitações do Responsável (/responsavel/{responsavelId}/autorizacao)
 
@@ -708,26 +745,29 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
        "nomeCrianca": "Nome da Criança",
        "profissional": {
           "id": "profissionalId",
-          "nome": "Nome do Profissional"
+          "nome": "Nome do Profissional",
+          "estabelecimento": "UBS Centro"
        },
        "status": "pendente",
        "dataSolicitacao": "2026-09-28T14:00:00Z",
+       "prazoResposta": "2026-09-28T16:00:00Z",
        "dataResposta": null,
        "dataExpiracao": null
     }
   ]
   ```
+  O `estabelecimento` é a unidade de saúde em que o profissional fez login, para o responsável saber quem está pedindo antes de decidir.
 - **Códigos de Resposta**:
 
 200 OK: solicitações consultadas com sucesso (lista vazia quando não há nenhuma).
 
-400 Bad Request: valor de `status` inválido.
+400 Bad Request: valor de `status` inválido (`STATUS_INVALIDO`).
 
 401 Unauthorized: usuário não autenticado.
 
-403 Forbidden: usuário autenticado, mas o `responsavelId` não corresponde ao usuário do token.
+403 Forbidden: usuário autenticado, mas não é responsável; ou o `responsavelId` da rota não corresponde ao usuário do token (`ACESSO_NEGADO`).
 
-404 Not Found: responsável não encontrado.
+404 Not Found: responsável não encontrado (`RESPONSAVEL_NAO_ENCONTRADO`).
 
 ### Endpoint 14: Resposta do Responsável à Solicitação (/crianca/{criancaId}/autorizacao/{autorizacaoId})
 
@@ -743,7 +783,7 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
      "status": "aprovado"
   }
   ```
-  O campo `status` aceita apenas `aprovado` ou `negado`.
+  O campo `status` aceita apenas `aprovado` ou `negado` (sem diferenciar maiúsculas). Os demais campos enviados são ignorados.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
@@ -752,6 +792,7 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
      "profissionalId": "profissionalId",
      "status": "aprovado",
      "dataSolicitacao": "2026-09-28T14:00:00Z",
+     "prazoResposta": "2026-09-28T16:00:00Z",
      "dataResposta": "2026-09-28T14:03:10Z",
      "dataExpiracao": "2026-09-28T16:03:10Z"
   }
@@ -761,15 +802,15 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha o campo `dataE
 
 200 OK: resposta registrada com sucesso.
 
-400 Bad Request: `status` ausente ou diferente de `aprovado` e `negado`.
+400 Bad Request: `status` ausente ou diferente de `aprovado` e `negado` (`STATUS_INVALIDO`).
 
 401 Unauthorized: usuário não autenticado.
 
-403 Forbidden: usuário autenticado, mas não é responsável vinculado à criança.
+403 Forbidden: usuário autenticado, mas não é responsável vinculado à criança (`ACESSO_NEGADO`). Um profissional nunca consegue aprovar o próprio pedido.
 
-404 Not Found: criança ou solicitação não encontrada.
+404 Not Found: criança (`CRIANCA_NAO_ENCONTRADA`) ou solicitação (`SOLICITACAO_NAO_ENCONTRADA`) não encontrada.
 
-409 Conflict: a solicitação já foi respondida (`SOLICITACAO_JA_RESPONDIDA`).
+409 Conflict: a solicitação já foi respondida (`SOLICITACAO_JA_RESPONDIDA`) ou passou do prazo de resposta de 2 horas (`SOLICITACAO_EXPIRADA`).
 
 # 6. Projeto do Frontend Web
 

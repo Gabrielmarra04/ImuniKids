@@ -141,6 +141,28 @@ public async Task<IActionResult> Registrar(string criancaId, [FromBody] Registra
 
 > O token diz **quem é** o usuário. **O que ele pode fazer** com um recurso específico (ex.: responsável só acessa criança vinculada a ele; profissional só com autorização aprovada — RNF-204) é regra de negócio do service de cada endpoint.
 
+### Endpoints com dados de saúde da criança (RF-111)
+
+Todo endpoint que lê ou grava dados de uma criança (Endpoints 3 a 8 do `contexto.md`: carteira, vacinação, crescimento e marcos) deve passar pelo `AcessoCriancaService`. Ele aplica a regra do RF-111: o responsável vinculado sempre acessa; o profissional só acessa com a autorização do responsável aprovada e dentro das 2 horas.
+
+```csharp
+// No service do endpoint
+var acesso = await _acessoCrianca.VerificarAsync(criancaId, usuarioId, tipoUsuario, cancellationToken);
+if (acesso.Status != StatusAcessoCrianca.Permitido)
+{
+    return /* resultado de falha levando acesso.Status */;
+}
+
+var crianca = acesso.Crianca!; // liberada para este usuario
+
+// No controller, para qualquer status diferente de Permitido
+return RespostasAcessoCrianca.Negar(this, resultado.Status);
+```
+
+`RespostasAcessoCrianca.Negar` já devolve o código certo: `404 CRIANCA_NAO_ENCONTRADA`, `403 AUTORIZACAO_NAO_CONCEDIDA`, `403 AUTORIZACAO_EXPIRADA` ou `403 ACESSO_NEGADO`. O `VacinacaoService` é um exemplo completo. Se o service carrega a criança com projeção própria (como o `CrescimentoService`), use a regra pura `AcessoCriancaService.Avaliar(crianca, usuarioId, tipoUsuario, agora)` e inclua `Responsaveis` e `AutorizacoesAcesso` na projeção.
+
+A validade (`Autorizacao:DuracaoHoras`, padrão `2`) e o limite de buscas por CPF (`Autorizacao:LimiteBuscasPorMinuto`, padrão `30`) ficam no `appsettings.json`.
+
 ### Testando no Swagger
 
 1. Faça login (`POST /api/v1/auth/profissional/login`) e copie o campo `token` da resposta.
