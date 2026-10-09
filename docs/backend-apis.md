@@ -286,7 +286,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/profissional/consulta-cns` | Consulta os vínculos ativos do profissional no CNES/DATASUS para montar a lista de unidades | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/profissional/primeiro-acesso` | Cria a conta do profissional vinculando uma senha ao CNS | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/profissional/login` | Autentica o profissional e gera o token JWT | Não | Melquizedeque S. Lobo |
-| `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, e-mail e senha) | Não | Melquizedeque S. Lobo |
+| `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, CPF, parentesco, e-mail, telefone e senha) | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
@@ -295,6 +295,269 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
+
+#### Endpoint: `/api/v1/auth/profissional/consulta-cns` (Consulta de vínculos do profissional - RF-101)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: público (primeira etapa do primeiro acesso/login do profissional; não exige token)
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de Entrada (JSON)**:
+
+```json
+{
+  "cns": "700406463990141"
+}
+```
+
+O CNS é aceito com ou sem máscara e validado pelo dígito verificador (`CnsValidator`).
+
+- **Payload de Resposta de Sucesso (`200 OK`)**: dados do profissional e os vínculos retornados pelo CNES/DATASUS, usados para montar a lista de unidades do primeiro acesso e do login. Cada vínculo traz `ativo` (situação do vínculo no CNES) e `unidadeAtiva` (situação do estabelecimento, quando o enriquecimento está habilitado; vem `null` caso não seja possível consultar).
+
+```json
+{
+  "nome": "Rodrigo Figueiredo",
+  "cns": "700406463990141",
+  "consultadoEm": "2026-10-09T14:00:00+00:00",
+  "vinculos": [
+    {
+      "cnes": "0015245",
+      "estabelecimento": "UBS Centro",
+      "municipio": "Belo Horizonte",
+      "uf": "MG",
+      "cbo": "223505",
+      "descricaoCbo": "Enfermeiro",
+      "papel": "enfermeiro",
+      "ativo": true,
+      "unidadeAtiva": true,
+      "sus": true,
+      "tipoVinculo": "Vínculo empregatício",
+      "subtipoVinculo": "CLT",
+      "detalhamentoVinculo": "Não informado",
+      "cargaHorariaAmbulatorial": 40,
+      "cargaHorariaHospitalar": 0,
+      "cargaHorariaOutros": 0
+    }
+  ]
+}
+```
+
+O campo `papel` é derivado do CBO (`medico`, `enfermeiro`, `tecnico`, `outro` ou `nao_identificado`).
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `CNS_INVALIDO` | CNS ausente, fora do formato de 15 dígitos ou com dígito verificador inválido |
+| `404` | `PROFISSIONAL_NAO_ENCONTRADO` | Nenhum profissional encontrado para o CNS informado |
+| `404` | `SEM_VINCULOS_ATIVOS` | Profissional sem vínculos retornados pelo CNES |
+| `503` | `DATASUS_INDISPONIVEL` | Falha ou indisponibilidade na consulta ao DATASUS |
+
+---
+
+#### Endpoint: `/api/v1/auth/profissional/primeiro-acesso` (Primeiro acesso do profissional - RF-101)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: público (não exige token)
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de Entrada (JSON)**:
+
+```json
+{
+  "cns": "700406463990141",
+  "cnes": "0015245",
+  "senha": "123456"
+}
+```
+
+O `cnes` deve ser um dos vínculos retornados por `consulta-cns`, e a senha precisa ter ao menos 6 caracteres. Antes de criar a conta, a API confirma no DATASUS que o CNES é um vínculo ativo do profissional.
+
+- **Payload de Resposta de Sucesso (`201 Created`)**:
+
+```json
+{
+  "id": "profissionalId",
+  "cns": "700406463990141",
+  "criadoEm": "2026-10-09T14:00:00Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `CNS_INVALIDO` | CNS ausente, fora do formato de 15 dígitos ou com dígito verificador inválido |
+| `400` | `DADOS_INVALIDOS` | CNES ausente ou senha com menos de 6 caracteres |
+| `400` | `CNES_NAO_VINCULADO` | O CNES informado não é um vínculo ativo do profissional |
+| `404` | `PROFISSIONAL_NAO_ENCONTRADO` | Nenhum profissional encontrado para o CNS informado |
+| `409` | `CONTA_JA_EXISTE` | Já existe uma conta para este CNS; deve ser usado o login |
+| `503` | `DATASUS_INDISPONIVEL` | Falha ou indisponibilidade na consulta ao DATASUS |
+
+---
+
+#### Endpoint: `/api/v1/auth/profissional/login` (Login do profissional - RF-101)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: público (não exige token)
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de Entrada (JSON)**:
+
+```json
+{
+  "cns": "700406463990141",
+  "cnes": "0015245",
+  "senha": "123456"
+}
+```
+
+- **Payload de Resposta de Sucesso (`200 OK`)**:
+
+```json
+{
+  "token": "jwt-token",
+  "tipoUsuario": "profissional",
+  "expiraEm": "2026-10-09T15:00:00Z"
+}
+```
+
+O token é do tipo `Bearer` e expira em 60 minutos; além de `sub` e do perfil, ele carrega `cns`, `nome`, `cnes` e `estabelecimento` (detalhes na seção 3.3).
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `CNS_INVALIDO` | CNS ausente, fora do formato de 15 dígitos ou com dígito verificador inválido |
+| `400` | `DADOS_INVALIDOS` | CNS, CNES ou senha ausentes |
+| `400` | `CNES_NAO_VINCULADO` | O CNES informado não é um vínculo ativo do profissional |
+| `401` | `CREDENCIAIS_INVALIDAS` | CNS ou senha incorretos |
+| `404` | `PROFISSIONAL_NAO_ENCONTRADO` | Nenhum profissional encontrado para o CNS informado |
+| `503` | `DATASUS_INDISPONIVEL` | Falha ou indisponibilidade na consulta ao DATASUS |
+
+---
+
+#### Endpoint: `/api/v1/auth/responsavel/cadastro` (Cadastro do responsável - RF-102)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: público (não exige token)
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de Entrada (JSON)**:
+
+```json
+{
+  "nomeCompleto": "Ana Carvalho",
+  "cpf": "123.456.789-09",
+  "parentesco": "Mãe",
+  "email": "ana@email.com",
+  "telefone": "(31) 99999-0000",
+  "senha": "123456"
+}
+```
+
+Regras: nome de 3 a 120 caracteres; parentesco de 3 a 40 caracteres; CPF válido e único por conta; telefone com 10 ou 11 dígitos (DDD + número); e-mail válido e único; senha com ao menos 6 caracteres. CPF e telefone são aceitos com ou sem máscara e gravados normalizados; o e-mail é normalizado para minúsculas; a senha é gravada somente com hash BCrypt.
+
+- **Payload de Resposta de Sucesso (`201 Created`)**:
+
+```json
+{
+  "id": "usuarioId",
+  "nomeCompleto": "Ana Carvalho",
+  "cpf": "12345678909",
+  "parentesco": "Mãe",
+  "email": "ana@email.com",
+  "telefone": "31999990000",
+  "criadoEm": "2026-10-01T14:00:00Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Nome, parentesco, telefone, e-mail ou senha fora das regras |
+| `400` | `CPF_INVALIDO` | CPF sem 11 dígitos ou com dígito verificador inválido |
+| `409` | `EMAIL_JA_CADASTRADO` | Já existe uma conta com o e-mail informado |
+| `409` | `CPF_JA_CADASTRADO` | Já existe uma conta com o CPF informado |
+
+---
+
+#### Endpoint: `/api/v1/auth/responsavel/login` (Login do responsável - RF-102)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: público (não exige token)
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de Entrada (JSON)**:
+
+```json
+{
+  "email": "ana@email.com",
+  "senha": "123456"
+}
+```
+
+- **Payload de Resposta de Sucesso (`200 OK`)**:
+
+```json
+{
+  "token": "jwt-token",
+  "tipoUsuario": "responsavel",
+  "expiraEm": "2026-10-09T15:00:00Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | E-mail ou senha ausentes |
+| `401` | `CREDENCIAIS_INVALIDAS` | E-mail ou senha incorretos (o mesmo código vale para e-mail inexistente, para não revelar se a conta existe) |
+
+---
+
+#### Endpoint: `/api/v1/crianca/cadastro` (Cadastro da criança - RF-102)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: responsável autenticado (token JWT de `responsavel`; token de profissional recebe `403 Forbidden`)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada (JSON)**: o vínculo não é enviado no corpo; a API grava o id do responsável autenticado (claim `sub` do JWT), conforme o RNF-204.
+
+```json
+{
+  "nomeCompleto": "Helena Carvalho",
+  "dataNascimento": "2020-05-10",
+  "sexo": "feminino",
+  "cpf": "123.456.789-09",
+  "alergia": "lactose"
+}
+```
+
+Regras: nome de 3 a 120 caracteres; `dataNascimento` válida e não futura; `sexo` `masculino` ou `feminino`; CPF com 11 dígitos e dígito verificador válido (aceito com ou sem máscara e gravado normalizado); `alergia` opcional (até 200 caracteres).
+
+- **Payload de Resposta de Sucesso (`201 Created`)**:
+
+```json
+{
+  "id": "criancaId",
+  "nomeCompleto": "Helena Carvalho",
+  "dataNascimento": "2020-05-10",
+  "sexo": "feminino",
+  "cpf": "12345678909",
+  "alergia": "lactose",
+  "responsaveis": [ "usuarioId" ]
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Nome, data de nascimento, sexo ou alergia fora das regras |
+| `400` | `CPF_INVALIDO` | CPF sem 11 dígitos ou com dígito verificador inválido |
+| `401` | — | Token ausente, vencido ou inválido |
+| `403` | — | Token válido de profissional (apenas responsável pode cadastrar) |
+| `409` | `CRIANCA_JA_CADASTRADA` | Já existe uma criança cadastrada com o CPF informado |
+
+Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
+
+---
 
 #### Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Registro de Vacinação - RF-103)
 
@@ -464,94 +727,6 @@ As senhas nunca são gravadas em texto claro: a API aplica **hash com BCrypt** a
 #### Perfis de acesso (RBAC)
 
 O sistema tem dois perfis de usuário: **responsável** (aplicativo móvel) e **profissional de saúde** (painel web). O perfil é gravado no token (`tipoUsuario`/`role`), o que permite restringir cada endpoint ao perfil correto com `[Authorize(Roles = "profissional")]` conforme forem implementados (RNF-204).
-
-### 3.4. Cadastro do responsável e da criança (RF-102)
-
-O fluxo do aplicativo móvel é: criar a conta do responsável, autenticar e cadastrar a criança. A criança é vinculada ao responsável pelo id extraído do **token JWT** (`sub`); o corpo da requisição nunca informa quem é o responsável (RNF-204).
-
-| Método | Caminho | Autenticação | Sucesso |
-| :---: | :--- | :--- | :---: |
-| `POST` | `/api/v1/auth/responsavel/cadastro` | Não | `201 Created` |
-| `POST` | `/api/v1/auth/responsavel/login` | Não | `200 OK` |
-| `POST` | `/api/v1/crianca/cadastro` | Sim (papel `responsavel`) | `201 Created` |
-
-#### Cadastro do responsável
-
-Payload de requisição:
-
-```json
-{
-   "nomeCompleto": "Ana Carvalho",
-   "cpf": "123.456.789-09",
-   "parentesco": "Mãe",
-   "email": "ana@email.com",
-   "telefone": "(31) 99999-0000",
-   "senha": "123456"
-}
-```
-
-Resposta `201 Created`:
-
-```json
-{
-   "id": "usuarioId",
-   "nomeCompleto": "Ana Carvalho",
-   "cpf": "12345678909",
-   "parentesco": "Mãe",
-   "email": "ana@email.com",
-   "telefone": "31999990000",
-   "criadoEm": "2026-10-01T14:00:00Z"
-}
-```
-
-Erros: `400 Bad Request` (`DADOS_INVALIDOS`: nome fora de 3 a 120 caracteres, parentesco fora de 3 a 40 caracteres, telefone sem 10 ou 11 dígitos, e-mail inválido ou senha com menos de 6 caracteres; `CPF_INVALIDO`: CPF sem 11 dígitos ou com dígito verificador inválido) e `409 Conflict` (`EMAIL_JA_CADASTRADO` ou `CPF_JA_CADASTRADO`). CPF e telefone são aceitos com ou sem máscara e gravados normalizados; o e-mail é normalizado para minúsculas; a senha é gravada somente com hash BCrypt.
-
-#### Login do responsável
-
-Payload de requisição:
-
-```json
-{
-   "email": "ana@email.com",
-   "senha": "123456"
-}
-```
-
-Resposta `200 OK`: mesmo formato do login do profissional — `token`, `tipoUsuario` (`responsavel`) e `expiraEm`.
-
-Erros: `400 Bad Request` (`DADOS_INVALIDOS`) e `401 Unauthorized` (`CREDENCIAIS_INVALIDAS`, também para e-mail inexistente, para não revelar se a conta existe).
-
-#### Cadastro da criança
-
-Payload de requisição (o campo `responsaveis` não é enviado; vem do token):
-
-```json
-{
-   "nomeCompleto": "Helena Carvalho",
-   "dataNascimento": "2020-05-10",
-   "sexo": "feminino",
-   "cpf": "123.456.789-09",
-   "alergia": "lactose"
-}
-```
-
-Regras: nome de 3 a 120 caracteres; `dataNascimento` válida e não futura; `sexo` `masculino` ou `feminino`; CPF com 11 dígitos e dígito verificador válido (aceito com ou sem máscara e gravado normalizado); `alergia` opcional (até 200 caracteres).
-
-Resposta `201 Created`:
-
-```json
-{
-   "id": "criancaId",
-   "nomeCompleto": "Helena Carvalho",
-   "dataNascimento": "2020-05-10",
-   "sexo": "feminino",
-   "cpf": "12345678909",
-   "alergia": "lactose",
-   "responsaveis": [ "usuarioId" ]
-}
-```
-
-Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorized`, `403 Forbidden` (token de profissional) e `409 Conflict` (`CRIANCA_JA_CADASTRADA`). Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
 
 ---
 
