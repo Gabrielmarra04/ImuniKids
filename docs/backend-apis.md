@@ -751,6 +751,21 @@ Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de servi
 | **Módulo de Autenticação** | Unitário | Geração do JWT, senhas incorretas, usuários inexistentes | ✔️ Passou |
 | **Serviço de Pedidos** | Integração (com DB mockado) | Criação de orders, validação de itens esgotados, cálculo de frete | ✔️ Passou |
 
+### Relatório de Testes dos Requisitos RF-101, RF-102 e do Mecanismo JWT (T2.4)
+
+Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastro/login do responsável e o cadastro da criança (RF-102) e a emissão/validação do token JWT (T2.4). As suítes são unitárias e não dependem de MongoDB nem do DATASUS: os serviços externos e repositórios são substituídos por fakes em memória (`DatasusCnesClientFake`, `ProfissionalServiceFake`, `UsuarioServiceFake`, `CriancaRepositoryFake`).
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Validação de CNS (RF-101)** | Unitário | `CnsValidatorTests`: CNS válido com e sem máscara; 14 dígitos, prefixo e dígito verificador inválidos | ✔️ Passou |
+| **Consulta CNES/DATASUS (RF-101)** | Unitário | `ConsultaProfissionalServiceTests`: mapeamento de profissional, vínculos, papel e situação; CNS inválido sem chamar o DATASUS; profissional inexistente; sem vínculos; DATASUS indisponível | ✔️ Passou |
+| **Autenticação do profissional (RF-101)** | Unitário | `AuthServiceTests`: primeiro acesso (sucesso, CNS inválido, senha curta, conta duplicada, CNES não vinculado, DATASUS fora) e login (token com CNS/CNES/nome; credenciais inválidas; CNES não vinculado; DATASUS fora) | ✔️ Passou |
+| **Geração e validação do JWT (T2.4)** | Unitário | `TokenServiceTests`: claims `sub`, perfil e extras; expiração configurada; assinatura aceita com o papel disponível para `[Authorize(Roles = ...)]`; token de outra chave rejeitado | ✔️ Passou |
+| **Validação de CPF (RF-102)** | Unitário | `CpfValidatorTests`: CPF válido com e sem máscara; dígito verificador, quantidade de dígitos e sequências repetidas inválidas | ✔️ Passou |
+| **Cadastro e login do responsável (RF-102)** | Unitário | `AuthResponsavelServiceTests`: sucesso com CPF/telefone normalizados; e-mail e CPF duplicados; CPF inválido; nome, parentesco, telefone, e-mail e senha inválidos; login com token gerado, senha errada e e-mail inexistente | ✔️ Passou |
+| **Cadastro da criança (RF-102)** | Unitário | `CriancaServiceTests`: sucesso com vínculo ao responsável do token; sem alergia; CPF duplicado e inválido; nome, data futura, sexo e alergia inválidos | ✔️ Passou |
+| **Validação do JWT nos endpoints (T2.4)** | Integração (API em memória) | `VacinacaoEndpointTests`: sem token → 401; token de outra chave → 401; token expirado → 401; token sem `sub`/`tipoUsuario` → 401 | ✔️ Passou |
+
 ---
 
 # 5. Instruções de Implantação e DevOps
