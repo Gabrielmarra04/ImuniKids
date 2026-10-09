@@ -1,0 +1,85 @@
+
+using ImuniKids.Backend.Models;
+using ImuniKids.Backend.Repositories;
+
+namespace ImuniKids.Backend.Tests.Suporte;
+
+internal sealed class MarcoRepositoryFake : ICriancaRepository
+{
+    private readonly Dictionary<string, Crianca> _criancas = new();
+
+    public MarcoRepositoryFake Adicionar(Crianca crianca)
+    {
+        _criancas[crianca.Id!] = crianca;
+        return this;
+    }
+
+    public Task<Crianca?> ObterPorIdAsync(
+        string id, CancellationToken cancellationToken) =>
+        Task.FromResult(_criancas.GetValueOrDefault(id));
+
+    public Task<Crianca?> ObterPorCpfAsync(
+        string cpf, CancellationToken cancellationToken) =>
+        Task.FromResult(_criancas.Values.FirstOrDefault(c => c.Cpf == cpf));
+
+    public Task<Crianca> CriarAsync(
+        Crianca crianca, CancellationToken cancellationToken)
+    {
+        crianca.Id ??= Guid.NewGuid().ToString("N")[..24];
+        _criancas[crianca.Id] = crianca;
+        return Task.FromResult(crianca);
+    }
+
+    public Task AdicionarVacinacaoAsync(
+        string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    public Task AdicionarAnexoAsync(
+        string criancaId, Anexo anexo, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    public Task<bool> AtualizarAnexoAsync(
+        string criancaId, string anexoId, Anexo anexo, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
+    public Task<bool> RemoverAnexoAsync(
+        string criancaId, string anexoId, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
+    public Task AdicionarMarcoDesenvolvimentoAsync(
+        string criancaId, MarcoDesenvolvimento marco, CancellationToken cancellationToken)
+    {
+        if (_criancas.TryGetValue(criancaId, out var crianca))
+            crianca.MarcosDesenvolvimento.Add(marco);
+
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> AtualizarMarcoDesenvolvimentoAsync(
+        string criancaId, string marcoId, MarcoDesenvolvimento marco, CancellationToken cancellationToken)
+    {
+        if (!_criancas.TryGetValue(criancaId, out var crianca))
+            return Task.FromResult(false);
+
+        var existente = crianca.MarcosDesenvolvimento.FirstOrDefault(m => m.Id == marcoId);
+        if (existente is null)
+            return Task.FromResult(false);
+
+        existente.FaixaEtaria = marco.FaixaEtaria;
+        existente.DataAvaliacao = marco.DataAvaliacao;
+        existente.Marcos = marco.Marcos;
+        existente.Observacoes = marco.Observacoes;
+
+        return Task.FromResult(true);
+    }
+
+    public Task<bool> RemoverMarcoDesenvolvimentoAsync(
+        string criancaId, string marcoId, CancellationToken cancellationToken)
+    {
+        if (!_criancas.TryGetValue(criancaId, out var crianca))
+            return Task.FromResult(false);
+
+        var marco = crianca.MarcosDesenvolvimento.FirstOrDefault(m => m.Id == marcoId);
+        return Task.FromResult(marco is not null && crianca.MarcosDesenvolvimento.Remove(marco));
+    }
+}
