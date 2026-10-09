@@ -9,13 +9,13 @@ public sealed class AuthService
     private const int TamanhoMinimoSenha = 6;
 
     private readonly ConsultaProfissionalService _consultaProfissional;
-    private readonly ProfissionalService _profissionais;
+    private readonly IProfissionalService _profissionais;
     private readonly TokenService _tokenService;
     private readonly CnsValidator _cnsValidator;
 
     public AuthService(
         ConsultaProfissionalService consultaProfissional,
-        ProfissionalService profissionais,
+        IProfissionalService profissionais,
         TokenService tokenService,
         CnsValidator cnsValidator)
     {

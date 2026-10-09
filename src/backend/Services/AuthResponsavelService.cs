@@ -13,11 +13,11 @@ public sealed class AuthResponsavelService
     private const int TamanhoMinimoParentesco = 3;
     private const int TamanhoMaximoParentesco = 40;
 
-    private readonly UsuarioService _usuarios;
+    private readonly IUsuarioService _usuarios;
     private readonly TokenService _tokenService;
     private readonly CpfValidator _cpfValidator;
 
-    public AuthResponsavelService(UsuarioService usuarios, TokenService tokenService, CpfValidator cpfValidator)
+    public AuthResponsavelService(IUsuarioService usuarios, TokenService tokenService, CpfValidator cpfValidator)
     {
         _usuarios = usuarios;
         _tokenService = tokenService;

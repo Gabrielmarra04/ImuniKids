@@ -5,7 +5,7 @@ using MongoDB.Driver;
 
 namespace ImuniKids.Backend.Services;
 
-public sealed class UsuarioService
+public sealed class UsuarioService : IUsuarioService
 {
     private readonly MongoDbContext _context;
 
