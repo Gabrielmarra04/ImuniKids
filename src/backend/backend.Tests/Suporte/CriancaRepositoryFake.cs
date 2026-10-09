@@ -31,13 +31,18 @@ internal sealed class CriancaRepositoryFake : ICriancaRepository
         return Task.CompletedTask;
     }
 
-    // Membros de ICriancaRepository ainda n„o usados pelos testes. Existem apenas para a classe compilar; implementar quando algum teste precisar.
+    // Demais membros de ICriancaRepository ainda n√£o usados pelos testes; implementar quando algum teste precisar.
 
     public Task<Crianca?> ObterPorCpfAsync(string cpf, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(_criancas.Values.FirstOrDefault(crianca => crianca.Cpf == cpf));
 
-    public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken)
+    {
+        crianca.Id ??= Guid.NewGuid().ToString("N")[..24];
+        _criancas[crianca.Id] = crianca;
+
+        return Task.FromResult(crianca);
+    }
 
     public Task AdicionarMarcoDesenvolvimentoAsync(string criancaId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
         throw new NotImplementedException();

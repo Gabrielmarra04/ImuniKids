@@ -1,0 +1,66 @@
+using ImuniKids.Backend.Models;
+using ImuniKids.Backend.Services;
+
+namespace ImuniKids.Backend.Tests.Suporte;
+
+internal sealed class UsuarioServiceFake : IUsuarioService
+{
+    private readonly List<Usuario> _usuarios = new();
+
+    public UsuarioServiceFake Adicionar(Usuario usuario)
+    {
+        _usuarios.Add(usuario);
+        return this;
+    }
+
+    public Task<Usuario?> ObterPorEmailAsync(string email, CancellationToken cancellationToken) =>
+        Task.FromResult(_usuarios.FirstOrDefault(usuario =>
+            usuario.Email == email && usuario.TipoUsuario == TiposUsuario.Responsavel));
+
+    public Task<Usuario?> ObterPorCpfAsync(string cpf, CancellationToken cancellationToken) =>
+        Task.FromResult(_usuarios.FirstOrDefault(usuario =>
+            usuario.Cpf == cpf && usuario.TipoUsuario == TiposUsuario.Responsavel));
+
+    public Task<Usuario> CriarAsync(
+        string nomeCompleto,
+        string cpf,
+        string parentesco,
+        string email,
+        string telefone,
+        string senha,
+        CancellationToken cancellationToken)
+    {
+        var usuario = new Usuario
+        {
+            Id = Guid.NewGuid().ToString("N")[..24],
+            TipoUsuario = TiposUsuario.Responsavel,
+            NomeCompleto = nomeCompleto,
+            Cpf = cpf,
+            Parentesco = parentesco,
+            Email = email,
+            Telefone = telefone,
+            SenhaHash = senha, // fake: guarda a senha em texto para simplificar a verificacao nos testes
+            CriadoEm = DateTime.UtcNow
+        };
+
+        _usuarios.Add(usuario);
+
+        return Task.FromResult(usuario);
+    }
+
+    public bool VerificarSenha(Usuario usuario, string senha) => usuario.SenhaHash == senha;
+
+    public Task<bool> AtualizarSenhaAsync(string usuarioId, string novaSenha, CancellationToken cancellationToken)
+    {
+        var usuario = _usuarios.FirstOrDefault(candidato =>
+            candidato.Id == usuarioId && candidato.TipoUsuario == TiposUsuario.Responsavel);
+
+        if (usuario is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        usuario.SenhaHash = novaSenha;
+        return Task.FromResult(true);
+    }
+}
