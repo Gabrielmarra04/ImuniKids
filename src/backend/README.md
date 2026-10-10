@@ -80,7 +80,7 @@ docker compose up -d --build
 ```
 
 - Swagger: <http://localhost:5050/swagger>
-- MongoDB exposto apenas em `127.0.0.1:27017` (usuário `admin` / senha `admin123`, padrão de desenvolvimento)
+- MongoDB exposto apenas em `127.0.0.1:27017` (usuário `admin` / senha `admin123`, padrão de desenvolvimento) — veja a [seção 6](#6-acessar-o-mongodb-do-docker-compass) para a URL de conexão
 
 Comandos úteis:
 
@@ -89,6 +89,20 @@ docker compose logs -f api   # acompanha os logs da API
 docker compose down          # para os containers (os dados do Mongo ficam no volume)
 docker compose up -d --build # reaplica depois de mudar o código
 ```
+
+### 6. Acessar o MongoDB do Docker (Compass)
+
+Se a conexão for com o MongoDB do **Docker** (caso do Compass rodando na sua máquina), a URL é:
+
+```
+mongodb://admin:admin123@127.0.0.1:27017/imunikids?authSource=admin
+```
+
+- O host é `127.0.0.1`, **não** `mongo`: o nome `mongo` só existe dentro da rede do Docker — é o endereço que a própria API usa internamente no `docker-compose.yml`.
+- `authSource=admin` é obrigatório: o usuário `admin` é o root criado por `MONGO_INITDB_ROOT_USERNAME` e fica no banco `admin`, não no `imunikids`.
+- Se você alterou `MONGO_ROOT_USERNAME`/`MONGO_ROOT_PASSWORD` no `.env`, ajuste usuário e senha na URL.
+
+No Compass, os mesmos dados em campos: host `127.0.0.1`, porta `27017`, usuário `admin`, senha `admin123`, *Authentication Database* `admin`.
 
 ---
 
