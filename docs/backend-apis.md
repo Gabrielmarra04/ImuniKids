@@ -738,18 +738,11 @@ Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de servi
 2. **Método de Execução do Comando de Teste**: 
 
 ```
-   cd src/backend/backend.Tests
-   dotnet test
+cd src/backend/backend.Tests
+dotnet test
 ```
 
-3. **Cobertura Esperada/Alcançada**: (Porcentagem geral de caminhos de controle avaliados).
-
-### Exemplo de Quadro de Cobertura de Testes:
-
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Módulo de Autenticação** | Unitário | Geração do JWT, senhas incorretas, usuários inexistentes | ✔️ Passou |
-| **Serviço de Pedidos** | Integração (com DB mockado) | Criação de orders, validação de itens esgotados, cálculo de frete | ✔️ Passou |
+3. **Cobertura Esperada/Alcançada**: Suíte atual com 105 testes aprovados e 0 falhas.
 
 ### Relatório de Testes dos Requisitos RF-101, RF-102 e do Mecanismo JWT (T2.4)
 
@@ -765,6 +758,12 @@ Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastr
 | **Cadastro e login do responsável (RF-102)** | Unitário | `AuthResponsavelServiceTests`: sucesso com CPF/telefone normalizados; e-mail e CPF duplicados; CPF inválido; nome, parentesco, telefone, e-mail e senha inválidos; login com token gerado, senha errada e e-mail inexistente | ✔️ Passou |
 | **Cadastro da criança (RF-102)** | Unitário | `CriancaServiceTests`: sucesso com vínculo ao responsável do token; sem alergia; CPF duplicado e inválido; nome, data futura, sexo e alergia inválidos | ✔️ Passou |
 | **Validação do JWT nos endpoints (T2.4)** | Integração (API em memória) | `VacinacaoEndpointTests`: sem token → 401; token de outra chave → 401; token expirado → 401; token sem `sub`/`tipoUsuario` → 401 | ✔️ Passou |
+
+### Relatório de Testes do Requisito RF-103 (T2.6)
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Registro de vacinação (RF-103)** | Unitário (repositório fake) | `VacinacaoServiceTests`: acesso negado não grava a vacinação; criança inexistente e ID inválido retornam não encontrada; acesso liberado grava a vacinação na criança e devolve o contrato | ✔️ Passou |
 
 ---
 
