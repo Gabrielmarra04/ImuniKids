@@ -59,7 +59,7 @@ public sealed class VacinacaoController : ControllerBase
             return Unauthorized();
         }
 
-        string? profissionalNome = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+        string? profissionalNome = User.FindFirst("nome")?.Value;
 
         var resultado = await _vacinacaoService.RegistrarAsync(
             criancaId,
