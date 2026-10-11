@@ -819,6 +819,59 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 | `404` | `CRIanca_NAO_ENCONTRADA` | Criança não encontrada |
 | `404` | `MARCO_NAO_ENCONTRADO` | Avaliação não encontrada para a criança informada |
 
+
+
+
+
+#### Endpoint: `/api/v1/campanha/alerta`(Criação de alertas personalizados para campanhas de vacinas - RF-110)
+- **Verbo**: `POST`
+- **Perfil autorizado**: profissional de saúde autenticado (token JWT)
+- **Headers Requeridos**: Authorization: Bearer <token_jwt> e Content-Type: application/json
+
+- **Payload de Entrada (JSON)**:
+
+```json
+
+{
+  "campanhaVacina": "string",
+  "faixaEtariaAlvo": "string",
+  "dataEnvio": "2026-10-11T21:08:36.652Z",
+  "canal": 0,
+  "mensagem": "stringstri"
+
+}
+
+```
+
+- **Payload Resposta de Sucesso (201 OK)**:
+
+```json
+
+  {
+  "id": "6acc06d47c7f3c47dba840b8",
+  "campanhaVacina": "Vacinação Infantil",
+  "faixaEtariaAlvo": "0 a 5",
+  "dataEnvio": "2026-10-11T21:57:12.059Z",
+  "canal": 0,
+  "mensagem": "A Campanha de Vacinação Infantil já começou! Manter as vacinas das nossas crianças em dia é a melhor forma de garantir um crescimento forte e saudável.",
+  "status": 1,
+  "unidadeSaudeNome": "CENTRO DE SAUDE LAGOA",
+  "responsaveisNotificadosCount": 1
+}
+
+```
+
+  - **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Campos obrigatórios ausentes ou fora do formato esperado |
+| `401` | — | Token ausente, vencido ou inválido |
+| `403` | `ACESSO_NEGADO` | Usuário autenticado sem permissão para disparar alertas de campanha |
+| `404` | `NAO_ENCONTRADO` | Recurso ou campanha não encontrada |
+
+
+
 ### 3.3. Segurança e Autorização
 
 A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a API entrega ao cliente um "crachá digital" assinado, e ele passa a enviar esse token nas requisições para provar quem é, sem reenviar a senha a cada chamada.
@@ -905,6 +958,7 @@ Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastr
 | **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoServiceTests`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
 | **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoServiceTests.cs` e `AnexoRepositoryFake.cs`: testes de acesso autorizado, tentativa de acesso sem autorização, listagem e adição de anexos  | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
 | **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelServiceTests`: recuperação com e-mail cadastrado e nova senha | ✔️ Passou |
+
 ### Relatório de Testes do Requisito RF-104 (T2.6)
 
 O RF-104 (histórico completo de vacinas aplicadas da criança, `GET /api/v1/crianca/{criancaId}/vacinacao`) é coberto por quatro suítes em `src/backend/backend.Tests`, que somam 32 casos: 23 exercitam diretamente a leitura do histórico, 5 validam o JWT na mesma rota (já relatados no T2.4) e 4 pertencem ao registro de vacinação (RF-103, relatados acima). Como a rota entrega dados de saúde de menores (Lei nº 13.709/2018 – LGPD, arts. 11 e 14), a ênfase recai sobre o controle de acesso (RNF-204) e sobre o contrato de resposta.
@@ -917,6 +971,15 @@ As suítes não dependem de MongoDB em execução: os services são testados com
 | **Listagem do histórico de vacinação** | Unitário (repositório fake) | `VacinacaoServiceTests` (6 casos de listagem): ordem da aplicação mais recente para a mais antiga, com desempate alfabético pelo nome da vacina; cópia dos campos do contrato (`id`, `vacina`, `dataAplicacao`, `lote`, `dose`, `profissional`); registro sem nome do profissional traz `profissional.id` e `nome` nulo; vacina sem profissional registrado traz `profissional` nulo; criança sem vacinas retorna lista vazia e não erro; acesso negado não devolve nenhuma vacinação | ✔️ Passou |
 | **Mapeamento MongoDB das vacinações** | Unitário (serialização BSON, sem conexão com o banco) | `MapeamentoMongoTests` (3 casos): gravação no formato do schema documentado (`_id`, `responsaveis` e `profissionalId` como ObjectId; `dataAplicacao` como data UTC à meia-noite; ordem dos campos do subdocumento); `profissionalNome` nulo não é gravado; documento do banco é lido como `Crianca` (datas como `DateOnly`, ids como texto, vacinação sem nome do profissional e `crescimento` vazio quando ausente) | ✔️ Passou |
 | **Endpoint de histórico de vacinação** | Integração (API em memória) | `VacinacaoEndpointTests` (5 casos do RF-104): responsável vinculado recebe `200` com o contrato (lista ordenada; `id` com 24 caracteres, `vacina`, `dataAplicacao` em `AAAA-MM-DD`, `dose`, `lote` e `profissional` com `id` e `nome`); criança sem vacinas recebe `200` com `[]`; responsável não vinculado recebe `403` com `ACESSO_NEGADO`; criança inexistente recebe `404` com `CRIANCA_NAO_ENCONTRADA`; ID inválido recebe `404` e não `500` | ✔️ Passou |
+
+### Relatório de Testes do Requisito RF-110
+
+O RF-110 (criação de alertas personalizados para campanhas de vacinas, `POST /api/v1/campanha/alerta)` é coberto por testes unitários e de integração em src/backend/backend.Tests. Os testes validam o envio de alertas direcionadas aos responsáveis.
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+|**Criação de Alertas de Campanha (RF-110)**| Unitário (repositório fake)| CampanhaAlertaServiceTests: sucesso na criação do alerta com campanha, faixa etária alvo, data de envio, canal e mensagem; validação de campos obrigatórios ausentes e dados inválidos.| ✔️ Passou |
+|**Endpoint de Alertas de Campanha**| Integração (API em memória)| CampanhaAlertaEndpointTests: requisição válida retorna 201 Created preenchendo o ID, o nome da unidade de saúde (unidadeSaudeNome) e a contagem de notificados (responsaveisNotificadosCount); token ausente ou inválido retorna 401; usuário sem permissão retorna 403. | ✔️ Passou |
 
 ---
 
