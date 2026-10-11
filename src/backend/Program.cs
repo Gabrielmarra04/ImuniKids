@@ -61,6 +61,11 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
 builder.Services.AddScoped<CriancaService>();
 
+builder.Services.AddScoped<INotificacaoRepository, NotificacaoRepository>();
+builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
+builder.Services.AddScoped<NotificacaoService>();
+builder.Services.AddScoped<CampanhaService>();
+
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]
     ?? throw new InvalidOperationException("Configuração 'Jwt:SecretKey' não foi definida em appsettings.json.");

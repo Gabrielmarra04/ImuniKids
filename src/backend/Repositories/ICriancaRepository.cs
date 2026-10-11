@@ -8,6 +8,12 @@ public interface ICriancaRepository
 
     Task<Crianca?> ObterPorCpfAsync(string cpf, CancellationToken cancellationToken);
 
+    Task<List<Crianca>> ObterPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken = default);
+
+    Task<List<Crianca>> ObterTodasAsync(CancellationToken cancellationToken = default);
+
+    Task<List<Crianca>> ObterPorIdsAsync(List<string> ids, CancellationToken cancellationToken = default);
+
     Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken);
 
     Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken);
