@@ -1,8 +1,7 @@
-using ImuniKids.Backend.DTOs;
+ï»¿using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Models;
 using ImuniKids.Backend.Repositories;
 using System.Net;
-//using System.Net.Mail;
 using MailKit.Net.Smtp;
 using MimeKit;
 
@@ -13,13 +12,13 @@ public class CampanhaService
     private readonly ICampanhaRepository _campanhaRepo;
     private readonly INotificacaoRepository _notificacaoRepo;
     private readonly ICriancaRepository _criancaRepo;
-    private readonly UsuarioService _usuarioService;
+    private readonly IUsuarioService _usuarioService;
 
     public CampanhaService(
         ICampanhaRepository campanhaRepo,
         INotificacaoRepository notificacaoRepo,
         ICriancaRepository criancaRepo,
-        UsuarioService usuarioService)
+        IUsuarioService usuarioService)
     {
         _campanhaRepo = campanhaRepo;
         _notificacaoRepo = notificacaoRepo;
@@ -139,7 +138,7 @@ public class CampanhaService
         message.Subject = notificacao.Titulo;
         message.Body = new TextPart("plain")
         {
-            Text = "Olá! Este é um e-mail de alerta da ImuniKids. \n\nMensagem: " + notificacao.Mensagem
+            Text = "Olï¿½! Este ï¿½ um e-mail de alerta da ImuniKids. \n\nMensagem: " + notificacao.Mensagem
         };
 
         using (var client = new SmtpClient())

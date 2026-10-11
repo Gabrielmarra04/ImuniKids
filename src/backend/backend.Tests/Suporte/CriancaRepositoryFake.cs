@@ -21,44 +21,50 @@ internal sealed class CriancaRepositoryFake : ICriancaRepository
         return Task.FromResult(_criancas.GetValueOrDefault(id));
     }
 
-    public Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken) 
-    {
-        if (_criancas.TryGetValue(criancaId, out var crianca))
-        {
-            crianca.Vacinacoes.Add(vacinacao);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    // Demais membros de ICriancaRepository ainda não usados pelos testes; implementar quando algum teste precisar.
-
     public Task<Crianca?> ObterPorCpfAsync(string cpf, CancellationToken cancellationToken) =>
-        Task.FromResult(_criancas.Values.FirstOrDefault(crianca => crianca.Cpf == cpf));
+        Task.FromResult(_criancas.Values.FirstOrDefault(c => c.Cpf == cpf));
+
+    public Task<List<Crianca>> ObterTodasAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(_criancas.Values.ToList());
+
+    public Task<List<Crianca>> ObterPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_criancas.Values.Where(c => c.Responsaveis.Contains(responsavelId)).ToList());
+
+    public Task<List<Crianca>> ObterPorIdsAsync(List<string> ids, CancellationToken cancellationToken = default) =>
+        Task.FromResult(ids.Select(id => _criancas.GetValueOrDefault(id))
+            .Where(c => c is not null)
+            .Select(c => c!)
+            .ToList());
 
     public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken)
     {
         crianca.Id ??= Guid.NewGuid().ToString("N")[..24];
         _criancas[crianca.Id] = crianca;
-
         return Task.FromResult(crianca);
     }
 
+    public Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken)
+    {
+        if (_criancas.TryGetValue(criancaId, out var crianca))
+            crianca.Vacinacoes.Add(vacinacao);
+        return Task.CompletedTask;
+    }
+
     public Task AdicionarMarcoDesenvolvimentoAsync(string criancaId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.CompletedTask;
 
     public Task<bool> AtualizarMarcoDesenvolvimentoAsync(string criancaId, string marcoId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(false);
 
     public Task<bool> RemoverMarcoDesenvolvimentoAsync(string criancaId, string marcoId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(false);
 
     public Task AdicionarAnexoAsync(string criancaId, Anexo anexo, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.CompletedTask;
 
     public Task<bool> AtualizarAnexoAsync(string criancaId, string anexoId, Anexo anexo, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(false);
 
     public Task<bool> RemoverAnexoAsync(string criancaId, string anexoId, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(false);
 }

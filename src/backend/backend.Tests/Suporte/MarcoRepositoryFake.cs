@@ -22,6 +22,15 @@ internal sealed class MarcoRepositoryFake : ICriancaRepository
         string cpf, CancellationToken cancellationToken) =>
         Task.FromResult(_criancas.Values.FirstOrDefault(c => c.Cpf == cpf));
 
+    public Task<List<Crianca>> ObterTodasAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(_criancas.Values.ToList());
+
+    public Task<List<Crianca>> ObterPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_criancas.Values.Where(c => c.Responsaveis.Contains(responsavelId)).ToList());
+
+    public Task<List<Crianca>> ObterPorIdsAsync(List<string> ids, CancellationToken cancellationToken = default) =>
+        Task.FromResult(ids.Select(id => _criancas.GetValueOrDefault(id)).Where(c => c is not null).Select(c => c!).ToList());
+
     public Task<Crianca> CriarAsync(
         Crianca crianca, CancellationToken cancellationToken)
     {

@@ -63,4 +63,7 @@ internal sealed class UsuarioServiceFake : IUsuarioService
         usuario.SenhaHash = novaSenha;
         return Task.FromResult(true);
     }
+
+    public Task<Usuario?> ObterPorIdAsync(string id, CancellationToken cancellationToken) =>
+        Task.FromResult(_usuarios.FirstOrDefault(u => u.Id == id));
 }
