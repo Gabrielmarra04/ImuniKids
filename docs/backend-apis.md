@@ -36,7 +36,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/backend/README.md) | [ ] |
 | **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
-| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Todos] | `All` | `⌛ Não Iniciado` | [Seção 3.0](#3-especificacao-avancada-de-endpoints) | [ ] |
+| **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Todos] | `All` | `✔️ Entregue` | [Seção 3.0](#3-especificacao-avancada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Melquizedeque .S Lobo] [Gabriel Yuri] | `zdekdev` ; `Gabrielmarra04` | `✔️ Entregue` | [Seção 3.3](#33-seguranca-e-autorizacao) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Thais] | `thaislellis` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Luiz Felipe] | `felipeliquer` | `✔️ Entregue` | [Seção 4.0](#4-estrategia-e-relatorio-de-testes-automatizados) | [ ] |
@@ -288,10 +288,20 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/profissional/login` | Autentica o profissional e gera o token JWT | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, CPF, parentesco, e-mail, telefone e senha) | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
+| `GET` | `/api/v1/auth/responsavel/recuperar-senha` | Recuperação de senha pelo responsavel da criança - RF-118 | Não | Thais Lellis |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
 | `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 | `GET` | `/api/v1/crianca/{criancaId}/crescimento` | Histórico de crescimento da criança (peso, altura, perímetro cefálico, IMC e idade em meses) - RF-108 | Sim | João Vitor Macedo |
+| `GET` | `/api/v1/crianca/{criancaId}/anexos` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
+| `POST` | `/api/v1/crianca/{criancaId}/anexos` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
+| `PATCH` | `/api/v1/crianca/{criancaId}/anexos/{anexoId}` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
+| `DELETE` | `/api/v1/crianca/{criancaId}/anexos/{anexoId}` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
+| `GET` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
+| `POST` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
+| `PATCH` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{mascoId}` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
+| `DELETE` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{mascoId}` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
+
 ---
 
 ### 3.2. Detalhamento dos Payloads de Requisição e Resposta (Exemplos)
@@ -684,7 +694,129 @@ Exemplo (`403 Forbidden` - autorização expirada):
   - `403 Forbidden`: `ACESSO_NEGADO` (responsável não vinculado), `AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA` (profissional)
   - `404 Not Found`: `{ "errorCode": "CRIANCA_NAO_ENCONTRADA", ... }`
 
+#### Endpoint: `/api/v1/auth/responsavel/recuperar-senha` (Recuperação de senha do responsável - RF-118)
+- **Verbo**: `POST`
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de entrada (JSON)**:
+```json
+{
+  "email": "responsavel@email.com",
+  "novaSenha": "123456"
+}
+```
+O e-mail deve ser válido e estar cadastrado em uma conta de responsável. A nova senha precisa ter ao menos 6 caracteres. A API localiza a conta pelo e-mail, gera um hash da nova senha utilizando BCrypt e atualiza a senha no MongoDB. A recuperação é exclusiva para o perfil de responsável.
 
+- **Payload de Resposta de Sucesso (204 No Content)**: Não há corpo de resposta.
+
+- **Comportamento em caso de Erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | E-mail inválido ou ausente, ou nova senha com menos de 6 caracteres |
+| `404` | `RESPONSAVEL_NAO_ENCONTRADO` | Nenhuma conta de responsável encontrada para o e-mail informado |
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/anexos` (Anexos e documentos da criança - RF-112)
+O endpoint permite consultar, adicionar, atualizar e remover anexos vinculados a uma criança.
+- **Verbo**: `GET`, `POST`, `PATCH` e `DELETE`
+- **Perfil autorizado**: responsável vinculado à criança; profissional de saúde somente com autorização de acesso aprovada e dentro do prazo
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt> e Content-Type: application/json nas operações com corpo.`
+  
+**1. Listar anexos — GET `/api/v1/crianca/{criancaId}/anexos`**
+- **Payload de Entrada**: não possui.
+- **Resposta de Sucesso (200 OK)**: lista de anexos vinculados à criança.
+```json
+ {
+    "id": "anexoId",
+    "nomeArquivo": "carteira_vacinacao.pdf",
+    "descricaoAnexo": "Carteira de vacinação",
+    "enviadoPor": "usuarioId",
+    "dataUpload": "2026-10-09T14:00:00Z"
+  }
+```
+2. Adicionar anexo — POST /api/v1/crianca/{criancaId}/anexos
+- **Payload de Entrada (JSON)**:
+ ```json
+{
+  "nomeArquivo": "carteira_vacinacao.pdf",
+  "descricaoAnexo": "Carteira de vacinação"
+}
+```
+- **Payload de Resposta de Sucesso (`200 OK`)**: criação do anexo, com os dados registrados.
+
+**3. Atualizar anexo — PATCH `/api/v1/crianca/{criancaId}/anexos/{anexoId}`**
+
+- **Parâmetro de Rota**: criancaId e anexoId.
+- **Payload de Entrada**: dados do anexo a atualizar, conforme o DTO utilizado pelo endpoint.
+- **Payload de Resposta de Sucesso (`200 OK`)**: confirmação da atualização do anexo.
+
+**4. Remover anexo — DELETE `/api/v1/crianca/{criancaId}/anexos/{anexoId}`**
+
+- **Parâmetro de Rota**: criancaId e anexoId.
+- **Payload de Entrada**: não possui.
+- **Resposta de Sucesso**: confirmação da remoção do anexo.
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `ID_INVALIDO ` | Identificador inválido, conforme a validação do endpoint |
+| `401` | — | Token ausente, inválido ou expirado |
+| `403` | `ACESSO_NEGADO` | Usuário autenticado sem autorização para acessar a criança |
+| `404` | `CRIanca_NAO_ENCONTRADA` | Criança não encontrada |
+| `404` | `ANEXO_NAO_ENCONTRADO` | Anexo não encontrado para a criança informada |
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/marcos-desenvolvimento` (Marcos do desenvolvimento - RF-109)
+
+O endpoint permite consultar, registrar, atualizar e excluir avaliações dos marcos do desenvolvimento neuropsicomotor de uma criança.
+
+- **Verbo**: `GET`, `POST`, `PATCH` e `DELETE`
+- **Perfil autorizado**: responsável vinculado à criança; profissional de saúde somente com autorização de acesso aprovada e dentro do prazo.
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json` nas operações com corpo.
+
+**1. Listar avaliações — GET `/api/v1/crianca/{criancaId}/marcos-desenvolvimento`**
+
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso (`200 OK`)**: lista de avaliações dos marcos do desenvolvimento cadastradas para a criança.
+
+**2. Registrar avaliação — POST `/api/v1/crianca/{criancaId}/marcos-desenvolvimento`**
+
+- **Payload de Entrada (JSON)**: 
+  
+ ```json
+{
+  "faixaEtaria": "0 a 6 meses",
+  "dataAvaliacao": "2026-10-09",
+  "marcosAtingidos": {
+    "sorriSocialmente": true,
+    "sustentaCabeca": true
+  },
+  "observacoes": "Desenvolvimento conforme esperado."
+}
+```
+- **Payload de Resposta de Sucesso (`200 OK`)**: confirmação do registro da avaliação.
+
+**3. Atualizar avaliação — PATCH `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{marcoId}`**
+
+- **Parâmetros de Rota**: `criancaId` e `marcoId` (identificador da avaliação).
+- **Payload de Entrada**: dados da avaliação a atualizar, conforme o DTO utilizado pelo endpoint.
+- **Payload de Resposta de Sucesso (`200 OK`)**: confirmação da atualização da avaliação.
+
+**4. Excluir avaliação — DELETE `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{marcoId}`**
+
+- **Parâmetros de Rota**: `criancaId` e `marcoId` (identificador da avaliação).
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso**: confirmação da exclusão da avaliação.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Dados da avaliação inválidos, conforme as validações do endpoint |
+| `401` | — | Token ausente, inválido ou expirado |
+| `403` | `ACESSO_NEGADO` | Usuário autenticado sem autorização para acessar a criança |
+| `404` | `CRIanca_NAO_ENCONTRADA` | Criança não encontrada |
+| `404` | `MARCO_NAO_ENCONTRADO` | Avaliação não encontrada para a criança informada |
 
 ### 3.3. Segurança e Autorização
 
@@ -765,6 +897,13 @@ Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastr
 | :--- | :--- | :--- | :---: |
 | **Registro de vacinação (RF-103)** | Unitário (repositório fake) | `VacinacaoServiceTests`: acesso negado não grava a vacinação; criança inexistente e ID inválido retornam não encontrada; acesso liberado grava a vacinação na criança e devolve o contrato | ✔️ Passou |
 
+### Relatório de Testes dos Requisitos RF-109, RF112 e RF118 
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoController`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
+| **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoController`: consulta, adição, atualização e remoção de anexos; validação de acesso à criança | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
+| **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelController`: recuperação com e-mail cadastrado e nova senha; login com a nova senha retorna `200 OK`; login com a senha antiga retorna `401 Unauthorized` | ✔️ Passou |
 ### Relatório de Testes do Requisito RF-104 (T2.6)
 
 O RF-104 (histórico completo de vacinas aplicadas da criança, `GET /api/v1/crianca/{criancaId}/vacinacao`) é coberto por quatro suítes em `src/backend/backend.Tests`, que somam 32 casos: 23 exercitam diretamente a leitura do histórico, 5 validam o JWT na mesma rota (já relatados no T2.4) e 4 pertencem ao registro de vacinação (RF-103, relatados acima). Como a rota entrega dados de saúde de menores (Lei nº 13.709/2018 – LGPD, arts. 11 e 14), a ênfase recai sobre o controle de acesso (RNF-204) e sobre o contrato de resposta.
