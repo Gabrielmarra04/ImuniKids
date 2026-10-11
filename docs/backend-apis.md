@@ -978,8 +978,10 @@ O RF-110 (criação de alertas personalizados para campanhas de vacinas, `POST /
 
 | Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-|**Criação de Alertas de Campanha (RF-110)**| Unitário (repositório fake)| CampanhaAlertaServiceTests: sucesso na criação do alerta com campanha, faixa etária alvo, data de envio, canal e mensagem; validação de campos obrigatórios ausentes e dados inválidos.| ✔️ Passou |
-|**Endpoint de Alertas de Campanha**| Integração (API em memória)| CampanhaAlertaEndpointTests: requisição válida retorna 201 Created preenchendo o ID, o nome da unidade de saúde (unidadeSaudeNome) e a contagem de notificados (responsaveisNotificadosCount); token ausente ou inválido retorna 401; usuário sem permissão retorna 403. | ✔️ Passou |
+|**Persistência e Estrutura do Alerta (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: garantia de persistência no repositório (CriarAlerta_DevePersistirAlertaNoRepositorio), preenchimento exato dos campos da requisição (CriadoPor, UnidadeSaudeId, UnidadeSaudeNome, CampanhaVacina, Mensagem, Canal, FaixaEtariaAlvo) e retorno correto do DTO de resposta.| ✔️ Passou |
+|**Gerenciamento de Status (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: validação do status inicial e atualização correta para Enviado ao finalizar o fluxo de criação do alerta. | ✔️ Passou |
+|**Canais de Notificação (Push, Email e Todos) (RF-110)**|CampanhaServiceTests: canal Push gera notificações individuais por responsável vinculado; múltiplos responsáveis em uma criança geram múltiplas notificações; repetição de responsável em crianças distintas é contabilizada de forma única; canal Email processa sem persistir no repositório de notificações; canal Todos combina as regras. | ✔️ Passou |
+|**Filtro por Faixa Etária Alvo (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: faixa etária vazia ou inválida notifica todas as crianças; faixa definida restringe estritamente às crianças do intervalo correspondente; validação de limites exatos (idade mínima incluída, idade máxima excluída) e tratamento quando nenhuma criança se enquadra na faixa. | ✔️ Passou |
 
 ---
 
