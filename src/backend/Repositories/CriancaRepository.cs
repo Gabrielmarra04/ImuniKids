@@ -27,6 +27,30 @@ public sealed class CriancaRepository : ICriancaRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<List<Crianca>> ObterPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Criancas
+            .Find(crianca => crianca.Responsaveis.Contains(responsavelId))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<Crianca>> ObterTodasAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.Criancas
+            .Find(_ => true)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<Crianca>> ObterPorIdsAsync(List<string> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0) return [];
+
+        var filter = Builders<Crianca>.Filter.In(c => c.Id, ids);
+        return await _context.Criancas
+            .Find(filter)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken)
     {
         await _context.Criancas.InsertOneAsync(crianca, cancellationToken: cancellationToken);

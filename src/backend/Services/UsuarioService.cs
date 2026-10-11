@@ -28,6 +28,13 @@ public sealed class UsuarioService : IUsuarioService
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<Usuario?> ObterPorIdAsync(string id, CancellationToken cancellationToken)
+    {
+        return await _context.Usuarios
+            .Find(usuario => usuario.Id == id && usuario.TipoUsuario == TiposUsuario.Responsavel)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<Usuario> CriarAsync(
         string nomeCompleto,
         string cpf,
