@@ -41,7 +41,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Thais] | `thaislellis` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Luiz Felipe] | `felipeliquer` | `✔️ Entregue` | [Seção 4.0](#4-estrategia-e-relatorio-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [João] | `joaomacedo02` | `✔️ Entregue`| [Seção 5.1](#51-conteinerizacao-de-servicos) | [ ] |
-| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nathaliene] | `Nathaliene` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
+| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nathaliene] | `Nathaliene` | `✔️ Entregue`| [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
 
 ---
 
@@ -1002,10 +1002,13 @@ Abaixo detalhe como a aplicação backend é empacotada de forma portável e com
 
 ## 5.2. Proposta de Infraestrutura de Deploy e Ambiente em Produção
 
-[Descreva de forma conceitual como seria estruturado o deploy contínuo (CI/CD) para o ambiente de produção. Por exemplo, indique como seria configurado o GitHub Actions para rodar testes locais e como seria a topologia de implantação na nuvem (ex: Render, AWS, Fly.io, Azure).]
+O ecossistema do ImuniKids foi arquitetado considerando alta disponibilidade, escalabilidade horizontal e separação estrita de ambientes (Desenvolvimento, Homologação e Produção). A infraestrutura combina automação de ponta a ponta via CI/CD com serviços gerenciados em nuvem.
 
-- **Modelo de CI/CD Planejado**: [Indique que ações seriam realizadas a cada push/pull request para validar o código, como testes rodando automaticamente.]
-- **Arquitetura Física Proposta**: [Apresente as premissas de arquitetura de hospedagem planejadas: onde a API responderia, como seriam geridos os bancos de dados em nuvem e variáveis de ambiente secretas.]
+- **Modelo de CI/CD Planejado**: A esteira de integração e entrega contínua é estruturada utilizando GitHub Actions. A cada abertura de Pull Request ou Push para a branch principal (main/master), o pipeline executa automaticamente etapas de restauração de pacotes, build da solução em .NET 8 e execução integral da suíte de testes unitários e de integração (dotnet test), impedindo que códigos com falhas ou regressões sejam mesclados. Após a aprovação e merge, o pipeline realiza o empacotamento da aplicação (via Docker ou build nativo) e o deploy automatizado para o ambiente de produção.
+- **Arquitetura Física Proposta**: 
+Hospedagem da API: A API backend responde em um ambiente conteinerizado (Docker) orquestrado em provedores de nuvem modernos e flexíveis (como Render, Fly.io ou AWS ECS), garantindo escalabilidade automática conforme a demanda de acessos dos responsáveis e profissionais de saúde.
+Banco de Dados: O armazenamento persistente (MongoDB) é gerido através de um cluster gerenciado em nuvem (ex: MongoDB Atlas), oferecendo replicação automática, backups diários automatizados e criptografia em repouso e trânsito.
+Gerenciamento de Segredos: Dados sensíveis, como Connection Strings do banco de dados, chaves de criptografia do token JWT e credenciais de serviços externos (Integração DATASUS), são injetados de forma segura por meio de Environment Variables (Variáveis de Ambiente) e Secrets nativos do provedor de hospedagem e do GitHub Actions, nunca ficando expostos no código-fonte.
 
 ---
 
