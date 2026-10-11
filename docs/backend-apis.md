@@ -301,6 +301,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
 | `PATCH` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{mascoId}` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
 | `DELETE` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{mascoId}` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
+|`POST`| `/api/v1/campanha/alerta` | Permite criar alertas personalizados para campanhas de vacinas - RF-110 | Sim | Nathaliene Cristina|
 
 ---
 
