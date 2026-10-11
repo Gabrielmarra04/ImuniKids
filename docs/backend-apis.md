@@ -897,13 +897,13 @@ Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastr
 | :--- | :--- | :--- | :---: |
 | **Registro de vacinação (RF-103)** | Unitário (repositório fake) | `VacinacaoServiceTests`: acesso negado não grava a vacinação; criança inexistente e ID inválido retornam não encontrada; acesso liberado grava a vacinação na criança e devolve o contrato | ✔️ Passou |
 
-### Relatório de Testes dos Requisitos RF-109, RF112 e RF118 
+### Relatório de Testes dos Requisitos RF-109, RF112 e RF118 (T2.6)
 
 | Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoController`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
-| **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoController`: consulta, adição, atualização e remoção de anexos; validação de acesso à criança | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
-| **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelController`: recuperação com e-mail cadastrado e nova senha; login com a nova senha retorna `200 OK`; login com a senha antiga retorna `401 Unauthorized` | ✔️ Passou |
+| **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoServiceTests`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
+| **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoServiceTests.cs` e `AnexoRepositoryFake.cs`: testes de acesso autorizado, tentativa de acesso sem autorização, listagem e adição de anexos  | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
+| **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelServiceTests`: recuperação com e-mail cadastrado e nova senha | ✔️ Passou |
 ### Relatório de Testes do Requisito RF-104 (T2.6)
 
 O RF-104 (histórico completo de vacinas aplicadas da criança, `GET /api/v1/crianca/{criancaId}/vacinacao`) é coberto por quatro suítes em `src/backend/backend.Tests`, que somam 32 casos: 23 exercitam diretamente a leitura do histórico, 5 validam o JWT na mesma rota (já relatados no T2.4) e 4 pertencem ao registro de vacinação (RF-103, relatados acima). Como a rota entrega dados de saúde de menores (Lei nº 13.709/2018 – LGPD, arts. 11 e 14), a ênfase recai sobre o controle de acesso (RNF-204) e sobre o contrato de resposta.
