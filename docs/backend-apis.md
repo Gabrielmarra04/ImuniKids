@@ -993,10 +993,31 @@ Abaixo detalhe como a aplicação backend é empacotada de forma portável e com
 
 ## 5.1. Conteinerização de Serviços
 
-[Insira aqui a justificativa e os caminhos de arquivos das imagens Docker criadas. Demonstre como múltiplos contêineres se comunicam na mesma rede por meio de um arquivo `docker-compose.yml` que sobe a API de backend juntamente com quaisquer instâncias de banco de dados ou mensageria de forma auto-contida para execução e testes locais.]
+A API do ImuniKids é empacotada em uma imagem Docker para rodar de forma idêntica em qualquer máquina (desenvolvimento, testes e, futuramente, nuvem), evitando o problema de "funciona na minha máquina". O `docker-compose.yml` sobe a API e o banco MongoDB juntos, de forma autocontida, com um único comando.
 
-- **Caminho do Dockerfile do Backend**: `[src/backend/Dockerfile](src/backend/Dockerfile)` *(adicione o link do arquivo se ele já existir)*
-- **Caminho do Docker Compose**: `[docker-compose.yml](docker-compose.yml)` *(opcional se na raiz)*
+**Dockerfile do backend (build em múltiplos estágios):**
+- *Estágio de build:* usa a imagem `mcr.microsoft.com/dotnet/sdk:8.0`. Copia primeiro só o `backend.csproj` e executa `dotnet restore`, para o Docker reaproveitar o cache das dependências quando apenas o código muda; o cache de pacotes NuGet também é mantido entre builds (recurso do BuildKit). Depois copia o restante e executa `dotnet publish -c Release`, sem refazer o restore.
+- *Estágio final:* usa a imagem leve `mcr.microsoft.com/dotnet/aspnet:8.0`, que contém só o runtime, e recebe apenas o resultado publicado. A imagem final fica menor e não carrega o SDK nem o código-fonte. A aplicação roda com um usuário sem privilégios de administrador (`app`), o que reduz o impacto caso o contêiner seja comprometido. Expõe a porta `8080` e inicia com `dotnet backend.dll`.
+
+**Docker Compose (dois serviços na mesma rede):**
+- `mongo`: imagem oficial `mongo:7`. O usuário e a senha de administrador vêm das variáveis `MONGO_ROOT_USERNAME` e `MONGO_ROOT_PASSWORD`, com valores padrão de desenvolvimento. A porta `27017` é exposta apenas no endereço local (`127.0.0.1`), para ferramentas como Compass e mongosh, e não fica acessível a outras máquinas da rede. O volume nomeado `mongo_data`, montado em `/data/db`, mantém os dados quando o contêiner é recriado. Um `healthcheck` verifica a cada 10 segundos se o banco responde a um `ping`.
+- `api`: construída a partir do Dockerfile do backend (`./src/backend`). Usa `depends_on` com `condition: service_healthy`, ou seja, só inicia depois que o Mongo estiver saudável, evitando falhas de conexão na subida. Publica a porta `5050` do computador na `8080` do contêiner.
+- **Comunicação em rede:** o Docker Compose cria uma rede interna em que os contêineres se enxergam pelo nome do serviço. Por isso a API conecta ao banco usando `mongo` como host (`mongodb://...@mongo:27017/imunikids?authSource=admin`), e não `localhost`.
+- **Configuração e segredos:** a connection string e a chave do JWT chegam à API por variáveis de ambiente (`MongoDb__ConnectionString` e `Jwt__SecretKey`), formato que o ASP.NET Core usa para sobrescrever o `appsettings.json`. A chave JWT vem do arquivo `.env`, que não é versionado (o modelo está em `.env.example`), e o compose se recusa a iniciar se ela não estiver definida.
+- **Observação:** as credenciais padrão do Mongo (`admin`/`admin123`) valem só para o ambiente local e podem ser trocadas pelo `.env`. Em produção o banco seria um cluster gerenciado e as credenciais ficariam em secrets (ver seção 5.2).
+
+**Como executar localmente:**
+
+```bash
+cp .env.example .env          # preencha JWT_SECRET_KEY (ex.: openssl rand -hex 32)
+docker compose up -d --build
+```
+
+A API fica em `http://localhost:5050`, e o Swagger em `http://localhost:5050/swagger` (habilitado porque o compose define `ASPNETCORE_ENVIRONMENT=Development`). Para parar: `docker compose down` (os dados continuam no volume).
+
+- **Caminho do Dockerfile do Backend**: [src/backend/Dockerfile](src/backend/Dockerfile)
+- **Caminho do Docker Compose**: [docker-compose.yml](docker-compose.yml)
+
 
 ---
 
