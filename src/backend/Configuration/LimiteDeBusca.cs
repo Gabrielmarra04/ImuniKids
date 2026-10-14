@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Security;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -42,11 +43,9 @@ public static class LimiteDeBusca
                         ((int)Math.Ceiling(aguardar.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
                 }
 
-                await contexto.HttpContext.Response.WriteAsJsonAsync(new
-                {
-                    errorCode = "LIMITE_DE_BUSCAS_EXCEDIDO",
-                    message = "Muitas buscas em pouco tempo. Aguarde um minuto e tente novamente."
-                }, cancellationToken);
+                await contexto.HttpContext.Response.WriteAsJsonAsync(new ErroResponse(
+                    "LIMITE_DE_BUSCAS_EXCEDIDO",
+                    "Muitas buscas em pouco tempo. Aguarde um minuto e tente novamente."), cancellationToken);
             };
         });
     }

@@ -193,6 +193,10 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
         };
 
         Assert.All(respostas, resposta => Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode));
+        foreach (var resposta in respostas)
+        {
+            Assert.Equal("TOKEN_AUSENTE", await ErrorCode(resposta));
+        }
     }
 
     [Fact]
@@ -200,8 +204,13 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
     {
         var responsavel = Responsavel();
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await responsavel.PostAsJsonAsync(UrlBusca, new { cpf = Dados.Cpf })).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await responsavel.PostAsync(UrlSolicitacoes(), null)).StatusCode);
+        var busca = await responsavel.PostAsJsonAsync(UrlBusca, new { cpf = Dados.Cpf });
+        var solicitacao = await responsavel.PostAsync(UrlSolicitacoes(), null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, busca.StatusCode);
+        Assert.Equal("ACESSO_NEGADO", await ErrorCode(busca));
+        Assert.Equal(HttpStatusCode.Forbidden, solicitacao.StatusCode);
+        Assert.Equal("ACESSO_NEGADO", await ErrorCode(solicitacao));
     }
 
     [Fact]
@@ -213,6 +222,7 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
         var resposta = await profissional.PatchAsJsonAsync(UrlSolicitacao(autorizacaoId), new { status = "aprovado" });
 
         Assert.Equal(HttpStatusCode.Forbidden, resposta.StatusCode);
+        Assert.Equal("ACESSO_NEGADO", await ErrorCode(resposta));
         Assert.Equal(StatusAutorizacao.Pendente, _factory.Criancas.Obter(Dados.CriancaId).AutorizacoesAcesso.Single().Status);
         Assert.Equal(HttpStatusCode.Forbidden, (await profissional.GetAsync(UrlVacinacao())).StatusCode);
     }
@@ -242,6 +252,15 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
         var dados = await outro.GetAsync(UrlVacinacao());
         Assert.Equal(HttpStatusCode.Forbidden, dados.StatusCode);
         Assert.Equal("AUTORIZACAO_NAO_CONCEDIDA", await ErrorCode(dados));
+    }
+
+    [Fact]
+    public async Task Profissional_nao_lista_solicitacoes_do_responsavel()
+    {
+        var resposta = await Profissional().GetAsync(UrlDoResponsavel());
+
+        Assert.Equal(HttpStatusCode.Forbidden, resposta.StatusCode);
+        Assert.Equal("ACESSO_NEGADO", await ErrorCode(resposta));
     }
 
     [Fact]

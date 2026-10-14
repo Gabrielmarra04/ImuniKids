@@ -92,6 +92,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = jwtSection["Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey))
         };
+        options.Events = RespostasDeAutenticacao.Eventos();
     });
 
 builder.Services.AddAuthorization();

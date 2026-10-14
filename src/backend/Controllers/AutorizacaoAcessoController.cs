@@ -32,17 +32,17 @@ public sealed class AutorizacaoAcessoController : ControllerBase
     [Authorize(Roles = TiposUsuario.Profissional)]
     [EnableRateLimiting(LimiteDeBusca.Politica)]
     [ProducesResponseType(typeof(BuscaCriancaResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Buscar([FromBody] BuscaCriancaRequest request, CancellationToken cancellationToken)
     {
         var profissionalId = User.ObterUsuarioId();
         if (profissionalId is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var resultado = await _service.BuscarPorCpfAsync(request.Cpf, profissionalId, cancellationToken);
@@ -56,16 +56,16 @@ public sealed class AutorizacaoAcessoController : ControllerBase
     [HttpPost("crianca/{criancaId}/autorizacao")]
     [Authorize(Roles = TiposUsuario.Profissional)]
     [ProducesResponseType(typeof(AutorizacaoAcessoResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Solicitar(string criancaId, CancellationToken cancellationToken)
     {
         var profissionalId = User.ObterUsuarioId();
         if (profissionalId is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var profissional = new ProfissionalSolicitante(
@@ -90,16 +90,16 @@ public sealed class AutorizacaoAcessoController : ControllerBase
     /// <summary>Endpoint 12: situacao da solicitacao, para o profissional solicitante ou o responsavel.</summary>
     [HttpGet("crianca/{criancaId}/autorizacao/{autorizacaoId}")]
     [ProducesResponseType(typeof(AutorizacaoAcessoResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Consultar(string criancaId, string autorizacaoId, CancellationToken cancellationToken)
     {
         var usuarioId = User.ObterUsuarioId();
         var tipoUsuario = User.ObterTipoUsuario();
         if (usuarioId is null || tipoUsuario is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var resultado = await _service.ConsultarAsync(criancaId, autorizacaoId, usuarioId, tipoUsuario, cancellationToken);
@@ -113,10 +113,10 @@ public sealed class AutorizacaoAcessoController : ControllerBase
     [HttpGet("responsavel/{responsavelId}/autorizacao")]
     [Authorize(Roles = TiposUsuario.Responsavel)]
     [ProducesResponseType(typeof(IReadOnlyList<SolicitacaoAcessoResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ListarDoResponsavel(
         string responsavelId,
         [FromQuery] string? status,
@@ -125,7 +125,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
         var usuarioId = User.ObterUsuarioId();
         if (usuarioId is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var resultado = await _service.ListarDoResponsavelAsync(responsavelId, usuarioId, status, cancellationToken);
@@ -139,11 +139,11 @@ public sealed class AutorizacaoAcessoController : ControllerBase
     [HttpPatch("crianca/{criancaId}/autorizacao/{autorizacaoId}")]
     [Authorize(Roles = TiposUsuario.Responsavel)]
     [ProducesResponseType(typeof(AutorizacaoAcessoResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Responder(
         string criancaId,
         string autorizacaoId,
@@ -153,7 +153,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
         var responsavelId = User.ObterUsuarioId();
         if (responsavelId is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var resultado = await _service.ResponderAsync(criancaId, autorizacaoId, responsavelId, request.Status, cancellationToken);
@@ -165,60 +165,38 @@ public sealed class AutorizacaoAcessoController : ControllerBase
 
     private IActionResult Falha(StatusOperacaoAutorizacao status) => status switch
     {
-        StatusOperacaoAutorizacao.CpfInvalido => BadRequest(new
-        {
-            errorCode = "CPF_INVALIDO",
-            message = "O CPF deve conter 11 digitos e possuir digito verificador valido."
-        }),
-        StatusOperacaoAutorizacao.StatusInvalido => BadRequest(new
-        {
-            errorCode = "STATUS_INVALIDO",
-            message = "Informe o status 'aprovado' ou 'negado'."
-        }),
-        StatusOperacaoAutorizacao.FiltroDeStatusInvalido => BadRequest(new
-        {
-            errorCode = "STATUS_INVALIDO",
-            message = "Filtre por pendente, aprovado, negado ou expirado."
-        }),
-        StatusOperacaoAutorizacao.CriancaNaoEncontrada => NotFound(new
-        {
-            errorCode = "CRIANCA_NAO_ENCONTRADA",
-            message = "Crianca nao encontrada."
-        }),
-        StatusOperacaoAutorizacao.SolicitacaoNaoEncontrada => NotFound(new
-        {
-            errorCode = "SOLICITACAO_NAO_ENCONTRADA",
-            message = "Solicitacao de acesso nao encontrada para esta crianca."
-        }),
-        StatusOperacaoAutorizacao.ResponsavelNaoEncontrado => NotFound(new
-        {
-            errorCode = "RESPONSAVEL_NAO_ENCONTRADO",
-            message = "Responsavel nao encontrado."
-        }),
-        StatusOperacaoAutorizacao.SolicitacaoPendente => Conflict(new
-        {
-            errorCode = "SOLICITACAO_PENDENTE",
-            message = "Ja existe uma solicitacao pendente para esta crianca."
-        }),
-        StatusOperacaoAutorizacao.AcessoJaConcedido => Conflict(new
-        {
-            errorCode = "ACESSO_JA_CONCEDIDO",
-            message = "O seu acesso a esta crianca ja foi aprovado e ainda esta valido."
-        }),
-        StatusOperacaoAutorizacao.SolicitacaoJaRespondida => Conflict(new
-        {
-            errorCode = "SOLICITACAO_JA_RESPONDIDA",
-            message = "Esta solicitacao ja foi respondida."
-        }),
-        StatusOperacaoAutorizacao.SolicitacaoExpirada => Conflict(new
-        {
-            errorCode = "SOLICITACAO_EXPIRADA",
-            message = "O prazo para responder a esta solicitacao terminou. O profissional pode solicitar novamente."
-        }),
-        _ => StatusCode(StatusCodes.Status403Forbidden, new
-        {
-            errorCode = "ACESSO_NEGADO",
-            message = "Voce nao possui permissao para esta operacao."
-        })
+        StatusOperacaoAutorizacao.CpfInvalido => BadRequest(new ErroResponse(
+            "CPF_INVALIDO",
+            "O CPF deve conter 11 digitos e possuir digito verificador valido.")),
+        StatusOperacaoAutorizacao.StatusInvalido => BadRequest(new ErroResponse(
+            "STATUS_INVALIDO",
+            "Informe o status 'aprovado' ou 'negado'.")),
+        StatusOperacaoAutorizacao.FiltroDeStatusInvalido => BadRequest(new ErroResponse(
+            "STATUS_INVALIDO",
+            "Filtre por pendente, aprovado, negado ou expirado.")),
+        StatusOperacaoAutorizacao.CriancaNaoEncontrada => NotFound(new ErroResponse(
+            "CRIANCA_NAO_ENCONTRADA",
+            "Crianca nao encontrada.")),
+        StatusOperacaoAutorizacao.SolicitacaoNaoEncontrada => NotFound(new ErroResponse(
+            "SOLICITACAO_NAO_ENCONTRADA",
+            "Solicitacao de acesso nao encontrada para esta crianca.")),
+        StatusOperacaoAutorizacao.ResponsavelNaoEncontrado => NotFound(new ErroResponse(
+            "RESPONSAVEL_NAO_ENCONTRADO",
+            "Responsavel nao encontrado.")),
+        StatusOperacaoAutorizacao.SolicitacaoPendente => Conflict(new ErroResponse(
+            "SOLICITACAO_PENDENTE",
+            "Ja existe uma solicitacao pendente para esta crianca.")),
+        StatusOperacaoAutorizacao.AcessoJaConcedido => Conflict(new ErroResponse(
+            "ACESSO_JA_CONCEDIDO",
+            "O seu acesso a esta crianca ja foi aprovado e ainda esta valido.")),
+        StatusOperacaoAutorizacao.SolicitacaoJaRespondida => Conflict(new ErroResponse(
+            "SOLICITACAO_JA_RESPONDIDA",
+            "Esta solicitacao ja foi respondida.")),
+        StatusOperacaoAutorizacao.SolicitacaoExpirada => Conflict(new ErroResponse(
+            "SOLICITACAO_EXPIRADA",
+            "O prazo para responder a esta solicitacao terminou. O profissional pode solicitar novamente.")),
+        _ => StatusCode(StatusCodes.Status403Forbidden, new ErroResponse(
+            "ACESSO_NEGADO",
+            "Voce nao possui permissao para esta operacao."))
     };
 }

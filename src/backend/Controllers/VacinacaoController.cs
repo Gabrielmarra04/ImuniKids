@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Security;
 using ImuniKids.Backend.Services;
@@ -21,16 +22,16 @@ public sealed class VacinacaoController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<VacinacaoResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Listar(string criancaId, CancellationToken cancellationToken)
     {
         var usuarioId = User.ObterUsuarioId();
         var tipoUsuario = User.ObterTipoUsuario();
         if (usuarioId is null || tipoUsuario is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var resultado = await _vacinacaoService.ListarAsync(criancaId, usuarioId, tipoUsuario, cancellationToken);
@@ -43,10 +44,10 @@ public sealed class VacinacaoController : ControllerBase
     [HttpPost]
     [Authorize(Roles = "profissional")]
     [ProducesResponseType(typeof(VacinacaoResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Registrar(
         string criancaId,
         [FromBody] RegistrarVacinacaoRequest request,
@@ -56,7 +57,7 @@ public sealed class VacinacaoController : ControllerBase
         var tipoUsuario = User.ObterTipoUsuario();
         if (usuarioId is null || tipoUsuario is null)
         {
-            return Unauthorized();
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
         }
 
         var profissionalNome = User.ObterNome();

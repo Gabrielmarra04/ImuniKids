@@ -612,9 +612,10 @@ Com a criança vinculada, os endpoints de leitura já existentes (histórico de 
 
 **Outros códigos de resposta**: `400 Bad Request`, `401 Unauthorized` e `404 Not Found`.
 
+
 #### Convenções do endpoint do RF-104
 
-- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
+- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou inválido, a resposta é `401 Unauthorized` com o cabeçalho `WWW-Authenticate: Bearer` e corpo `{ "errorCode": "...", "message": "..." }`, com `errorCode` igual a `TOKEN_AUSENTE`, `TOKEN_INVALIDO` ou `TOKEN_EXPIRADO`.
 - **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
 - **Datas:** `dataAplicacao` no formato `AAAA-MM-DD`.
 - **Identificadores:** `criancaId` é um ObjectId do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como criança inexistente (`404`).
@@ -650,63 +651,9 @@ O campo `profissional` vem `null` quando a dose foi registrada sem profissional,
 
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
-| `401` | — | Sem token, ou token vencido ou inválido |
-| `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
-| `403` | `AUTORIZACAO_NAO_CONCEDIDA` | Profissional sem aprovação: nunca pediu, pedido pendente, negado ou sem resposta no prazo |
-| `403` | `AUTORIZACAO_EXPIRADA` | Profissional cuja última aprovação passou de `dataExpiracao` |
-| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
-
-Exemplo (`403 Forbidden` - autorização expirada):
-
-```json
-{
-  "errorCode": "AUTORIZACAO_EXPIRADA",
-  "message": "A sua autorizacao de acesso a esta crianca expirou. Solicite um novo acesso ao responsavel."
-}
-```
-
-
----
-
-#### Convenções do endpoint do RF-104
-
-- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
-- **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
-- **Datas:** `dataAplicacao` no formato `AAAA-MM-DD`.
-- **Identificadores:** `criancaId` é um ObjectId do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como criança inexistente (`404`).
-
-#### Endpoint: `/api/v1/crianca/{criancaId}/vacinacao` (Histórico de Vacinação - RF-104)
-
-- **Verbo**: `GET`
-- **Perfil autorizado**: responsável vinculado à criança; profissional de saúde somente com autorização de acesso aprovada e dentro do prazo (RF-111)
-- **Parâmetro de Rota**: `criancaId` (identificador da criança)
-- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
-- **Payload de Entrada**: não possui.
-- **Payload de Resposta de Sucesso (`200 OK`)**: o histórico completo, da aplicação mais recente para a mais antiga; vacinas aplicadas no mesmo dia aparecem em ordem alfabética. Uma criança sem vacinas devolve `[]`.
-
-```json
-[
-  {
-    "id": "vacinacaoId",
-    "vacina": "BCG",
-    "dataAplicacao": "2026-09-28",
-    "lote": "ABC123",
-    "dose": "Unica",
-    "profissional": {
-      "id": "profissionalId",
-      "nome": "Rodrigo Figueiredo"
-    }
-  }
-]
-```
-
-O campo `profissional` vem `null` quando a dose foi registrada sem profissional, e `profissional.nome` vem `null` quando o nome não foi gravado no registro.
-
-- **Respostas de erro**:
-
-| Status | `errorCode` | Quando ocorre |
-| :---: | :--- | :--- |
-| `401` | — | Sem token, ou token vencido ou inválido |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
 | `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
 | `403` | `AUTORIZACAO_NAO_CONCEDIDA` | Profissional sem aprovação: nunca pediu, pedido pendente, negado ou sem resposta no prazo |
 | `403` | `AUTORIZACAO_EXPIRADA` | Profissional cuja última aprovação passou de `dataExpiracao` |
@@ -1076,13 +1023,22 @@ sequenceDiagram
 
 #### Convenções dos endpoints do RF-111
 
-- **Autenticação:** todos exigem `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
-- **Perfil errado:** quando a rota exige um perfil (`profissional` ou `responsavel`) e o token é do outro, a resposta é `403 Forbidden` sem corpo. Os demais `403` trazem `errorCode`.
+- **Autenticação:** todos exigem `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou inválido, a resposta é `401 Unauthorized` com o cabeçalho `WWW-Authenticate: Bearer` e corpo `{ "errorCode": "...", "message": "..." }`, com `errorCode` igual a `TOKEN_AUSENTE`, `TOKEN_INVALIDO` ou `TOKEN_EXPIRADO`.
+- **Perfil errado:** quando a rota exige um perfil (`profissional` ou `responsavel`) e o token é do outro, a resposta é `403 Forbidden` com `errorCode` igual a `ACESSO_NEGADO`.
 - **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
 - **JSON malformado ou corpo ausente:** `400 Bad Request` no formato padrão do ASP.NET (`application/problem+json`).
 - **Datas:** `dataNascimento` no formato `AAAA-MM-DD`; os instantes (`dataSolicitacao`, `prazoResposta`, `dataResposta` e `dataExpiracao`) em UTC, no padrão ISO 8601 com `Z` no final. Campo sem valor vem como `null`.
 - **Identificadores:** `criancaId`, `autorizacaoId` e `responsavelId` são ObjectIds do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como inexistente (`404`).
 - **Cache:** as respostas trazem `Cache-Control: no-store, no-cache` e `Pragma: no-cache`, para o painel sempre ler a situação atual e os dados do menor não ficarem guardados no navegador ou em proxies.
+
+Exemplo (`401 Unauthorized` - token assinado com outra chave):
+
+```json
+{
+  "errorCode": "TOKEN_INVALIDO",
+  "message": "O token informado e invalido."
+}
+```
 
 #### Endpoint: `/api/v1/crianca/busca` (Busca da Criança por CPF - RF-111, Endpoint 10)
 
@@ -1123,8 +1079,10 @@ O campo `autorizacao` é a solicitação mais recente do profissional autenticad
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
 | `400` | `CPF_INVALIDO` | CPF ausente, sem 11 dígitos ou com dígito verificador inválido |
-| `401` | — | Sem token, ou token vencido ou inválido |
-| `403` | — (corpo vazio) | Token de responsável |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de responsável (perfil sem permissão para a rota) |
 | `404` | `CRIANCA_NAO_ENCONTRADA` | Nenhuma criança cadastrada com o CPF informado |
 | `429` | `LIMITE_DE_BUSCAS_EXCEDIDO` | Mais de 30 buscas no mesmo minuto; o cabeçalho `Retry-After` informa quantos segundos esperar |
 
@@ -1164,8 +1122,10 @@ Exemplo (`429 Too Many Requests`):
 
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
-| `401` | — | Sem token, ou token vencido ou inválido |
-| `403` | — (corpo vazio) | Token de responsável |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de responsável (perfil sem permissão para a rota) |
 | `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
 | `409` | `SOLICITACAO_PENDENTE` | O profissional já tem um pedido pendente, dentro do prazo, para esta criança |
 | `409` | `ACESSO_JA_CONCEDIDO` | O profissional já tem uma aprovação válida para esta criança |
@@ -1206,7 +1166,9 @@ Exemplo (`409 Conflict`):
 
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
-| `401` | — | Sem token, ou token vencido ou inválido |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
 | `403` | `ACESSO_NEGADO` | Outro profissional, ou responsável não vinculado à criança |
 | `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
 | `404` | `SOLICITACAO_NAO_ENCONTRADA` | A solicitação não existe para esta criança |
@@ -1257,8 +1219,10 @@ O nome e o estabelecimento do profissional são copiados do token dele no moment
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
 | `400` | `STATUS_INVALIDO` | Valor de `status` fora da lista |
-| `401` | — | Sem token, ou token vencido ou inválido |
-| `403` | — (corpo vazio) | Token de profissional |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de profissional (perfil sem permissão para a rota) |
 | `403` | `ACESSO_NEGADO` | O `responsavelId` da rota é de outra conta |
 | `404` | `RESPONSAVEL_NAO_ENCONTRADO` | A conta do responsável não existe |
 
@@ -1306,8 +1270,10 @@ Exemplo (`400 Bad Request`):
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
 | `400` | `STATUS_INVALIDO` | `status` ausente ou diferente de `aprovado` e `negado` |
-| `401` | — | Sem token, ou token vencido ou inválido |
-| `403` | — (corpo vazio) | Token de profissional |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de profissional (perfil sem permissão para a rota) |
 | `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
 | `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
 | `404` | `SOLICITACAO_NAO_ENCONTRADA` | A solicitação não existe para esta criança |
