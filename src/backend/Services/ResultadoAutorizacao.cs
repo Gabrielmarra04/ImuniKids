@@ -32,6 +32,5 @@ public sealed class ResultadoAutorizacao<T> where T : class
 
     public static ResultadoAutorizacao<T> De(StatusOperacaoAutorizacao status) => new(status, null);
 
-    // Permite escrever "return StatusOperacaoAutorizacao.CriancaNaoEncontrada;" nos metodos do service.
     public static implicit operator ResultadoAutorizacao<T>(StatusOperacaoAutorizacao status) => De(status);
 }

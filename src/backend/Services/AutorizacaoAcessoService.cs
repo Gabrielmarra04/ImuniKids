@@ -59,7 +59,6 @@ public sealed class AutorizacaoAcessoService
 
     private TimeSpan Duracao => TimeSpan.FromHours(_settings.DuracaoHoras);
 
-    /// <summary>Endpoint 10: identificacao da crianca e a ultima solicitacao do profissional, sem dados de saude.</summary>
     public async Task<ResultadoAutorizacao<BuscaCriancaResponse>> BuscarPorCpfAsync(
         string? cpf,
         string profissionalId,
@@ -108,7 +107,6 @@ public sealed class AutorizacaoAcessoService
         });
     }
 
-    /// <summary>Endpoint 11: cria a solicitacao pendente e avisa os responsaveis da crianca.</summary>
     public async Task<ResultadoAutorizacao<AutorizacaoAcessoResponse>> SolicitarAsync(
         string criancaId,
         ProfissionalSolicitante profissional,
@@ -166,7 +164,6 @@ public sealed class AutorizacaoAcessoService
         return ResultadoAutorizacao<AutorizacaoAcessoResponse>.Ok(ParaResposta(crianca.Id!, autorizacao, agora));
     }
 
-    /// <summary>Endpoint 12: situacao da solicitacao, visivel ao profissional solicitante e aos responsaveis.</summary>
     public async Task<ResultadoAutorizacao<AutorizacaoAcessoResponse>> ConsultarAsync(
         string criancaId,
         string autorizacaoId,
@@ -203,7 +200,6 @@ public sealed class AutorizacaoAcessoService
             : StatusOperacaoAutorizacao.SemPermissao;
     }
 
-    /// <summary>Endpoint 13: solicitacoes feitas as criancas do responsavel, da mais recente para a mais antiga.</summary>
     public async Task<ResultadoAutorizacao<IReadOnlyList<SolicitacaoAcessoResponse>>> ListarDoResponsavelAsync(
         string responsavelIdDaRota,
         string responsavelIdDoToken,
@@ -239,7 +235,6 @@ public sealed class AutorizacaoAcessoService
         return ResultadoAutorizacao<IReadOnlyList<SolicitacaoAcessoResponse>>.Ok(solicitacoes);
     }
 
-    /// <summary>Endpoint 14: resposta definitiva do responsavel; aprovar libera o acesso por 2 horas.</summary>
     public async Task<ResultadoAutorizacao<AutorizacaoAcessoResponse>> ResponderAsync(
         string criancaId,
         string autorizacaoId,
