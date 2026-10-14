@@ -38,4 +38,6 @@ public sealed class MongoDbContext
     public IMongoCollection<Crianca> Criancas => _database.GetCollection<Crianca>("criancas");
 
     public IMongoCollection<Notificacao> Notificacoes => _database.GetCollection<Notificacao>("notificacoes");
+
+    public IMongoCollection<AlertaCampanha> Campanhas => _database.GetCollection<AlertaCampanha>("campanhas");
 }

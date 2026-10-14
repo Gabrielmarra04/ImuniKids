@@ -199,7 +199,8 @@ public class AutorizacaoAcessoServiceTests
             _notificacoes.Criadas.Select(n => n.ResponsavelId));
         Assert.All(_notificacoes.Criadas, notificacao =>
         {
-            Assert.Equal(TiposNotificacao.AutorizacaoAcesso, notificacao.Tipo);
+            Assert.Equal(TipoNotificacao.AutorizacaoAcesso, notificacao.Tipo);
+            Assert.Equal(AutorizacaoAcessoService.TituloDaNotificacao, notificacao.Titulo);
             Assert.Equal(Dados.CriancaId, notificacao.CriancaId);
             Assert.Equal(Dados.Agora, notificacao.Data);
             Assert.False(notificacao.Lida);

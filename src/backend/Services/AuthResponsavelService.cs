@@ -13,11 +13,11 @@ public sealed class AuthResponsavelService
     private const int TamanhoMinimoParentesco = 3;
     private const int TamanhoMaximoParentesco = 40;
 
-    private readonly UsuarioService _usuarios;
+    private readonly IUsuarioService _usuarios;
     private readonly TokenService _tokenService;
     private readonly CpfValidator _cpfValidator;
 
-    public AuthResponsavelService(UsuarioService usuarios, TokenService tokenService, CpfValidator cpfValidator)
+    public AuthResponsavelService(IUsuarioService usuarios, TokenService tokenService, CpfValidator cpfValidator)
     {
         _usuarios = usuarios;
         _tokenService = tokenService;
@@ -113,6 +113,39 @@ public sealed class AuthResponsavelService
             TipoUsuario = TiposUsuario.Responsavel,
             ExpiraEm = token.ExpiraEm.UtcDateTime
         });
+    }
+
+    public async Task<ResultadoRecuperacaoSenhaResponsavel> RecuperarSenhaAsync(
+        RecuperarSenhaResponsavelRequest request,
+        CancellationToken cancellationToken)
+    {
+        var email = NormalizarEmail(request.Email);
+
+        if (email is null
+            || string.IsNullOrWhiteSpace(request.NovaSenha)
+            || request.NovaSenha.Length < TamanhoMinimoSenha)
+        {
+            return ResultadoRecuperacaoSenhaResponsavel.DadosInvalidos();
+        }
+
+        var usuario = await _usuarios.ObterPorEmailAsync(email, cancellationToken);
+
+        if (usuario is null)
+        {
+            return ResultadoRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado();
+        }
+
+        var atualizada = await _usuarios.AtualizarSenhaAsync(
+            usuario.Id!,
+            request.NovaSenha,
+            cancellationToken);
+
+        if (!atualizada)
+        {
+            return ResultadoRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado();
+        }
+
+        return ResultadoRecuperacaoSenhaResponsavel.Ok();
     }
 
     private static string? NormalizarTelefone(string? telefone)

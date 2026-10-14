@@ -555,17 +555,6 @@ O profissional de saúde só pode visualizar ou registrar dados de uma criança 
 | `negado` | Responsável recusou; nenhum acesso é liberado | Gravado ao negar |
 | `expirado` | Uma aprovação passou de `dataExpiracao` **ou** uma solicitação ficou sem resposta até `prazoResposta` | **Calculado na leitura**, não é gravado |
 
-```mermaid
-stateDiagram-v2
-    [*] --> pendente: profissional solicita (Endpoint 11)
-    pendente --> aprovado: responsável aprova em até 2h (Endpoint 14)
-    pendente --> negado: responsável nega em até 2h (Endpoint 14)
-    pendente --> expirado: 2h sem resposta
-    aprovado --> expirado: 2h após a aprovação
-    negado --> [*]: profissional pode solicitar de novo
-    expirado --> [*]: profissional pode solicitar de novo
-```
-
 Somente o estado `aprovado` (dentro do prazo) libera os dados da criança ao profissional.
 
 ### Regras de negócio

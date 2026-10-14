@@ -5,7 +5,7 @@ using MongoDB.Driver;
 
 namespace ImuniKids.Backend.Services;
 
-public sealed class UsuarioService
+public sealed class UsuarioService : IUsuarioService
 {
     private readonly MongoDbContext _context;
 
@@ -25,6 +25,13 @@ public sealed class UsuarioService
     {
         return await _context.Usuarios
             .Find(usuario => usuario.Cpf == cpf && usuario.TipoUsuario == TiposUsuario.Responsavel)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<Usuario?> ObterPorIdAsync(string id, CancellationToken cancellationToken)
+    {
+        return await _context.Usuarios
+            .Find(usuario => usuario.Id == id && usuario.TipoUsuario == TiposUsuario.Responsavel)
             .FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -57,5 +64,21 @@ public sealed class UsuarioService
     public bool VerificarSenha(Usuario usuario, string senha)
     {
         return BCryptHasher.Verify(senha, usuario.SenhaHash);
+    }
+
+    public async Task<bool> AtualizarSenhaAsync(
+    string usuarioId,
+    string novaSenha,
+    CancellationToken cancellationToken)
+    {
+        var senhaHash = BCryptHasher.HashPassword(novaSenha);
+
+        var resultado = await _context.Usuarios.UpdateOneAsync(
+            usuario => usuario.Id == usuarioId
+                && usuario.TipoUsuario == TiposUsuario.Responsavel,
+            Builders<Usuario>.Update.Set(usuario => usuario.SenhaHash, senhaHash),
+            cancellationToken: cancellationToken);
+
+        return resultado.ModifiedCount > 0;
     }
 }

@@ -17,6 +17,8 @@ public sealed record ProfissionalSolicitante(string Id, string? Nome, string? Cn
 /// </summary>
 public sealed class AutorizacaoAcessoService
 {
+    public const string TituloDaNotificacao = "Pedido de acesso aos dados";
+
     private static readonly HashSet<string> RespostasValidas = new()
     {
         StatusAutorizacao.Aprovado,
@@ -94,7 +96,7 @@ public sealed class AutorizacaoAcessoService
             Responsaveis = crianca.Responsaveis
                 .Select(id => responsaveis.FirstOrDefault(r => MesmoId(r.Id, id)))
                 .OfType<Usuario>()
-                .Select(r => new ResponsavelResumoDto { Nome = r.NomeCompleto })
+                .Select(r => new ResponsavelNomeDto { Nome = r.NomeCompleto })
                 .ToList(),
             Autorizacao = ultima is null
                 ? null
@@ -320,16 +322,22 @@ public sealed class AutorizacaoAcessoService
             {
                 ResponsavelId = responsavelId,
                 CriancaId = crianca.Id!,
-                Tipo = TiposNotificacao.AutorizacaoAcesso,
+                Tipo = TipoNotificacao.AutorizacaoAcesso,
+                Titulo = TituloDaNotificacao,
                 Mensagem = mensagem,
                 Data = autorizacao.DataSolicitacao,
                 Lida = false
             })
             .ToList();
 
+        if (notificacoes.Count == 0)
+        {
+            return;
+        }
+
         try
         {
-            await _notificacoes.CriarAsync(notificacoes, cancellationToken);
+            await _notificacoes.CriarMuitosAsync(notificacoes);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

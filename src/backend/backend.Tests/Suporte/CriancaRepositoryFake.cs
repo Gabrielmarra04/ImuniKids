@@ -4,10 +4,6 @@ using MongoDB.Bson;
 
 namespace ImuniKids.Backend.Tests.Suporte;
 
-/// <summary>
-/// Repositorio em memoria. As gravacoes condicionais seguem as mesmas condicoes dos filtros do
-/// CriancaRepository (conferidos em MapeamentoMongoTests), sob uma trava que imita a atomicidade do banco.
-/// </summary>
 internal sealed class CriancaRepositoryFake : ICriancaRepository
 {
     private readonly Dictionary<string, Crianca> _criancas = new();
@@ -37,6 +33,36 @@ internal sealed class CriancaRepositoryFake : ICriancaRepository
         Consultas++;
         return Task.FromResult(_criancas.Values.FirstOrDefault(crianca => crianca.Cpf == cpf));
     }
+
+    public Task<List<Crianca>> ObterTodasAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(_criancas.Values.ToList());
+
+    public Task<List<Crianca>> ObterPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken = default) =>
+        Task.FromResult(_criancas.Values.Where(c => c.Responsaveis.Contains(responsavelId)).ToList());
+
+    public Task<List<Crianca>> ObterPorIdsAsync(List<string> ids, CancellationToken cancellationToken = default) =>
+        Task.FromResult(ids.Select(id => _criancas.GetValueOrDefault(id))
+            .Where(c => c is not null)
+            .Select(c => c!)
+            .ToList());
+
+    public Task AdicionarMarcoDesenvolvimentoAsync(string criancaId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    public Task<bool> AtualizarMarcoDesenvolvimentoAsync(string criancaId, string marcoId, MarcoDesenvolvimento marco, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
+    public Task<bool> RemoverMarcoDesenvolvimentoAsync(string criancaId, string marcoId, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
+    public Task AdicionarAnexoAsync(string criancaId, Anexo anexo, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    public Task<bool> AtualizarAnexoAsync(string criancaId, string anexoId, Anexo anexo, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
+    public Task<bool> RemoverAnexoAsync(string criancaId, string anexoId, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
 
     public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken)
     {

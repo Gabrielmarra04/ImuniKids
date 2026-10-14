@@ -135,16 +135,21 @@ public class MapeamentoMongoTests
     {
         var notificacao = new Notificacao
         {
+            Id = ObjectId.GenerateNewId().ToString(),
             ResponsavelId = Dados.ResponsavelVinculado,
             CriancaId = Dados.CriancaId,
-            Tipo = TiposNotificacao.AutorizacaoAcesso,
+            Tipo = TipoNotificacao.AutorizacaoAcesso,
+            Titulo = "Pedido de acesso aos dados",
             Mensagem = "Rodrigo Figueiredo (UBS Centro) pediu acesso aos dados de Helena.",
             Data = Dados.Agora
         };
 
         var documento = notificacao.ToBsonDocument();
 
-        Assert.Equal(new[] { "responsavelId", "criancaId", "tipo", "mensagem", "data", "lida" }, documento.Names);
+        Assert.Equal(
+            new[] { "_id", "responsavelId", "criancaId", "tipo", "titulo", "mensagem", "data", "lida", "email" },
+            documento.Names);
+        Assert.Equal(BsonType.ObjectId, documento["_id"].BsonType);
         Assert.Equal(BsonType.ObjectId, documento["responsavelId"].BsonType);
         Assert.Equal(BsonType.ObjectId, documento["criancaId"].BsonType);
         Assert.Equal("AutorizacaoAcesso", documento["tipo"].AsString);

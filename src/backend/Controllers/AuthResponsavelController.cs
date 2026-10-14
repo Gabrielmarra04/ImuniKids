@@ -74,4 +74,34 @@ public sealed class AuthResponsavelController : ControllerBase
             })
         };
     }
+
+    [HttpPost("recuperar-senha")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RecuperarSenha(
+        [FromBody] RecuperarSenhaResponsavelRequest request,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await _authService.RecuperarSenhaAsync(
+            request,
+            cancellationToken);
+
+        return resultado.Status switch
+        {
+            StatusRecuperacaoSenhaResponsavel.Ok => NoContent(),
+
+            StatusRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado => NotFound(new
+            {
+                errorCode = "RESPONSAVEL_NAO_ENCONTRADO",
+                message = "Não foi encontrada uma conta de responsável com este e-mail."
+            }),
+
+            _ => BadRequest(new
+            {
+                errorCode = "DADOS_INVALIDOS",
+                message = "Informe um e-mail válido e uma nova senha com ao menos 6 caracteres."
+            })
+        };
+    }
 }

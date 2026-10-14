@@ -62,12 +62,18 @@ builder.Services.AddSingleton<CpfValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
 builder.Services.AddScoped<CrescimentoService>();
-builder.Services.AddScoped<ProfissionalService>();
-builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddScoped<MarcoDesenvolvimentoService>();
+builder.Services.AddScoped<AnexoService>();
+builder.Services.AddScoped<IProfissionalService, ProfissionalService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
 builder.Services.AddScoped<CriancaService>();
+
+builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
+builder.Services.AddScoped<NotificacaoService>();
+builder.Services.AddScoped<CampanhaService>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]
