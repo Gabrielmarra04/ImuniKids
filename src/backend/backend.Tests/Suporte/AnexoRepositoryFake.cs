@@ -137,4 +137,14 @@ internal sealed class AnexoRepositoryFake : ICriancaRepository
     {
         return _criancas[id];
     }
+
+    // Autorizacao de acesso (RF-111): nao usada pelos testes de anexo.
+    public Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Crianca>>(_criancas.Values.Where(c => c.Responsaveis.Contains(responsavelId)).ToList());
+
+    public Task<bool> AdicionarAutorizacaoAsync(string criancaId, AutorizacaoAcesso autorizacao, DateTime agora, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
+    public Task<bool> ResponderAutorizacaoAsync(string criancaId, string autorizacaoId, string responsavelId, string status, DateTime dataResposta, DateTime? dataExpiracao, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
 }

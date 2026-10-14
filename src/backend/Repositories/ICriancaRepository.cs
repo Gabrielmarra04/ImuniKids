@@ -18,6 +18,33 @@ public interface ICriancaRepository
 
     Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken);
 
+    /// <summary>Criancas vinculadas ao responsavel, somente com nome, responsaveis e autorizacoes de acesso.</summary>
+    Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava a solicitacao somente se o profissional nao tiver outra pendente ou aprovada dentro do prazo
+    /// para a crianca (regra 5). Verificacao e gravacao sao uma unica operacao atomica no banco.
+    /// </summary>
+    Task<bool> AdicionarAutorizacaoAsync(
+        string criancaId,
+        AutorizacaoAcesso autorizacao,
+        DateTime agora,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Grava a resposta somente se o responsavel for vinculado a crianca e a solicitacao ainda estiver
+    /// pendente e dentro do prazo (regra 8), em uma unica operacao atomica: dois responsaveis
+    /// respondendo ao mesmo tempo nao sobrescrevem um ao outro.
+    /// </summary>
+    Task<bool> ResponderAutorizacaoAsync(
+        string criancaId,
+        string autorizacaoId,
+        string responsavelId,
+        string status,
+        DateTime dataResposta,
+        DateTime? dataExpiracao,
+        CancellationToken cancellationToken);
+
     Task AdicionarMarcoDesenvolvimentoAsync(
     string criancaId,
     MarcoDesenvolvimento marco,

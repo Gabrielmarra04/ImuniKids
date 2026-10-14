@@ -32,10 +32,20 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.Configure<DatasusOptions>(builder.Configuration.GetSection(DatasusOptions.SectionName));
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection(MongoDbSettings.SectionName));
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
+builder.Services.AddOptions<AutorizacaoSettings>()
+    .Bind(builder.Configuration.GetSection(AutorizacaoSettings.SectionName))
+    .Validate(
+        autorizacao => autorizacao.DuracaoHoras > 0 && autorizacao.LimiteBuscasPorMinuto > 0,
+        "Autorizacao:DuracaoHoras e Autorizacao:LimiteBuscasPorMinuto devem ser maiores que zero.")
+    .ValidateOnStart();
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<MongoDbContext>();
 builder.Services.AddScoped<ICriancaRepository, CriancaRepository>();
+builder.Services.AddScoped<IResponsavelRepository, ResponsavelRepository>();
+builder.Services.AddScoped<INotificacaoRepository, NotificacaoRepository>();
 builder.Services.AddScoped<AcessoCriancaService>();
+builder.Services.AddScoped<AutorizacaoAcessoService>();
 builder.Services.AddScoped<VacinacaoService>();
 
 builder.Services.AddHttpClient<IDatasusCnesClient, DatasusCnesClient>(client =>
@@ -61,7 +71,6 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
 builder.Services.AddScoped<CriancaService>();
 
-builder.Services.AddScoped<INotificacaoRepository, NotificacaoRepository>();
 builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
 builder.Services.AddScoped<NotificacaoService>();
 builder.Services.AddScoped<CampanhaService>();
@@ -86,6 +95,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddLimiteDeBuscaPorCpf();
 
 var app = builder.Build();
 
@@ -101,6 +111,7 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

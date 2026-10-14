@@ -10,10 +10,12 @@ namespace ImuniKids.Backend.Services;
 public sealed class CrescimentoService
 {
     private readonly MongoDbContext _db;
+    private readonly TimeProvider _relogio;
 
-    public CrescimentoService(MongoDbContext db)
+    public CrescimentoService(MongoDbContext db, TimeProvider relogio)
     {
         _db = db;
+        _relogio = relogio;
     }
 
     public async Task<ResultadoConsultaCrescimento> ConsultarAsync(
@@ -66,36 +68,17 @@ public sealed class CrescimentoService
         return ResultadoConsultaCrescimento.Ok(registros);
     }
 
-    /// <summary>Regras da secao 5.1 do contexto.md. Retorna null quando o acesso esta liberado.</summary>
-    private static StatusConsultaCrescimento? VerificarAcesso(Crianca crianca, UsuarioAutenticado usuario)
+    /// <summary>Regras da secao 5.1 do contexto.md (RF-111). Retorna null quando o acesso esta liberado.</summary>
+    private StatusConsultaCrescimento? VerificarAcesso(Crianca crianca, UsuarioAutenticado usuario)
     {
-        if (usuario.EhResponsavel)
+        var acesso = AcessoCriancaService.Avaliar(crianca, usuario.Id, usuario.Tipo, _relogio.GetUtcNow().UtcDateTime);
+
+        return acesso switch
         {
-            return crianca.Responsaveis.Contains(usuario.Id)
-                ? null
-                : StatusConsultaCrescimento.ResponsavelNaoVinculado;
-        }
-
-        if (usuario.EhProfissional)
-        {
-            var ultima = crianca.AutorizacoesAcesso
-                .Where(a => a.ProfissionalId == usuario.Id)
-                .OrderByDescending(a => a.DataSolicitacao)
-                .FirstOrDefault();
-
-            if (ultima is null || ultima.Status != StatusAutorizacao.Aprovado)
-            {
-                return StatusConsultaCrescimento.AutorizacaoNaoConcedida;
-            }
-
-            if (ultima.DataExpiracao is null || ultima.DataExpiracao <= DateTime.UtcNow)
-            {
-                return StatusConsultaCrescimento.AutorizacaoExpirada;
-            }
-
-            return null;
-        }
-
-        return StatusConsultaCrescimento.ResponsavelNaoVinculado;
+            StatusAcessoCrianca.Permitido => null,
+            StatusAcessoCrianca.AutorizacaoNaoConcedida => StatusConsultaCrescimento.AutorizacaoNaoConcedida,
+            StatusAcessoCrianca.AutorizacaoExpirada => StatusConsultaCrescimento.AutorizacaoExpirada,
+            _ => StatusConsultaCrescimento.ResponsavelNaoVinculado
+        };
     }
 }
