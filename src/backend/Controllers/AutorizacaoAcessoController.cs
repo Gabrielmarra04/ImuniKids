@@ -9,11 +9,9 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImuniKids.Backend.Controllers;
 
-/// <summary>
 /// RF-111: autorizacao de acesso do profissional aos dados da crianca (Endpoints 10 a 14 do contexto.md).
 /// Nenhuma resposta vai para cache: o painel consulta a situacao repetidamente e precisa do valor atual,
 /// e os dados de um menor nao devem ficar guardados no navegador ou em proxies.
-/// </summary>
 [ApiController]
 [Authorize]
 [Route("api/v1")]
@@ -27,7 +25,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
         _service = service;
     }
 
-    /// <summary>Endpoint 10: localiza a crianca pelo CPF, enviado no corpo para nao ficar em logs de URL.</summary>
+    /// localiza a crianca pelo CPF, enviado no corpo para nao ficar em logs de URL. 
     [HttpPost("crianca/busca")]
     [Authorize(Roles = TiposUsuario.Profissional)]
     [EnableRateLimiting(LimiteDeBusca.Politica)]
@@ -52,7 +50,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
             : Falha(resultado.Status);
     }
 
-    /// <summary>Endpoint 11: o profissional pede ao responsavel acesso aos dados da crianca.</summary>
+    /// profissional pede ao responsavel acesso aos dados da crianca. 
     [HttpPost("crianca/{criancaId}/autorizacao")]
     [Authorize(Roles = TiposUsuario.Profissional)]
     [ProducesResponseType(typeof(AutorizacaoAcessoResponse), StatusCodes.Status201Created)]
@@ -87,7 +85,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
             autorizacao);
     }
 
-    /// <summary>Endpoint 12: situacao da solicitacao, para o profissional solicitante ou o responsavel.</summary>
+    /// situacao da solicitacao, para o profissional solicitante ou o responsavel.
     [HttpGet("crianca/{criancaId}/autorizacao/{autorizacaoId}")]
     [ProducesResponseType(typeof(AutorizacaoAcessoResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
@@ -109,7 +107,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
             : Falha(resultado.Status);
     }
 
-    /// <summary>Endpoint 13: solicitacoes feitas as criancas do responsavel autenticado.</summary>
+    /// solicitacoes feitas as criancas do responsavel autenticado.
     [HttpGet("responsavel/{responsavelId}/autorizacao")]
     [Authorize(Roles = TiposUsuario.Responsavel)]
     [ProducesResponseType(typeof(IReadOnlyList<SolicitacaoAcessoResponse>), StatusCodes.Status200OK)]
@@ -135,7 +133,7 @@ public sealed class AutorizacaoAcessoController : ControllerBase
             : Falha(resultado.Status);
     }
 
-    /// <summary>Endpoint 14: o responsavel aprova (acesso liberado por 2 horas) ou nega a solicitacao.</summary>
+    /// o responsavel aprova (acesso liberado por 2 horas) ou nega a solicitacao.
     [HttpPatch("crianca/{criancaId}/autorizacao/{autorizacaoId}")]
     [Authorize(Roles = TiposUsuario.Responsavel)]
     [ProducesResponseType(typeof(AutorizacaoAcessoResponse), StatusCodes.Status200OK)]
