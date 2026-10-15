@@ -868,159 +868,6 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 | `403` | `ACESSO_NEGADO` | Usuário autenticado sem permissão para disparar alertas de campanha |
 | `404` | `NAO_ENCONTRADO` | Recurso ou campanha não encontrada |
 
-
-
-### 3.3. Segurança e Autorização
-
-A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a API entrega ao cliente um "crachá digital" assinado, e ele passa a enviar esse token nas requisições para provar quem é, sem reenviar a senha a cada chamada.
-
-#### Como o token é gerado e conferido
-
-1. O cliente envia as credenciais de login.
-2. Se estiverem corretas, a API monta o token com a identificação do usuário e o **assina com uma chave secreta**.
-3. O cliente guarda o token e o envia no cabeçalho `Authorization: Bearer <token>` das próximas requisições.
-4. Em cada requisição, a API confere a assinatura, o emissor, o público e a data de validade. Token inválido ou vencido devolve `401 Unauthorized`.
-
-| Item | Como está implementado |
-| :--- | :--- |
-| **Algoritmo de assinatura** | `HS256` (HMAC com SHA-256): usa uma chave secreta compartilhada entre quem gera e quem valida o token |
-| **Tempo de expiração** | 60 minutos (`Jwt:ExpiracaoMinutos` no `appsettings.json`); passado esse prazo, é preciso logar novamente |
-| **Chave secreta** | Não fica no Git: em desenvolvimento cada aluno gera a sua com *user-secrets*; no Docker vem da variável `JWT_SECRET_KEY` (arquivo `.env`) |
-| **Emissor e público** | `ImuniKids.Api` e `ImuniKids.Clientes`, definidos no `appsettings.json` |
-
-#### Campos que vão no token
-
-| Campo | O que representa |
-| :--- | :--- |
-| `sub` | id do usuário no banco de dados |
-| `role` / `tipoUsuario` | perfil do usuário (`profissional` ou `responsavel`) |
-| `cns` / `nome` | identificação do profissional, obtida na consulta ao CNES/DATASUS |
-| `cnes` / `estabelecimento` | unidade escolhida no login, usada pelo painel e pelos registros de atendimento |
-| `exp` / `iss` / `aud` | validade, emissor e público (campos padrão do JWT) |
-
-#### Senhas
-
-As senhas nunca são gravadas em texto claro: a API aplica **hash com BCrypt** antes de salvar no MongoDB e, no login, compara a senha digitada com o hash guardado. A coleção `profissional` registra apenas o CNS, o hash da senha e a data de criação da conta.
-
-#### Fluxo de autenticação do profissional (RF-101)
-
-1. O profissional informa o **CNS** e a API consulta o CNES/DATASUS, devolvendo os vínculos ativos (`POST /api/v1/auth/profissional/consulta-cns`).
-2. No **primeiro acesso**, ele escolhe a unidade (CNES) e cria uma senha; a API confirma no DATASUS que o CNES é um vínculo ativo antes de criar a conta (`POST /api/v1/auth/profissional/primeiro-acesso`).
-3. No **login**, ele informa CNS, unidade e senha; a API valida a senha e consulta o DATASUS novamente (fonte da verdade) para confirmar o vínculo e obter nome e estabelecimento, que entram no token (`POST /api/v1/auth/profissional/login`).
-
-#### Perfis de acesso (RBAC)
-
-O sistema tem dois perfis de usuário: **responsável** (aplicativo móvel) e **profissional de saúde** (painel web). O perfil é gravado no token (`tipoUsuario`/`role`), o que permite restringir cada endpoint ao perfil correto com `[Authorize(Roles = "profissional")]` conforme forem implementados (RNF-204).
-
----
-
-# 4. Estratégia e Relatório de Testes Automatizados
-
-Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de service são unitários: o acesso ao MongoDB é substituído por um repositório fake em memória (`CriancaRepositoryFake`).
-
-1. **Ferramenta de Asserção Utilizada**: `xUnit` 2.9.2 (.NET 8)
-2. **Método de Execução do Comando de Teste**: 
-
-```
-cd src/backend/backend.Tests
-dotnet test
-```
-
-3. **Cobertura Esperada/Alcançada**: Suíte atual com 124 testes aprovados e 0 falhas.
-
-### Relatório de Testes dos Requisitos RF-101, RF-102 e do Mecanismo JWT (T2.4)
-
-Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastro/login do responsável e o cadastro da criança (RF-102) e a emissão/validação do token JWT (T2.4). As suítes são unitárias e não dependem de MongoDB nem do DATASUS: os serviços externos e repositórios são substituídos por fakes em memória (`DatasusCnesClientFake`, `ProfissionalServiceFake`, `UsuarioServiceFake`, `CriancaRepositoryFake`).
-
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Validação de CNS (RF-101)** | Unitário | `CnsValidatorTests`: CNS válido com e sem máscara; 14 dígitos, prefixo e dígito verificador inválidos | ✔️ Passou |
-| **Consulta CNES/DATASUS (RF-101)** | Unitário | `ConsultaProfissionalServiceTests`: mapeamento de profissional, vínculos, papel e situação; CNS inválido sem chamar o DATASUS; profissional inexistente; sem vínculos; DATASUS indisponível | ✔️ Passou |
-| **Autenticação do profissional (RF-101)** | Unitário | `AuthServiceTests`: primeiro acesso (sucesso, CNS inválido, senha curta, conta duplicada, CNES não vinculado, DATASUS fora) e login (token com CNS/CNES/nome; credenciais inválidas; CNES não vinculado; DATASUS fora) | ✔️ Passou |
-| **Geração e validação do JWT (T2.4)** | Unitário | `TokenServiceTests`: claims `sub`, perfil e extras; expiração configurada; assinatura aceita com o papel disponível para `[Authorize(Roles = ...)]`; token de outra chave rejeitado | ✔️ Passou |
-| **Validação de CPF (RF-102)** | Unitário | `CpfValidatorTests`: CPF válido com e sem máscara; dígito verificador, quantidade de dígitos e sequências repetidas inválidas | ✔️ Passou |
-| **Cadastro e login do responsável (RF-102)** | Unitário | `AuthResponsavelServiceTests`: sucesso com CPF/telefone normalizados; e-mail e CPF duplicados; CPF inválido; nome, parentesco, telefone, e-mail e senha inválidos; login com token gerado, senha errada e e-mail inexistente | ✔️ Passou |
-| **Cadastro da criança (RF-102)** | Unitário | `CriancaServiceTests`: sucesso com vínculo ao responsável do token; sem alergia; CPF duplicado e inválido; nome, data futura, sexo e alergia inválidos | ✔️ Passou |
-| **Validação do JWT nos endpoints (T2.4)** | Integração (API em memória) | `VacinacaoEndpointTests`: sem token → 401; token de outra chave → 401; token expirado → 401; token sem `sub`/`tipoUsuario` → 401 | ✔️ Passou |
-
-### Relatório de Testes do Requisito RF-103 (T2.6)
-
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Registro de vacinação (RF-103)** | Unitário (repositório fake) | `VacinacaoServiceTests`: acesso negado não grava a vacinação; criança inexistente e ID inválido retornam não encontrada; acesso liberado grava a vacinação na criança e devolve o contrato | ✔️ Passou |
-
-### Relatório de Testes dos Requisitos RF-109, RF112 e RF118 (T2.6)
-
-| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoServiceTests`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
-| **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoServiceTests.cs` e `AnexoRepositoryFake.cs`: testes de acesso autorizado, tentativa de acesso sem autorização, listagem e adição de anexos  | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
-| **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelServiceTests`: recuperação com e-mail cadastrado e nova senha | ✔️ Passou |
-
-```json
-{
-   "nomeCompleto": "Helena Carvalho",
-   "dataNascimento": "2020-05-10",
-   "sexo": "feminino",
-   "cpf": "123.456.789-09",
-   "alergia": "lactose"
-}
-```
-
-Regras: nome de 3 a 120 caracteres; `dataNascimento` válida e não futura; `sexo` `masculino` ou `feminino`; CPF com 11 dígitos e dígito verificador válido (aceito com ou sem máscara e gravado normalizado); `alergia` opcional (até 200 caracteres).
-
-Resposta `201 Created`:
-
-```json
-{
-   "id": "criancaId",
-   "nomeCompleto": "Helena Carvalho",
-   "dataNascimento": "2020-05-10",
-   "sexo": "feminino",
-   "cpf": "12345678909",
-   "alergia": "lactose",
-   "responsaveis": [ "usuarioId" ]
-}
-```
-
-Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorized`, `403 Forbidden` (token de profissional) e `409 Conflict` (`CRIANCA_JA_CADASTRADA`). Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
-
-### 3.5. Autorização de acesso do profissional aos dados da criança (RF-111)
-
-As regras de negócio completas (status, prazos e regras 1 a 12) estão na [seção 5.1 do contexto.md](contexto.md#51-autorização-de-acesso-do-profissional-aos-dados-da-criança-rf-111). Esta seção especifica os endpoints do RF-111 e descreve como ele foi implementado.
-
-#### Fluxo
-
-1. O profissional faz login (RF-101) e localiza a criança pelo CPF: `POST /api/v1/crianca/busca`.
-2. Solicita o acesso: `POST /api/v1/crianca/{criancaId}/autorizacao`. O pedido nasce `pendente`, com `prazoResposta` de 2 horas, e cada responsável da criança recebe uma notificação.
-3. O responsável vê o pedido no aplicativo (`GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente`) e responde com `aprovado` ou `negado`: `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
-4. Enquanto isso, o painel acompanha a situação: `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
-5. Aprovado, o profissional lê e registra os dados de saúde da criança por 2 horas a partir da aprovação. Depois disso recebe `403 AUTORIZACAO_EXPIRADA` e pode pedir de novo. Negado ou sem resposta em 2 horas, os dados continuam fechados (`403 AUTORIZACAO_NAO_CONCEDIDA`).
-
-O diagrama mostra o mesmo fluxo, requisição por requisição:
-
-```mermaid
-sequenceDiagram
-    actor P as Profissional (painel web)
-    participant API as API ImuniKids
-    actor R as Responsável (aplicativo)
-    P->>API: POST /crianca/busca com o CPF
-    API-->>P: 200 identificação da criança, autorizacao null
-    P->>API: POST /crianca/{criancaId}/autorizacao
-    Note over API: grava o pedido pendente e notifica os responsáveis
-    API-->>P: 201 pendente, prazoResposta = agora + 2h
-    R->>API: GET /responsavel/{responsavelId}/autorizacao?status=pendente
-    API-->>R: 200 lista com o pedido
-    loop enquanto o pedido estiver pendente, a cada 5 s
-        P->>API: GET /crianca/{criancaId}/autorizacao/{autorizacaoId}
-        API-->>P: 200 status atual
-    end
-    R->>API: PATCH /crianca/{criancaId}/autorizacao/{autorizacaoId} com status aprovado
-    API-->>R: 200 aprovado, dataExpiracao = agora + 2h
-    P->>API: GET e POST /crianca/{criancaId}/vacinacao
-    API-->>P: 200 ou 201 até a dataExpiracao, depois 403 AUTORIZACAO_EXPIRADA
-```
-
 #### Convenções dos endpoints do RF-111
 
 - **Autenticação:** todos exigem `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou inválido, a resposta é `401 Unauthorized` com o cabeçalho `WWW-Authenticate: Bearer` e corpo `{ "errorCode": "...", "message": "..." }`, com `errorCode` igual a `TOKEN_AUSENTE`, `TOKEN_INVALIDO` ou `TOKEN_EXPIRADO`.
@@ -1299,6 +1146,158 @@ Exemplo (`409 Conflict` - prazo de resposta vencido):
 | `Models/AutorizacaoAcesso.cs` | Status calculado na leitura (`StatusEm`): `pendente` e `aprovado` viram `expirado` quando o respectivo prazo passa |
 | `Repositories/CriancaRepository.cs` | Gravações atômicas das regras 5 (uma solicitação por vez) e 8 (resposta definitiva) |
 | `Configuration/AutorizacaoSettings.cs` e `Configuration/LimiteDeBusca.cs` | `Autorizacao:DuracaoHoras` (2) e `Autorizacao:LimiteBuscasPorMinuto` (30), validados quando a API sobe |
+
+
+### 3.3. Segurança e Autorização
+
+A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a API entrega ao cliente um "crachá digital" assinado, e ele passa a enviar esse token nas requisições para provar quem é, sem reenviar a senha a cada chamada.
+
+#### Como o token é gerado e conferido
+
+1. O cliente envia as credenciais de login.
+2. Se estiverem corretas, a API monta o token com a identificação do usuário e o **assina com uma chave secreta**.
+3. O cliente guarda o token e o envia no cabeçalho `Authorization: Bearer <token>` das próximas requisições.
+4. Em cada requisição, a API confere a assinatura, o emissor, o público e a data de validade. Token inválido ou vencido devolve `401 Unauthorized`.
+
+| Item | Como está implementado |
+| :--- | :--- |
+| **Algoritmo de assinatura** | `HS256` (HMAC com SHA-256): usa uma chave secreta compartilhada entre quem gera e quem valida o token |
+| **Tempo de expiração** | 60 minutos (`Jwt:ExpiracaoMinutos` no `appsettings.json`); passado esse prazo, é preciso logar novamente |
+| **Chave secreta** | Não fica no Git: em desenvolvimento cada aluno gera a sua com *user-secrets*; no Docker vem da variável `JWT_SECRET_KEY` (arquivo `.env`) |
+| **Emissor e público** | `ImuniKids.Api` e `ImuniKids.Clientes`, definidos no `appsettings.json` |
+
+#### Campos que vão no token
+
+| Campo | O que representa |
+| :--- | :--- |
+| `sub` | id do usuário no banco de dados |
+| `role` / `tipoUsuario` | perfil do usuário (`profissional` ou `responsavel`) |
+| `cns` / `nome` | identificação do profissional, obtida na consulta ao CNES/DATASUS |
+| `cnes` / `estabelecimento` | unidade escolhida no login, usada pelo painel e pelos registros de atendimento |
+| `exp` / `iss` / `aud` | validade, emissor e público (campos padrão do JWT) |
+
+#### Senhas
+
+As senhas nunca são gravadas em texto claro: a API aplica **hash com BCrypt** antes de salvar no MongoDB e, no login, compara a senha digitada com o hash guardado. A coleção `profissional` registra apenas o CNS, o hash da senha e a data de criação da conta.
+
+#### Fluxo de autenticação do profissional (RF-101)
+
+1. O profissional informa o **CNS** e a API consulta o CNES/DATASUS, devolvendo os vínculos ativos (`POST /api/v1/auth/profissional/consulta-cns`).
+2. No **primeiro acesso**, ele escolhe a unidade (CNES) e cria uma senha; a API confirma no DATASUS que o CNES é um vínculo ativo antes de criar a conta (`POST /api/v1/auth/profissional/primeiro-acesso`).
+3. No **login**, ele informa CNS, unidade e senha; a API valida a senha e consulta o DATASUS novamente (fonte da verdade) para confirmar o vínculo e obter nome e estabelecimento, que entram no token (`POST /api/v1/auth/profissional/login`).
+
+#### Perfis de acesso (RBAC)
+
+O sistema tem dois perfis de usuário: **responsável** (aplicativo móvel) e **profissional de saúde** (painel web). O perfil é gravado no token (`tipoUsuario`/`role`), o que permite restringir cada endpoint ao perfil correto com `[Authorize(Roles = "profissional")]` conforme forem implementados (RNF-204).
+
+---
+
+# 4. Estratégia e Relatório de Testes Automatizados
+
+Os testes automatizados ficam em `src/backend/backend.Tests`. Os testes de service são unitários: o acesso ao MongoDB é substituído por um repositório fake em memória (`CriancaRepositoryFake`).
+
+1. **Ferramenta de Asserção Utilizada**: `xUnit` 2.9.2 (.NET 8)
+2. **Método de Execução do Comando de Teste**: 
+
+```
+cd src/backend/backend.Tests
+dotnet test
+```
+
+3. **Cobertura Esperada/Alcançada**: Suíte atual com 124 testes aprovados e 0 falhas.
+
+### Relatório de Testes dos Requisitos RF-101, RF-102 e do Mecanismo JWT (T2.4)
+
+Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastro/login do responsável e o cadastro da criança (RF-102) e a emissão/validação do token JWT (T2.4). As suítes são unitárias e não dependem de MongoDB nem do DATASUS: os serviços externos e repositórios são substituídos por fakes em memória (`DatasusCnesClientFake`, `ProfissionalServiceFake`, `UsuarioServiceFake`, `CriancaRepositoryFake`).
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Validação de CNS (RF-101)** | Unitário | `CnsValidatorTests`: CNS válido com e sem máscara; 14 dígitos, prefixo e dígito verificador inválidos | ✔️ Passou |
+| **Consulta CNES/DATASUS (RF-101)** | Unitário | `ConsultaProfissionalServiceTests`: mapeamento de profissional, vínculos, papel e situação; CNS inválido sem chamar o DATASUS; profissional inexistente; sem vínculos; DATASUS indisponível | ✔️ Passou |
+| **Autenticação do profissional (RF-101)** | Unitário | `AuthServiceTests`: primeiro acesso (sucesso, CNS inválido, senha curta, conta duplicada, CNES não vinculado, DATASUS fora) e login (token com CNS/CNES/nome; credenciais inválidas; CNES não vinculado; DATASUS fora) | ✔️ Passou |
+| **Geração e validação do JWT (T2.4)** | Unitário | `TokenServiceTests`: claims `sub`, perfil e extras; expiração configurada; assinatura aceita com o papel disponível para `[Authorize(Roles = ...)]`; token de outra chave rejeitado | ✔️ Passou |
+| **Validação de CPF (RF-102)** | Unitário | `CpfValidatorTests`: CPF válido com e sem máscara; dígito verificador, quantidade de dígitos e sequências repetidas inválidas | ✔️ Passou |
+| **Cadastro e login do responsável (RF-102)** | Unitário | `AuthResponsavelServiceTests`: sucesso com CPF/telefone normalizados; e-mail e CPF duplicados; CPF inválido; nome, parentesco, telefone, e-mail e senha inválidos; login com token gerado, senha errada e e-mail inexistente | ✔️ Passou |
+| **Cadastro da criança (RF-102)** | Unitário | `CriancaServiceTests`: sucesso com vínculo ao responsável do token; sem alergia; CPF duplicado e inválido; nome, data futura, sexo e alergia inválidos | ✔️ Passou |
+| **Validação do JWT nos endpoints (T2.4)** | Integração (API em memória) | `VacinacaoEndpointTests`: sem token → 401; token de outra chave → 401; token expirado → 401; token sem `sub`/`tipoUsuario` → 401 | ✔️ Passou |
+
+### Relatório de Testes do Requisito RF-103 (T2.6)
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Registro de vacinação (RF-103)** | Unitário (repositório fake) | `VacinacaoServiceTests`: acesso negado não grava a vacinação; criança inexistente e ID inválido retornam não encontrada; acesso liberado grava a vacinação na criança e devolve o contrato | ✔️ Passou |
+
+### Relatório de Testes dos Requisitos RF-109, RF112 e RF118 (T2.6)
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoServiceTests`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
+| **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoServiceTests.cs` e `AnexoRepositoryFake.cs`: testes de acesso autorizado, tentativa de acesso sem autorização, listagem e adição de anexos  | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
+| **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelServiceTests`: recuperação com e-mail cadastrado e nova senha | ✔️ Passou |
+
+```json
+{
+   "nomeCompleto": "Helena Carvalho",
+   "dataNascimento": "2020-05-10",
+   "sexo": "feminino",
+   "cpf": "123.456.789-09",
+   "alergia": "lactose"
+}
+```
+
+Regras: nome de 3 a 120 caracteres; `dataNascimento` válida e não futura; `sexo` `masculino` ou `feminino`; CPF com 11 dígitos e dígito verificador válido (aceito com ou sem máscara e gravado normalizado); `alergia` opcional (até 200 caracteres).
+
+Resposta `201 Created`:
+
+```json
+{
+   "id": "criancaId",
+   "nomeCompleto": "Helena Carvalho",
+   "dataNascimento": "2020-05-10",
+   "sexo": "feminino",
+   "cpf": "12345678909",
+   "alergia": "lactose",
+   "responsaveis": [ "usuarioId" ]
+}
+```
+
+Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorized`, `403 Forbidden` (token de profissional) e `409 Conflict` (`CRIANCA_JA_CADASTRADA`). Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
+
+### 3.5. Autorização de acesso do profissional aos dados da criança (RF-111)
+
+As regras de negócio completas (status, prazos e regras 1 a 12) estão na [seção 5.1 do contexto.md](contexto.md#51-autorização-de-acesso-do-profissional-aos-dados-da-criança-rf-111). Esta seção especifica os endpoints do RF-111 e descreve como ele foi implementado.
+
+#### Fluxo
+
+1. O profissional faz login (RF-101) e localiza a criança pelo CPF: `POST /api/v1/crianca/busca`.
+2. Solicita o acesso: `POST /api/v1/crianca/{criancaId}/autorizacao`. O pedido nasce `pendente`, com `prazoResposta` de 2 horas, e cada responsável da criança recebe uma notificação.
+3. O responsável vê o pedido no aplicativo (`GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente`) e responde com `aprovado` ou `negado`: `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+4. Enquanto isso, o painel acompanha a situação: `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+5. Aprovado, o profissional lê e registra os dados de saúde da criança por 2 horas a partir da aprovação. Depois disso recebe `403 AUTORIZACAO_EXPIRADA` e pode pedir de novo. Negado ou sem resposta em 2 horas, os dados continuam fechados (`403 AUTORIZACAO_NAO_CONCEDIDA`).
+
+O diagrama mostra o mesmo fluxo, requisição por requisição:
+
+```mermaid
+sequenceDiagram
+    actor P as Profissional (painel web)
+    participant API as API ImuniKids
+    actor R as Responsável (aplicativo)
+    P->>API: POST /crianca/busca com o CPF
+    API-->>P: 200 identificação da criança, autorizacao null
+    P->>API: POST /crianca/{criancaId}/autorizacao
+    Note over API: grava o pedido pendente e notifica os responsáveis
+    API-->>P: 201 pendente, prazoResposta = agora + 2h
+    R->>API: GET /responsavel/{responsavelId}/autorizacao?status=pendente
+    API-->>R: 200 lista com o pedido
+    loop enquanto o pedido estiver pendente, a cada 5 s
+        P->>API: GET /crianca/{criancaId}/autorizacao/{autorizacaoId}
+        API-->>P: 200 status atual
+    end
+    R->>API: PATCH /crianca/{criancaId}/autorizacao/{autorizacaoId} com status aprovado
+    API-->>R: 200 aprovado, dataExpiracao = agora + 2h
+    P->>API: GET e POST /crianca/{criancaId}/vacinacao
+    API-->>P: 200 ou 201 até a dataExpiracao, depois 403 AUTORIZACAO_EXPIRADA
+```
 
 #### Segurança
 
