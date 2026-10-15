@@ -300,6 +300,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Situação da solicitação (RF-111, Endpoint 12) | Sim (`profissional` solicitante ou `responsavel` vinculado) | Gabriel Yuri |
 | `GET` | `/api/v1/responsavel/{responsavelId}/autorizacao` | Solicitações feitas às crianças do responsável, com filtro por status (RF-111, Endpoint 13) | Sim (`responsavel`) | Gabriel Yuri |
 | `PATCH` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Aprovação ou negação da solicitação pelo responsável (RF-111, Endpoint 14) | Sim (`responsavel` vinculado) | Gabriel Yuri |
+|`POST`| `/api/v1/campanha/alerta` | Cria alertas personalizados para campanhas de vacinas - RF-110 | Sim | Nathaliene Cristina|
 
 ---
 
@@ -841,7 +842,7 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 
 ```
 
-- **Payload Resposta de Sucesso (201 OK)**:
+- **Payload Resposta de Sucesso (201 Created)**:
 
 ```json
 
@@ -864,9 +865,9 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
 | `400` | `DADOS_INVALIDOS` | Campos obrigatórios ausentes ou fora do formato esperado |
-| `401` | — | Token ausente, vencido ou inválido |
+| `401` | `TOKEN_AUSENTE / TOKEN_INVALIDO / TOKEN_EXPIRADO` | Token ausente, vencido ou inválido |
 | `403` | `ACESSO_NEGADO` | Usuário autenticado sem permissão para disparar alertas de campanha |
-| `404` | `NAO_ENCONTRADO` | Recurso ou campanha não encontrada |
+
 
 #### Convenções dos endpoints do RF-111
 

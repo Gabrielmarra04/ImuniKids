@@ -6,6 +6,6 @@ public interface IResponsavelRepository
 {
     Task<bool> ExisteAsync(string responsavelId, CancellationToken cancellationToken);
 
-    /// <summary>Responsaveis com os ids informados, somente com id e nome (sem CPF, contato ou senha).</summary>
+    /// Responsaveis com os ids informados, somente com id e nome (sem CPF, contato ou senha).
     Task<IReadOnlyList<Usuario>> ObterNomesAsync(IEnumerable<string> ids, CancellationToken cancellationToken);
 }

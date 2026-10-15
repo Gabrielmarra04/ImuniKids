@@ -118,7 +118,7 @@ public sealed class CriancaRepository : ICriancaRepository
         return resultado.ModifiedCount == 1;
     }
 
-    /// <summary>A crianca, desde que o profissional nao tenha solicitacao pendente ou aprovada dentro do prazo.</summary>
+    ///A crianca, desde que o profissional nao tenha solicitacao pendente ou aprovada dentro do prazo.
     public static FilterDefinition<Crianca> FiltroSemSolicitacaoEmAberto(string criancaId, string profissionalId, DateTime agora)
     {
         var autorizacao = Builders<AutorizacaoAcesso>.Filter;
@@ -138,7 +138,7 @@ public sealed class CriancaRepository : ICriancaRepository
             crianca.Not(crianca.ElemMatch(c => c.AutorizacoesAcesso, emAberto)));
     }
 
-    /// <summary>A crianca, desde que o responsavel seja vinculado e a solicitacao esteja pendente e no prazo.</summary>
+    /// A crianca, desde que o responsavel seja vinculado e a solicitacao esteja pendente e no prazo.
     public static FilterDefinition<Crianca> FiltroSolicitacaoAguardandoResposta(
         string criancaId,
         string autorizacaoId,
