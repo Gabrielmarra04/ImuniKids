@@ -15,6 +15,7 @@ public class Notificacao
     [BsonRepresentation(BsonType.ObjectId)]
     public string CriancaId { get; set; } = string.Empty;
 
+    [BsonRepresentation(BsonType.String)]
     public TipoNotificacao Tipo { get; set; }
 
     public string Titulo { get; set; } = string.Empty;
@@ -31,5 +32,6 @@ public class Notificacao
 public enum TipoNotificacao
 {
     VacinaAtrasada,
-    Campanha
+    Campanha,
+    AutorizacaoAcesso
 }

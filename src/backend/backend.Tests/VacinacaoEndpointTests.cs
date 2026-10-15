@@ -53,6 +53,7 @@ public class VacinacaoEndpointTests : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
         Assert.Contains(resposta.Headers.WwwAuthenticate, h => h.Scheme == "Bearer");
+        Assert.Equal("TOKEN_AUSENTE", await ErrorCode(resposta));
     }
 
     [Fact]
@@ -64,6 +65,7 @@ public class VacinacaoEndpointTests : IClassFixture<ApiFactory>
         var resposta = await ClienteCom(token).GetAsync(Url(Dados.CriancaId));
 
         Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+        Assert.Equal("TOKEN_INVALIDO", await ErrorCode(resposta));
     }
 
     [Fact]
@@ -75,6 +77,7 @@ public class VacinacaoEndpointTests : IClassFixture<ApiFactory>
         var resposta = await ClienteCom(token).GetAsync(Url(Dados.CriancaId));
 
         Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+        Assert.Equal("TOKEN_EXPIRADO", await ErrorCode(resposta));
     }
 
     [Theory]
@@ -85,6 +88,7 @@ public class VacinacaoEndpointTests : IClassFixture<ApiFactory>
         var resposta = await ClienteCom(TokenDeTeste.Gerar(usuarioId, tipo)).GetAsync(Url(Dados.CriancaId));
 
         Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+        Assert.Equal("TOKEN_INVALIDO", await ErrorCode(resposta));
     }
 
     [Fact]

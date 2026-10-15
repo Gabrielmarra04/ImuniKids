@@ -1,11 +1,15 @@
 using ImuniKids.Backend.Data;
 using ImuniKids.Backend.Models;
+using MongoDB.Bson;
 using MongoDB.Driver;
+using MongoDB.Driver.Linq;
 
 namespace ImuniKids.Backend.Repositories;
 
 public sealed class CriancaRepository : ICriancaRepository
 {
+    private const string IdentificadorDaSolicitacao = "solicitacao";
+
     private readonly MongoDbContext _context;
 
     public CriancaRepository(MongoDbContext context)
@@ -65,6 +69,108 @@ public sealed class CriancaRepository : ICriancaRepository
 
     await _context.Criancas.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken)
+    {
+        var projecao = Builders<Crianca>.Projection
+            .Include(c => c.NomeCompleto)
+            .Include(c => c.Responsaveis)
+            .Include(c => c.AutorizacoesAcesso);
+
+        return await _context.Criancas
+            .Find(Builders<Crianca>.Filter.AnyEq(c => c.Responsaveis, responsavelId))
+            .Project<Crianca>(projecao)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> AdicionarAutorizacaoAsync(
+        string criancaId,
+        AutorizacaoAcesso autorizacao,
+        DateTime agora,
+        CancellationToken cancellationToken)
+    {
+        var filtro = FiltroSemSolicitacaoEmAberto(criancaId, autorizacao.ProfissionalId, agora);
+        var update = Builders<Crianca>.Update.Push(c => c.AutorizacoesAcesso, autorizacao);
+
+        var resultado = await _context.Criancas.UpdateOneAsync(filtro, update, cancellationToken: cancellationToken);
+
+        return resultado.ModifiedCount == 1;
+    }
+
+    public async Task<bool> ResponderAutorizacaoAsync(
+        string criancaId,
+        string autorizacaoId,
+        string responsavelId,
+        string status,
+        DateTime dataResposta,
+        DateTime? dataExpiracao,
+        CancellationToken cancellationToken)
+    {
+        var filtro = FiltroSolicitacaoAguardandoResposta(criancaId, autorizacaoId, responsavelId, dataResposta);
+        var opcoes = new UpdateOptions { ArrayFilters = new[] { FiltroDaSolicitacao(autorizacaoId) } };
+
+        var resultado = await _context.Criancas.UpdateOneAsync(
+            filtro,
+            AtualizacaoDaResposta(status, dataResposta, dataExpiracao),
+            opcoes,
+            cancellationToken);
+
+        return resultado.ModifiedCount == 1;
+    }
+
+    /// <summary>A crianca, desde que o profissional nao tenha solicitacao pendente ou aprovada dentro do prazo.</summary>
+    public static FilterDefinition<Crianca> FiltroSemSolicitacaoEmAberto(string criancaId, string profissionalId, DateTime agora)
+    {
+        var autorizacao = Builders<AutorizacaoAcesso>.Filter;
+        var emAberto = autorizacao.And(
+            autorizacao.Eq(a => a.ProfissionalId, profissionalId),
+            autorizacao.Or(
+                autorizacao.And(
+                    autorizacao.Eq(a => a.Status, StatusAutorizacao.Pendente),
+                    autorizacao.Gt(a => a.PrazoResposta, agora)),
+                autorizacao.And(
+                    autorizacao.Eq(a => a.Status, StatusAutorizacao.Aprovado),
+                    autorizacao.Gt(a => a.DataExpiracao, agora))));
+
+        var crianca = Builders<Crianca>.Filter;
+        return crianca.And(
+            crianca.Eq(c => c.Id, criancaId),
+            crianca.Not(crianca.ElemMatch(c => c.AutorizacoesAcesso, emAberto)));
+    }
+
+    /// <summary>A crianca, desde que o responsavel seja vinculado e a solicitacao esteja pendente e no prazo.</summary>
+    public static FilterDefinition<Crianca> FiltroSolicitacaoAguardandoResposta(
+        string criancaId,
+        string autorizacaoId,
+        string responsavelId,
+        DateTime agora)
+    {
+        var crianca = Builders<Crianca>.Filter;
+        return crianca.And(
+            crianca.Eq(c => c.Id, criancaId),
+            crianca.AnyEq(c => c.Responsaveis, responsavelId),
+            crianca.ElemMatch(c => c.AutorizacoesAcesso, a =>
+                a.Id == autorizacaoId
+                && a.Status == StatusAutorizacao.Pendente
+                && a.PrazoResposta > agora));
+    }
+
+    // O filtro toca dois arrays (responsaveis e autorizacoesAcesso), o que deixa o operador posicional "$"
+    // ambiguo; por isso a solicitacao a atualizar e identificada por arrayFilters ("$[solicitacao]").
+    public static UpdateDefinition<Crianca> AtualizacaoDaResposta(string status, DateTime dataResposta, DateTime? dataExpiracao)
+    {
+        var atualizacao = Builders<Crianca>.Update
+            .Set(c => c.AutorizacoesAcesso.AllMatchingElements(IdentificadorDaSolicitacao).Status, status)
+            .Set(c => c.AutorizacoesAcesso.AllMatchingElements(IdentificadorDaSolicitacao).DataResposta, dataResposta);
+
+        return dataExpiracao is null
+            ? atualizacao
+            : atualizacao.Set(c => c.AutorizacoesAcesso.AllMatchingElements(IdentificadorDaSolicitacao).DataExpiracao, dataExpiracao);
+    }
+
+    public static ArrayFilterDefinition FiltroDaSolicitacao(string autorizacaoId) =>
+        new BsonDocumentArrayFilterDefinition<BsonDocument>(
+            new BsonDocument($"{IdentificadorDaSolicitacao}._id", ObjectId.Parse(autorizacaoId)));
 
     public async Task AdicionarMarcoDesenvolvimentoAsync(
         string criancaId,

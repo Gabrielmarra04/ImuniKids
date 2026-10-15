@@ -34,14 +34,14 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Instalação/README](src/backend/README.md) | [ ] |
+| **H36b** | `T2.1` | `ATV2.1` | Configuração do Boilerplate da API, Roteamento e Inicialização | [Todos] | `username1` | `✔️ Entregue` | [Instalação/README](src/backend/README.md) | [ ] |
 | **H36b** | `T2.2` | `ATV2.1` | Modelagem e Persistência de Dados (Conexão DB, ORM, Schemas) | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 2.1](#21-schema-e-diagrama-entidade-relacionamento) | [ ] |
 | **H36b** | `T2.3` | `ATV2.1` | Implementação de Endpoints CRUD e Lógica de Negócios Principal | [Todos] | `All` | `✔️ Entregue` | [Seção 3.0](#3-especificacao-avancada-de-endpoints) | [ ] |
 | **H36b** | `T2.4` | `ATV2.1` | Mecanismo de Segurança da API (Autenticação/Autorização JWT) | [Melquizedeque .S Lobo] [Gabriel Yuri] | `zdekdev` ; `Gabrielmarra04` | `✔️ Entregue` | [Seção 3.3](#33-seguranca-e-autorizacao) | [ ] |
 | **H35b** | `T2.5` | `ATV2.1` | Gateway, Integração de Serviços Web e Clientes HTTP Externos | [Thais] | `thaislellis` | `✔️ Entregue` | [Seção 2.2](#22-integracao-e-infraestrutura-distribuida) | [ ] |
 | **H36c** | `T2.6` | `ATV2.2` | Desenvolvimento de Testes Automatizados (Unitários/Integração) | [Luiz Felipe] | `felipeliquer` | `✔️ Entregue` | [Seção 4.0](#4-estrategia-e-relatorio-de-testes-automatizados) | [ ] |
 | **H35c** | `T2.7` | `ATV2.1` | Construção de Dockerfile e Configuração de docker-compose | [João] | `joaomacedo02` | `✔️ Entregue`| [Seção 5.1](#51-conteinerizacao-de-servicos) | [ ] |
-| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nathaliene] | `Nathaliene` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
+| **H36c** | `T2.8` | `ATV2.2` | Proposta de Implantação e Pipeline de CI/CD Backend | [Nathaliene] | `Nathaliene` | `✔️ Entregue`| [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-ambiente-em-producao) | [ ] |
 
 ---
 
@@ -118,8 +118,11 @@ Em termos de volumetria, o backend deve suportar por instância ao menos 100 usu
   ],
   "autorizacoesAcesso": [
     { "_id": ObjectId, "profissionalId": ObjectId,
-      "profissionalNome": String, "cnes": String, "estabelecimento": String,  // cópia do token no pedido
-      "status": "pendente" | "aprovado" | "negado",   // "expirado" é calculado na leitura, nunca gravado
+      "profissionalNome": String, "cnes": String, "estabelecimento": String,
+      "status": "pendente" | "aprovado" | "negado",
+      "dataSolicitacao": ISODate,
+      "prazoResposta": ISODate,
+      "dataResposta": ISODate,
       "dataExpiracao": ISODate }   // preenchidos só na resposta; dataExpiracao = dataResposta + 2h (aprovado)
   ]
 }
@@ -292,15 +295,11 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
 | `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
-| `GET` | `/api/v1/crianca/{criancaId}/crescimento` | Histórico de crescimento da criança (peso, altura, perímetro cefálico, IMC e idade em meses) - RF-108 | Sim | João Vitor Macedo |
-| `GET` | `/api/v1/crianca/{criancaId}/anexos` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
-| `POST` | `/api/v1/crianca/{criancaId}/anexos` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
-| `PATCH` | `/api/v1/crianca/{criancaId}/anexos/{anexoId}` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
-| `DELETE` | `/api/v1/crianca/{criancaId}/anexos/{anexoId}` | Inserção de documentos e outros anexos vinculados a criança - RF-112 | Sim | Thais Lellis |
-| `GET` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
-| `POST` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
-| `PATCH` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{mascoId}` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
-| `DELETE` | `/api/v1/crianca/{criancaId}/marcos-desenvolvimento/{mascoId}` | Inserção de marcos de desenvolvimento vinculados a criança - RF-109 | Sim | Thais Lellis |
+| `POST` | `/api/v1/crianca/busca` | Busca da criança pelo CPF, só com dados de identificação (RF-111, Endpoint 10) | Sim (`profissional`) | Gabriel Yuri |
+| `POST` | `/api/v1/crianca/{criancaId}/autorizacao` | Solicitação de acesso aos dados da criança (RF-111, Endpoint 11) | Sim (`profissional`) | Gabriel Yuri |
+| `GET` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Situação da solicitação (RF-111, Endpoint 12) | Sim (`profissional` solicitante ou `responsavel` vinculado) | Gabriel Yuri |
+| `GET` | `/api/v1/responsavel/{responsavelId}/autorizacao` | Solicitações feitas às crianças do responsável, com filtro por status (RF-111, Endpoint 13) | Sim (`responsavel`) | Gabriel Yuri |
+| `PATCH` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Aprovação ou negação da solicitação pelo responsável (RF-111, Endpoint 14) | Sim (`responsavel` vinculado) | Gabriel Yuri |
 
 ---
 
@@ -614,11 +613,9 @@ Com a criança vinculada, os endpoints de leitura já existentes (histórico de 
 **Outros códigos de resposta**: `400 Bad Request`, `401 Unauthorized` e `404 Not Found`.
 
 
----
-
 #### Convenções do endpoint do RF-104
 
-- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou de assinatura inválida, a resposta é `401 Unauthorized` sem corpo e com o cabeçalho `WWW-Authenticate: Bearer`.
+- **Autenticação:** exige `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou inválido, a resposta é `401 Unauthorized` com o cabeçalho `WWW-Authenticate: Bearer` e corpo `{ "errorCode": "...", "message": "..." }`, com `errorCode` igual a `TOKEN_AUSENTE`, `TOKEN_INVALIDO` ou `TOKEN_EXPIRADO`.
 - **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
 - **Datas:** `dataAplicacao` no formato `AAAA-MM-DD`.
 - **Identificadores:** `criancaId` é um ObjectId do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como criança inexistente (`404`).
@@ -654,7 +651,9 @@ O campo `profissional` vem `null` quando a dose foi registrada sem profissional,
 
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
-| `401` | — | Sem token, ou token vencido ou inválido |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
 | `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
 | `403` | `AUTORIZACAO_NAO_CONCEDIDA` | Profissional sem aprovação: nunca pediu, pedido pendente, negado ou sem resposta no prazo |
 | `403` | `AUTORIZACAO_EXPIRADA` | Profissional cuja última aprovação passou de `dataExpiracao` |
@@ -818,6 +817,337 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 | `404` | `CRIanca_NAO_ENCONTRADA` | Criança não encontrada |
 | `404` | `MARCO_NAO_ENCONTRADO` | Avaliação não encontrada para a criança informada |
 
+
+
+
+
+#### Endpoint: `/api/v1/campanha/alerta`(Criação de alertas personalizados para campanhas de vacinas - RF-110)
+- **Verbo**: `POST`
+- **Perfil autorizado**: profissional de saúde autenticado (token JWT)
+- **Headers Requeridos**: Authorization: Bearer <token_jwt> e Content-Type: application/json
+
+- **Payload de Entrada (JSON)**:
+
+```json
+
+{
+  "campanhaVacina": "string",
+  "faixaEtariaAlvo": "string",
+  "dataEnvio": "2026-10-11T21:08:36.652Z",
+  "canal": 0,
+  "mensagem": "stringstri"
+
+}
+
+```
+
+- **Payload Resposta de Sucesso (201 OK)**:
+
+```json
+
+  {
+  "id": "6acc06d47c7f3c47dba840b8",
+  "campanhaVacina": "Vacinação Infantil",
+  "faixaEtariaAlvo": "0 a 5",
+  "dataEnvio": "2026-10-11T21:57:12.059Z",
+  "canal": 0,
+  "mensagem": "A Campanha de Vacinação Infantil já começou! Manter as vacinas das nossas crianças em dia é a melhor forma de garantir um crescimento forte e saudável.",
+  "status": 1,
+  "unidadeSaudeNome": "CENTRO DE SAUDE LAGOA",
+  "responsaveisNotificadosCount": 1
+}
+
+```
+
+  - **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Campos obrigatórios ausentes ou fora do formato esperado |
+| `401` | — | Token ausente, vencido ou inválido |
+| `403` | `ACESSO_NEGADO` | Usuário autenticado sem permissão para disparar alertas de campanha |
+| `404` | `NAO_ENCONTRADO` | Recurso ou campanha não encontrada |
+
+#### Convenções dos endpoints do RF-111
+
+- **Autenticação:** todos exigem `Authorization: Bearer <token_jwt>`. Sem token, ou com token vencido ou inválido, a resposta é `401 Unauthorized` com o cabeçalho `WWW-Authenticate: Bearer` e corpo `{ "errorCode": "...", "message": "..." }`, com `errorCode` igual a `TOKEN_AUSENTE`, `TOKEN_INVALIDO` ou `TOKEN_EXPIRADO`.
+- **Perfil errado:** quando a rota exige um perfil (`profissional` ou `responsavel`) e o token é do outro, a resposta é `403 Forbidden` com `errorCode` igual a `ACESSO_NEGADO`.
+- **Erros de regra de negócio:** corpo `{ "errorCode": "...", "message": "..." }`. As mensagens são enviadas sem acentos.
+- **JSON malformado ou corpo ausente:** `400 Bad Request` no formato padrão do ASP.NET (`application/problem+json`).
+- **Datas:** `dataNascimento` no formato `AAAA-MM-DD`; os instantes (`dataSolicitacao`, `prazoResposta`, `dataResposta` e `dataExpiracao`) em UTC, no padrão ISO 8601 com `Z` no final. Campo sem valor vem como `null`.
+- **Identificadores:** `criancaId`, `autorizacaoId` e `responsavelId` são ObjectIds do MongoDB (24 caracteres hexadecimais). Um id em formato inválido é tratado como inexistente (`404`).
+- **Cache:** as respostas trazem `Cache-Control: no-store, no-cache` e `Pragma: no-cache`, para o painel sempre ler a situação atual e os dados do menor não ficarem guardados no navegador ou em proxies.
+
+Exemplo (`401 Unauthorized` - token assinado com outra chave):
+
+```json
+{
+  "errorCode": "TOKEN_INVALIDO",
+  "message": "O token informado e invalido."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/busca` (Busca da Criança por CPF - RF-111, Endpoint 10)
+
+- **Verbo**: `POST`. O CPF vai no corpo, e não na URL, para não ficar registrado em logs de acesso, históricos de navegação e proxies.
+- **Perfil autorizado**: profissional de saúde. Não exige autorização prévia do responsável.
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json`
+- **Limite de uso**: 30 buscas por minuto por profissional (`Autorizacao:LimiteBuscasPorMinuto`), para dificultar a varredura de CPFs.
+- **Payload de Entrada (JSON)**: o CPF é aceito com ou sem máscara.
+
+```json
+{
+  "cpf": "123.456.789-09"
+}
+```
+
+- **Payload de Resposta de Sucesso (`200 OK`)**: somente dados de identificação. CPF, sexo, alergia e dados de saúde nunca são devolvidos.
+
+```json
+{
+  "id": "criancaId",
+  "nomeCompleto": "Helena Carvalho",
+  "dataNascimento": "2024-05-10",
+  "responsaveis": [
+    { "nome": "Ana Carvalho" }
+  ],
+  "autorizacao": {
+    "id": "autorizacaoId",
+    "status": "aprovado",
+    "dataExpiracao": "2026-09-28T16:03:10Z"
+  }
+}
+```
+
+O campo `autorizacao` é a solicitação mais recente do profissional autenticado para esta criança, com o status já calculado, e vem `null` quando ele nunca solicitou. O painel decide o próximo passo por ele: `aprovado` abre o prontuário, `pendente` aguarda a resposta, e `negado`, `expirado` ou `null` oferecem uma nova solicitação.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `CPF_INVALIDO` | CPF ausente, sem 11 dígitos ou com dígito verificador inválido |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de responsável (perfil sem permissão para a rota) |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Nenhuma criança cadastrada com o CPF informado |
+| `429` | `LIMITE_DE_BUSCAS_EXCEDIDO` | Mais de 30 buscas no mesmo minuto; o cabeçalho `Retry-After` informa quantos segundos esperar |
+
+Exemplo (`429 Too Many Requests`):
+
+```json
+{
+  "errorCode": "LIMITE_DE_BUSCAS_EXCEDIDO",
+  "message": "Muitas buscas em pouco tempo. Aguarde um minuto e tente novamente."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/autorizacao` (Solicitação de Acesso - RF-111, Endpoint 11)
+
+- **Verbo**: `POST`
+- **Perfil autorizado**: profissional de saúde, identificado pelo token
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui. Qualquer corpo enviado é ignorado: status, datas e ids nunca vêm do cliente.
+- **Efeitos**: grava a solicitação `pendente` com `prazoResposta = dataSolicitacao + 2 horas`, copia do token o nome, o CNES e o estabelecimento do profissional e cria uma notificação (`tipo` igual a `AutorizacaoAcesso`) para cada responsável da criança.
+- **Payload de Resposta de Sucesso (`201 Created`)**: o cabeçalho `Location` aponta para a consulta desta solicitação (`/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`).
+
+```json
+{
+  "id": "autorizacaoId",
+  "criancaId": "criancaId",
+  "profissionalId": "profissionalId",
+  "status": "pendente",
+  "dataSolicitacao": "2026-09-28T14:00:00Z",
+  "prazoResposta": "2026-09-28T16:00:00Z",
+  "dataResposta": null,
+  "dataExpiracao": null
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de responsável (perfil sem permissão para a rota) |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+| `409` | `SOLICITACAO_PENDENTE` | O profissional já tem um pedido pendente, dentro do prazo, para esta criança |
+| `409` | `ACESSO_JA_CONCEDIDO` | O profissional já tem uma aprovação válida para esta criança |
+
+Exemplo (`409 Conflict`):
+
+```json
+{
+  "errorCode": "SOLICITACAO_PENDENTE",
+  "message": "Ja existe uma solicitacao pendente para esta crianca."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` (Situação da Solicitação - RF-111, Endpoint 12)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: o profissional que fez a solicitação ou um responsável vinculado à criança
+- **Parâmetros de Rota**: `criancaId` (identificador da criança) e `autorizacaoId` (identificador da solicitação)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Uso**: o painel consulta este endpoint repetidamente (sugestão: a cada 5 segundos) enquanto o pedido estiver `pendente`.
+- **Payload de Resposta de Sucesso (`200 OK`)**: mesmo formato do Endpoint 11, com o status calculado no momento da consulta (`pendente`, `aprovado`, `negado` ou `expirado`).
+
+```json
+{
+  "id": "autorizacaoId",
+  "criancaId": "criancaId",
+  "profissionalId": "profissionalId",
+  "status": "aprovado",
+  "dataSolicitacao": "2026-09-28T14:00:00Z",
+  "prazoResposta": "2026-09-28T16:00:00Z",
+  "dataResposta": "2026-09-28T14:03:10Z",
+  "dataExpiracao": "2026-09-28T16:03:10Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Outro profissional, ou responsável não vinculado à criança |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+| `404` | `SOLICITACAO_NAO_ENCONTRADA` | A solicitação não existe para esta criança |
+
+Exemplo (`403 Forbidden`):
+
+```json
+{
+  "errorCode": "ACESSO_NEGADO",
+  "message": "Voce nao possui permissao para esta operacao."
+}
+```
+
+#### Endpoint: `/api/v1/responsavel/{responsavelId}/autorizacao` (Solicitações do Responsável - RF-111, Endpoint 13)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: responsável; o `responsavelId` da rota precisa ser o mesmo do token
+- **Parâmetro de Rota**: `responsavelId` (identificador do responsável, que aparece na resposta do cadastro e no campo `sub` do token)
+- **Parâmetro de Consulta (opcional)**: `status`, com `pendente`, `aprovado`, `negado` ou `expirado` (sem diferenciar maiúsculas). Sem o parâmetro, retorna todas.
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso (`200 OK`)**: as solicitações feitas a todas as crianças do responsável, da mais recente para a mais antiga. Sem nenhuma, a lista vem vazia (`[]`).
+
+```json
+[
+  {
+    "id": "autorizacaoId",
+    "criancaId": "criancaId",
+    "nomeCrianca": "Helena Carvalho",
+    "profissional": {
+      "id": "profissionalId",
+      "nome": "Rodrigo Figueiredo",
+      "estabelecimento": "UBS Centro"
+    },
+    "status": "pendente",
+    "dataSolicitacao": "2026-09-28T14:00:00Z",
+    "prazoResposta": "2026-09-28T16:00:00Z",
+    "dataResposta": null,
+    "dataExpiracao": null
+  }
+]
+```
+
+O nome e o estabelecimento do profissional são copiados do token dele no momento do pedido, para o responsável saber quem está pedindo, e de qual unidade, antes de decidir.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `STATUS_INVALIDO` | Valor de `status` fora da lista |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de profissional (perfil sem permissão para a rota) |
+| `403` | `ACESSO_NEGADO` | O `responsavelId` da rota é de outra conta |
+| `404` | `RESPONSAVEL_NAO_ENCONTRADO` | A conta do responsável não existe |
+
+Exemplo (`400 Bad Request`):
+
+```json
+{
+  "errorCode": "STATUS_INVALIDO",
+  "message": "Filtre por pendente, aprovado, negado ou expirado."
+}
+```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` (Resposta do Responsável - RF-111, Endpoint 14)
+
+- **Verbo**: `PATCH`
+- **Perfil autorizado**: responsável vinculado à criança. O profissional nunca consegue aprovar o próprio pedido.
+- **Parâmetros de Rota**: `criancaId` (identificador da criança) e `autorizacaoId` (identificador da solicitação)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json`
+- **Payload de Entrada (JSON)**: `status` aceita apenas `aprovado` ou `negado` (sem diferenciar maiúsculas); outros campos enviados são ignorados.
+
+```json
+{
+  "status": "aprovado"
+}
+```
+
+- **Regras**: a resposta é definitiva e só é aceita enquanto o pedido estiver `pendente` e dentro do `prazoResposta`. Ao aprovar, `dataResposta` recebe o instante da aprovação e `dataExpiracao = dataResposta + 2 horas`; ao negar, `dataExpiracao` fica `null`. Se dois responsáveis respondem ao mesmo tempo, vale a primeira resposta gravada.
+- **Payload de Resposta de Sucesso (`200 OK`)**:
+
+```json
+{
+  "id": "autorizacaoId",
+  "criancaId": "criancaId",
+  "profissionalId": "profissionalId",
+  "status": "aprovado",
+  "dataSolicitacao": "2026-09-28T14:00:00Z",
+  "prazoResposta": "2026-09-28T16:00:00Z",
+  "dataResposta": "2026-09-28T14:03:10Z",
+  "dataExpiracao": "2026-09-28T16:03:10Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `STATUS_INVALIDO` | `status` ausente ou diferente de `aprovado` e `negado` |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de profissional (perfil sem permissão para a rota) |
+| `403` | `ACESSO_NEGADO` | Responsável não vinculado à criança |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou id em formato inválido |
+| `404` | `SOLICITACAO_NAO_ENCONTRADA` | A solicitação não existe para esta criança |
+| `409` | `SOLICITACAO_JA_RESPONDIDA` | O pedido já foi aprovado ou negado |
+| `409` | `SOLICITACAO_EXPIRADA` | Passaram as 2 horas do `prazoResposta` sem resposta |
+
+Exemplo (`409 Conflict` - prazo de resposta vencido):
+
+```json
+{
+  "errorCode": "SOLICITACAO_EXPIRADA",
+  "message": "O prazo para responder a esta solicitacao terminou. O profissional pode solicitar novamente."
+}
+```
+
+#### Onde está no código
+
+| Arquivo (`src/backend/`) | Responsabilidade |
+| :--- | :--- |
+| `Controllers/AutorizacaoAcessoController.cs` | Endpoints 10 a 14: perfil exigido em cada rota (`[Authorize(Roles)]`), limite de buscas e `Cache-Control: no-store` |
+| `Services/AutorizacaoAcessoService.cs` | Regras da busca, da solicitação, da listagem e da resposta; notificação dos responsáveis |
+| `Services/AcessoCriancaService.cs` | Regra única de acesso aos dados da criança (Endpoints 3 a 8): o responsável vinculado sempre acessa; o profissional, só com aprovação dentro do prazo. Já usada pela vacinação e pelo crescimento, e pronta para os Endpoints 3, 6 e 8 |
+| `Models/AutorizacaoAcesso.cs` | Status calculado na leitura (`StatusEm`): `pendente` e `aprovado` viram `expirado` quando o respectivo prazo passa |
+| `Repositories/CriancaRepository.cs` | Gravações atômicas das regras 5 (uma solicitação por vez) e 8 (resposta definitiva) |
+| `Configuration/AutorizacaoSettings.cs` e `Configuration/LimiteDeBusca.cs` | `Autorizacao:DuracaoHoras` (2) e `Autorizacao:LimiteBuscasPorMinuto` (30), validados quando a API sobe |
+
+
 ### 3.3. Segurança e Autorização
 
 A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a API entrega ao cliente um "crachá digital" assinado, e ele passa a enviar esse token nas requisições para provar quem é, sem reenviar a senha a cada chamada.
@@ -874,7 +1204,7 @@ cd src/backend/backend.Tests
 dotnet test
 ```
 
-3. **Cobertura Esperada/Alcançada**: Suíte atual com 105 testes aprovados e 0 falhas.
+3. **Cobertura Esperada/Alcançada**: Suíte atual com 124 testes aprovados e 0 falhas.
 
 ### Relatório de Testes dos Requisitos RF-101, RF-102 e do Mecanismo JWT (T2.4)
 
@@ -904,7 +1234,85 @@ Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastr
 | **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoServiceTests`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
 | **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoServiceTests.cs` e `AnexoRepositoryFake.cs`: testes de acesso autorizado, tentativa de acesso sem autorização, listagem e adição de anexos  | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
 | **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelServiceTests`: recuperação com e-mail cadastrado e nova senha | ✔️ Passou |
-### Relatório de Testes do Requisito RF-104 (T2.6)
+
+```json
+{
+   "nomeCompleto": "Helena Carvalho",
+   "dataNascimento": "2020-05-10",
+   "sexo": "feminino",
+   "cpf": "123.456.789-09",
+   "alergia": "lactose"
+}
+```
+
+Regras: nome de 3 a 120 caracteres; `dataNascimento` válida e não futura; `sexo` `masculino` ou `feminino`; CPF com 11 dígitos e dígito verificador válido (aceito com ou sem máscara e gravado normalizado); `alergia` opcional (até 200 caracteres).
+
+Resposta `201 Created`:
+
+```json
+{
+   "id": "criancaId",
+   "nomeCompleto": "Helena Carvalho",
+   "dataNascimento": "2020-05-10",
+   "sexo": "feminino",
+   "cpf": "12345678909",
+   "alergia": "lactose",
+   "responsaveis": [ "usuarioId" ]
+}
+```
+
+Erros: `400 Bad Request` (`DADOS_INVALIDOS` ou `CPF_INVALIDO`), `401 Unauthorized`, `403 Forbidden` (token de profissional) e `409 Conflict` (`CRIANCA_JA_CADASTRADA`). Com a criança vinculada, os endpoints de leitura já existentes (histórico de vacinação e de crescimento) passam a atender o responsável autenticado.
+
+### 3.5. Autorização de acesso do profissional aos dados da criança (RF-111)
+
+As regras de negócio completas (status, prazos e regras 1 a 12) estão na [seção 5.1 do contexto.md](contexto.md#51-autorização-de-acesso-do-profissional-aos-dados-da-criança-rf-111). Esta seção especifica os endpoints do RF-111 e descreve como ele foi implementado.
+
+#### Fluxo
+
+1. O profissional faz login (RF-101) e localiza a criança pelo CPF: `POST /api/v1/crianca/busca`.
+2. Solicita o acesso: `POST /api/v1/crianca/{criancaId}/autorizacao`. O pedido nasce `pendente`, com `prazoResposta` de 2 horas, e cada responsável da criança recebe uma notificação.
+3. O responsável vê o pedido no aplicativo (`GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente`) e responde com `aprovado` ou `negado`: `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+4. Enquanto isso, o painel acompanha a situação: `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+5. Aprovado, o profissional lê e registra os dados de saúde da criança por 2 horas a partir da aprovação. Depois disso recebe `403 AUTORIZACAO_EXPIRADA` e pode pedir de novo. Negado ou sem resposta em 2 horas, os dados continuam fechados (`403 AUTORIZACAO_NAO_CONCEDIDA`).
+
+O diagrama mostra o mesmo fluxo, requisição por requisição:
+
+```mermaid
+sequenceDiagram
+    actor P as Profissional (painel web)
+    participant API as API ImuniKids
+    actor R as Responsável (aplicativo)
+    P->>API: POST /crianca/busca com o CPF
+    API-->>P: 200 identificação da criança, autorizacao null
+    P->>API: POST /crianca/{criancaId}/autorizacao
+    Note over API: grava o pedido pendente e notifica os responsáveis
+    API-->>P: 201 pendente, prazoResposta = agora + 2h
+    R->>API: GET /responsavel/{responsavelId}/autorizacao?status=pendente
+    API-->>R: 200 lista com o pedido
+    loop enquanto o pedido estiver pendente, a cada 5 s
+        P->>API: GET /crianca/{criancaId}/autorizacao/{autorizacaoId}
+        API-->>P: 200 status atual
+    end
+    R->>API: PATCH /crianca/{criancaId}/autorizacao/{autorizacaoId} com status aprovado
+    API-->>R: 200 aprovado, dataExpiracao = agora + 2h
+    P->>API: GET e POST /crianca/{criancaId}/vacinacao
+    API-->>P: 200 ou 201 até a dataExpiracao, depois 403 AUTORIZACAO_EXPIRADA
+```
+
+#### Segurança
+
+- **Liberação só pelo responsável:** somente um usuário de perfil `responsavel` vinculado à criança aprova. O profissional não consegue aprovar o próprio pedido nem enviar status, datas ou ids no corpo: a identidade vem sempre do JWT.
+- **Validade de 2 horas conferida no servidor:** cada requisição compara os prazos gravados com o relógio do servidor (`TimeProvider`), nunca com datas enviadas pelo cliente. Como `expirado` é calculado na leitura, nenhuma rotina agendada precisa "fechar" autorizações vencidas.
+- **Operações atômicas no MongoDB:** a nova solicitação só faz o `$push` se o filtro `$not`/`$elemMatch` confirmar que o profissional não tem pedido em aberto; a resposta só grava se `$elemMatch` confirmar que o responsável é vinculado e o pedido ainda está pendente no prazo, atualizando o item por `arrayFilters` (`$[solicitacao]`). Assim, requisições simultâneas não criam pedidos duplicados nem sobrescrevem uma resposta já dada. O operador posicional `$` não foi usado porque o filtro toca dois arrays (`responsaveis` e `autorizacoesAcesso`), caso em que o MongoDB não garante qual posição seria atualizada.
+- **Minimização de dados (LGPD):** a busca por CPF devolve apenas nome, data de nascimento e nome dos responsáveis. O CPF vai no corpo da requisição (não na URL) e nunca é registrado em log; a consulta dos responsáveis projeta somente `nomeCompleto`.
+- **Anti-enumeração:** até 30 buscas por minuto por profissional (`429 LIMITE_DE_BUSCAS_EXCEDIDO`, com `Retry-After`); buscas sem resultado ficam no log com o id do profissional.
+- **Trilha de auditoria:** nenhuma solicitação é apagada, e o log registra busca, solicitação e resposta somente com identificadores.
+
+#### Testes
+
+`AutorizacaoAcessoServiceTests`, `AutorizacaoAcessoEndpointTests`, `AutorizacaoAcessoTests`, `AcessoCriancaServiceTests`, `LimiteDeBuscaTests` e `MapeamentoMongoTests` (em `src/backend/backend.Tests`) cobrem todos os status, os dois prazos de 2 horas (com relógio simulado), os conflitos, a concorrência, as permissões de cada perfil e o formato das operações atômicas no MongoDB. Para rodar: `dotnet test` dentro de `src/backend/backend.Tests`.
+
+---
 
 O RF-104 (histórico completo de vacinas aplicadas da criança, `GET /api/v1/crianca/{criancaId}/vacinacao`) é coberto por quatro suítes em `src/backend/backend.Tests`, que somam 32 casos: 23 exercitam diretamente a leitura do histórico, 5 validam o JWT na mesma rota (já relatados no T2.4) e 4 pertencem ao registro de vacinação (RF-103, relatados acima). Como a rota entrega dados de saúde de menores (Lei nº 13.709/2018 – LGPD, arts. 11 e 14), a ênfase recai sobre o controle de acesso (RNF-204) e sobre o contrato de resposta.
 
@@ -917,6 +1325,17 @@ As suítes não dependem de MongoDB em execução: os services são testados com
 | **Mapeamento MongoDB das vacinações** | Unitário (serialização BSON, sem conexão com o banco) | `MapeamentoMongoTests` (3 casos): gravação no formato do schema documentado (`_id`, `responsaveis` e `profissionalId` como ObjectId; `dataAplicacao` como data UTC à meia-noite; ordem dos campos do subdocumento); `profissionalNome` nulo não é gravado; documento do banco é lido como `Crianca` (datas como `DateOnly`, ids como texto, vacinação sem nome do profissional e `crescimento` vazio quando ausente) | ✔️ Passou |
 | **Endpoint de histórico de vacinação** | Integração (API em memória) | `VacinacaoEndpointTests` (5 casos do RF-104): responsável vinculado recebe `200` com o contrato (lista ordenada; `id` com 24 caracteres, `vacina`, `dataAplicacao` em `AAAA-MM-DD`, `dose`, `lote` e `profissional` com `id` e `nome`); criança sem vacinas recebe `200` com `[]`; responsável não vinculado recebe `403` com `ACESSO_NEGADO`; criança inexistente recebe `404` com `CRIANCA_NAO_ENCONTRADA`; ID inválido recebe `404` e não `500` | ✔️ Passou |
 
+### Relatório de Testes do Requisito RF-110
+
+O RF-110 (criação de alertas personalizados para campanhas de vacinas, `POST /api/v1/campanha/alerta)` é coberto por testes unitários e de integração em src/backend/backend.Tests. Os testes validam o envio de alertas direcionadas aos responsáveis.
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+|**Persistência e Estrutura do Alerta (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: garantia de persistência no repositório (CriarAlerta_DevePersistirAlertaNoRepositorio), preenchimento exato dos campos da requisição (CriadoPor, UnidadeSaudeId, UnidadeSaudeNome, CampanhaVacina, Mensagem, Canal, FaixaEtariaAlvo) e retorno correto do DTO de resposta.| ✔️ Passou |
+|**Gerenciamento de Status (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: validação do status inicial e atualização correta para Enviado ao finalizar o fluxo de criação do alerta. | ✔️ Passou |
+|**Canais de Notificação (Push, Email e Todos) (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: canal Push gera notificações individuais por responsável vinculado; múltiplos responsáveis em uma criança geram múltiplas notificações; repetição de responsável em crianças distintas é contabilizada de forma única; canal Email processa sem persistir no repositório de notificações; canal Todos combina as regras. | ✔️ Passou |
+|**Filtro por Faixa Etária Alvo (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: faixa etária vazia ou inválida notifica todas as crianças; faixa definida restringe estritamente às crianças do intervalo correspondente; validação de limites exatos (idade mínima incluída, idade máxima excluída) e tratamento quando nenhuma criança se enquadra na faixa. | ✔️ Passou |
+
 ---
 
 # 5. Instruções de Implantação e DevOps
@@ -927,19 +1346,43 @@ Abaixo detalhe como a aplicação backend é empacotada de forma portável e com
 
 ## 5.1. Conteinerização de Serviços
 
-[Insira aqui a justificativa e os caminhos de arquivos das imagens Docker criadas. Demonstre como múltiplos contêineres se comunicam na mesma rede por meio de um arquivo `docker-compose.yml` que sobe a API de backend juntamente com quaisquer instâncias de banco de dados ou mensageria de forma auto-contida para execução e testes locais.]
+A API do ImuniKids é empacotada em uma imagem Docker para rodar de forma idêntica em qualquer máquina (desenvolvimento, testes e, futuramente, nuvem), evitando o problema de "funciona na minha máquina". O `docker-compose.yml` sobe a API e o banco MongoDB juntos, de forma autocontida, com um único comando.
 
-- **Caminho do Dockerfile do Backend**: `[src/backend/Dockerfile](src/backend/Dockerfile)` *(adicione o link do arquivo se ele já existir)*
-- **Caminho do Docker Compose**: `[docker-compose.yml](docker-compose.yml)` *(opcional se na raiz)*
+**Dockerfile do backend (build em múltiplos estágios):**
+- *Estágio de build:* usa a imagem `mcr.microsoft.com/dotnet/sdk:8.0`. Copia primeiro só o `backend.csproj` e executa `dotnet restore`, para o Docker reaproveitar o cache das dependências quando apenas o código muda; o cache de pacotes NuGet também é mantido entre builds (recurso do BuildKit). Depois copia o restante e executa `dotnet publish -c Release`, sem refazer o restore.
+- *Estágio final:* usa a imagem leve `mcr.microsoft.com/dotnet/aspnet:8.0`, que contém só o runtime, e recebe apenas o resultado publicado. A imagem final fica menor e não carrega o SDK nem o código-fonte. A aplicação roda com um usuário sem privilégios de administrador (`app`), o que reduz o impacto caso o contêiner seja comprometido. Expõe a porta `8080` e inicia com `dotnet backend.dll`.
+
+**Docker Compose (dois serviços na mesma rede):**
+- `mongo`: imagem oficial `mongo:7`. O usuário e a senha de administrador vêm das variáveis `MONGO_ROOT_USERNAME` e `MONGO_ROOT_PASSWORD`, com valores padrão de desenvolvimento. A porta `27017` é exposta apenas no endereço local (`127.0.0.1`), para ferramentas como Compass e mongosh, e não fica acessível a outras máquinas da rede. O volume nomeado `mongo_data`, montado em `/data/db`, mantém os dados quando o contêiner é recriado. Um `healthcheck` verifica a cada 10 segundos se o banco responde a um `ping`.
+- `api`: construída a partir do Dockerfile do backend (`./src/backend`). Usa `depends_on` com `condition: service_healthy`, ou seja, só inicia depois que o Mongo estiver saudável, evitando falhas de conexão na subida. Publica a porta `5050` do computador na `8080` do contêiner.
+- **Comunicação em rede:** o Docker Compose cria uma rede interna em que os contêineres se enxergam pelo nome do serviço. Por isso a API conecta ao banco usando `mongo` como host (`mongodb://...@mongo:27017/imunikids?authSource=admin`), e não `localhost`.
+- **Configuração e segredos:** a connection string e a chave do JWT chegam à API por variáveis de ambiente (`MongoDb__ConnectionString` e `Jwt__SecretKey`), formato que o ASP.NET Core usa para sobrescrever o `appsettings.json`. A chave JWT vem do arquivo `.env`, que não é versionado (o modelo está em `.env.example`), e o compose se recusa a iniciar se ela não estiver definida.
+- **Observação:** as credenciais padrão do Mongo (`admin`/`admin123`) valem só para o ambiente local e podem ser trocadas pelo `.env`. Em produção o banco seria um cluster gerenciado e as credenciais ficariam em secrets (ver seção 5.2).
+
+**Como executar localmente:**
+
+```bash
+cp .env.example .env          # preencha JWT_SECRET_KEY (ex.: openssl rand -hex 32)
+docker compose up -d --build
+```
+
+A API fica em `http://localhost:5050`, e o Swagger em `http://localhost:5050/swagger` (habilitado porque o compose define `ASPNETCORE_ENVIRONMENT=Development`). Para parar: `docker compose down` (os dados continuam no volume).
+
+- **Caminho do Dockerfile do Backend**: [src/backend/Dockerfile](src/backend/Dockerfile)
+- **Caminho do Docker Compose**: [docker-compose.yml](docker-compose.yml)
+
 
 ---
 
 ## 5.2. Proposta de Infraestrutura de Deploy e Ambiente em Produção
 
-[Descreva de forma conceitual como seria estruturado o deploy contínuo (CI/CD) para o ambiente de produção. Por exemplo, indique como seria configurado o GitHub Actions para rodar testes locais e como seria a topologia de implantação na nuvem (ex: Render, AWS, Fly.io, Azure).]
+O ecossistema do ImuniKids foi arquitetado considerando alta disponibilidade, escalabilidade horizontal e separação estrita de ambientes (Desenvolvimento, Homologação e Produção). A infraestrutura combina automação de ponta a ponta via CI/CD com serviços gerenciados em nuvem.
 
-- **Modelo de CI/CD Planejado**: [Indique que ações seriam realizadas a cada push/pull request para validar o código, como testes rodando automaticamente.]
-- **Arquitetura Física Proposta**: [Apresente as premissas de arquitetura de hospedagem planejadas: onde a API responderia, como seriam geridos os bancos de dados em nuvem e variáveis de ambiente secretas.]
+- **Modelo de CI/CD Planejado**: A esteira de integração e entrega contínua é estruturada utilizando GitHub Actions. A cada abertura de Pull Request ou Push para a branch principal (main/master), o pipeline executa automaticamente etapas de restauração de pacotes, build da solução em .NET 8 e execução integral da suíte de testes unitários e de integração (dotnet test), impedindo que códigos com falhas ou regressões sejam mesclados. Após a aprovação e merge, o pipeline realiza o empacotamento da aplicação (via Docker ou build nativo) e o deploy automatizado para o ambiente de produção.
+- **Arquitetura Física Proposta**: 
+Hospedagem da API: A API backend responde em um ambiente conteinerizado (Docker) orquestrado em provedores de nuvem modernos e flexíveis (como Render, Fly.io ou AWS ECS), garantindo escalabilidade automática conforme a demanda de acessos dos responsáveis e profissionais de saúde.
+Banco de Dados: O armazenamento persistente (MongoDB) é gerido através de um cluster gerenciado em nuvem (ex: MongoDB Atlas), oferecendo replicação automática, backups diários automatizados e criptografia em repouso e trânsito.
+Gerenciamento de Segredos: Dados sensíveis, como Connection Strings do banco de dados, chaves de criptografia do token JWT e credenciais de serviços externos (Integração DATASUS), são injetados de forma segura por meio de Environment Variables (Variáveis de Ambiente) e Secrets nativos do provedor de hospedagem e do GitHub Actions, nunca ficando expostos no código-fonte.
 
 ---
 

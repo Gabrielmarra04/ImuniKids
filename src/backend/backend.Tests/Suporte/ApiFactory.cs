@@ -7,13 +7,20 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ImuniKids.Backend.Tests.Suporte;
 
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public class ApiFactory : WebApplicationFactory<Program>
 {
     public const string Chave = "chave-de-teste-com-mais-de-32-caracteres-0123456789";
     public const string Emissor = "ImuniKids.Testes";
     public const string Publico = "ImuniKids.Testes.Clientes";
 
     internal CriancaRepositoryFake Criancas { get; } = new();
+
+    internal ResponsavelRepositoryFake Responsaveis { get; } = new();
+
+    internal NotificacaoRepositoryFake Notificacoes { get; } = new();
+
+    // Parte do horario real para que os tokens de teste (emitidos com o relogio real) continuem validos.
+    internal RelogioFake Relogio { get; } = new(DateTimeOffset.UtcNow);
 
     public ApiFactory()
     {
@@ -28,6 +35,19 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<ICriancaRepository>();
             services.AddSingleton<ICriancaRepository>(Criancas);
+            services.RemoveAll<IResponsavelRepository>();
+            services.AddSingleton<IResponsavelRepository>(Responsaveis);
+            services.RemoveAll<INotificacaoRepository>();
+            services.AddSingleton<INotificacaoRepository>(Notificacoes);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Relogio);
+
+            ConfigurarServicos(services);
         });
+    }
+
+    /// <summary>Ajustes extras de uma suite especifica (ex.: limite de buscas menor).</summary>
+    protected virtual void ConfigurarServicos(IServiceCollection services)
+    {
     }
 }

@@ -1,3 +1,9 @@
 # Videos de acompanhamento/apresentação das etapas
 
-Faça um vídeo para cada etapa para demonstrar a participação de cada membro do grupo. Utilize esta pasta para salvar cada arquivo de vídeo ou a url de hospedagem.
+## Etapa 02
+
+
+
+https://github.com/user-attachments/assets/f2a82d67-34a9-43d8-89c3-f3e16fa755d5
+
+
