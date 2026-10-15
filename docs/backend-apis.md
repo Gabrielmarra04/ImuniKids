@@ -842,7 +842,7 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 
 ```
 
-- **Payload Resposta de Sucesso (201 OK)**:
+- **Payload Resposta de Sucesso (201 Created)**:
 
 ```json
 
@@ -865,9 +865,9 @@ O endpoint permite consultar, registrar, atualizar e excluir avaliações dos ma
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
 | `400` | `DADOS_INVALIDOS` | Campos obrigatórios ausentes ou fora do formato esperado |
-| `401` | — | Token ausente, vencido ou inválido |
+| `401` | `TOKEN_AUSENTE / TOKEN_INVALIDO / TOKEN_EXPIRADO` | Token ausente, vencido ou inválido |
 | `403` | `ACESSO_NEGADO` | Usuário autenticado sem permissão para disparar alertas de campanha |
-| `404` | `NAO_ENCONTRADO` | Recurso ou campanha não encontrada |
+
 
 #### Convenções dos endpoints do RF-111
 
