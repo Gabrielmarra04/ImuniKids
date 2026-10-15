@@ -25,6 +25,12 @@ public class CampanhaController : ControllerBase
     /// através do canal especificado (push notification, e-mail ou ambos).
     /// </summary>
     /// <param name="dto">Dados para criar o alerta da campanha</param>
+    /// <returns>Dados de retorno após a criação dos alertas</returns>
+//{
+ // "cns": "700003140745308",
+ // "cnes": "2099675",
+ // "senha": "Senha1234"
+//}
     /// <param name="cancellationToken">Cancelation token</param>
     /// <returns>Dados de retorno após a criação dos alertas</returns>
     [HttpPost("alerta")]
@@ -32,7 +38,7 @@ public class CampanhaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    
     public async Task<IActionResult> CriarAlerta([FromBody] CriarAlertaCampanhaRequestDto dto, CancellationToken cancellationToken)
     {
         var profissionalId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
