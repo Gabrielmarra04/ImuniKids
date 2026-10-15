@@ -19,7 +19,20 @@ public class CampanhaController : ControllerBase
         _campanhaService = campanhaService;
     }
 
+    /// <summary>
+    /// Criação de alerta de campanha de vacinação. 
+    /// O alerta será enviado para os responsáveis das crianças que se enquadram na faixa etária alvo da campanha, 
+    /// através do canal especificado (push notification, e-mail ou ambos).
+    /// </summary>
+    /// <param name="dto">Dados para criar o alerta da campanha</param>
+    /// <param name="cancellationToken">Cancelation token</param>
+    /// <returns>Dados de retorno após a criação dos alertas</returns>
     [HttpPost("alerta")]
+    [ProducesResponseType(typeof(AlertaCampanhaResponseDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CriarAlerta([FromBody] CriarAlertaCampanhaRequestDto dto, CancellationToken cancellationToken)
     {
         var profissionalId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
@@ -28,7 +41,6 @@ public class CampanhaController : ControllerBase
 
         var alertaCriado = await _campanhaService.CriarAlertaAsync(dto, profissionalId, cnes, estabelecimento, cancellationToken);
 
-        // retorna a URL do recurso criado
         return Created($"api/v1/campanha/alerta/{alertaCriado.Id}", alertaCriado);
     }
 }

@@ -6,10 +6,6 @@ using ImuniKids.Backend.Tests.Suporte;
 
 namespace ImuniKids.Backend.Tests;
 
-// ---------------------------------------------------------------------------
-// Fakes locais (escopo deste arquivo)
-// ---------------------------------------------------------------------------
-
 file sealed class CampanhaRepositoryFake : ICampanhaRepository
 {
     public List<AlertaCampanha> Criados { get; } = new();
@@ -104,10 +100,6 @@ file sealed class CriancaRepositoryFakeLocal : ICriancaRepository
         Task.FromResult(false);
 }
 
-// ---------------------------------------------------------------------------
-// Helpers de fábrica
-// ---------------------------------------------------------------------------
-
 file static class Fabrica
 {
     public static Crianca CriancaComResponsavel(
@@ -155,16 +147,9 @@ file static class Fabrica
             usuarioService ?? new UsuarioServiceFake());
 }
 
-// ---------------------------------------------------------------------------
-// Testes
-// ---------------------------------------------------------------------------
-
 public class CampanhaServiceTests
 {
-    // ------------------------------------------------------------------
-    // Persistência e preenchimento do alerta
-    // ------------------------------------------------------------------
-
+  
     [Fact]
     public async Task CriarAlerta_DevePersistirAlertaNoRepositorio()
     {
@@ -211,9 +196,6 @@ public class CampanhaServiceTests
         Assert.Equal("UBS Central", resultado.UnidadeSaudeNome);
     }
 
-    // ------------------------------------------------------------------
-    // Status do alerta ao longo do fluxo
-    // ------------------------------------------------------------------
 
     [Fact]
     public async Task CriarAlerta_StatusInicialDeveSerRascunho()
@@ -240,9 +222,6 @@ public class CampanhaServiceTests
         Assert.Equal(TipoStatusAlerta.Enviado, campanhaRepo.StatusAtualizados[0].Status);
     }
 
-    // ------------------------------------------------------------------
-    // Canal PushNotification — geração de notificações
-    // ------------------------------------------------------------------
 
     [Fact]
     public async Task CriarAlerta_CanalPush_DeveCriarNotificacaoParaCadaResponsavel()
@@ -336,10 +315,8 @@ public class CampanhaServiceTests
         Assert.Equal(0, resultado.ResponsaveisNotificadosCount);
     }
 
-    // ------------------------------------------------------------------
+    
     // Canal Email — não persiste notificações no repositório
-    // ------------------------------------------------------------------
-
     [Fact]
     public async Task CriarAlerta_CanalEmail_NaoDevePersistirNotificacoesNoRepositorio()
     {
@@ -372,10 +349,8 @@ public class CampanhaServiceTests
         Assert.Equal(0, resultado.ResponsaveisNotificadosCount);
     }
 
-    // ------------------------------------------------------------------
+    
     // Canal Todos — combina Push + Email
-    // ------------------------------------------------------------------
-
     [Fact]
     public async Task CriarAlerta_CanalTodos_DeveCriarNotificacoesNoBancoEMarcaStatusEnviado()
     {
@@ -400,10 +375,8 @@ public class CampanhaServiceTests
         Assert.Equal(TipoStatusAlerta.Enviado, resultado.Status);
     }
 
-    // ------------------------------------------------------------------
+   
     // Conteúdo da notificação gerada
-    // ------------------------------------------------------------------
-
     [Fact]
     public async Task CriarAlerta_CanalPush_NotificacaoDeveConterDadosCorretos()
     {
@@ -433,10 +406,7 @@ public class CampanhaServiceTests
         Assert.False(notificacao.Lida);
     }
 
-    // ------------------------------------------------------------------
     // Filtro de faixa etária
-    // ------------------------------------------------------------------
-
     [Fact]
     public async Task CriarAlerta_FaixaEtariaVazia_DeveNotificarTodasAsCriancas()
     {
