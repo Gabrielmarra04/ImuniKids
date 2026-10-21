@@ -32,6 +32,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.Configure<DatasusOptions>(builder.Configuration.GetSection(DatasusOptions.SectionName));
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection(MongoDbSettings.SectionName));
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
+builder.Services.Configure<SeedSettings>(builder.Configuration.GetSection(SeedSettings.SectionName));
 builder.Services.AddOptions<AutorizacaoSettings>()
     .Bind(builder.Configuration.GetSection(AutorizacaoSettings.SectionName))
     .Validate(
@@ -74,6 +75,9 @@ builder.Services.AddScoped<CriancaService>();
 builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
 builder.Services.AddScoped<NotificacaoService>();
 builder.Services.AddScoped<CampanhaService>();
+
+// Conta de teste criada no startup quando Seed:TestResponsavel:Enabled = true.
+builder.Services.AddHostedService<TestDataSeeder>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
 var jwtSecretKey = jwtSection["SecretKey"]

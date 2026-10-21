@@ -7,6 +7,8 @@ internal sealed class UsuarioServiceFake : IUsuarioService
 {
     private readonly List<Usuario> _usuarios = new();
 
+    internal int Total => _usuarios.Count;
+
     public UsuarioServiceFake Adicionar(Usuario usuario)
     {
         _usuarios.Add(usuario);

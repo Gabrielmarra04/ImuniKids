@@ -2,6 +2,7 @@ using ImuniKids.Backend.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -31,6 +32,15 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // Os testes nunca devem executar o seed contra um MongoDB externo.
+        builder.ConfigureAppConfiguration((_, configuration) =>
+        {
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Seed:TestResponsavel:Enabled"] = "false"
+            });
+        });
+
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<ICriancaRepository>();
