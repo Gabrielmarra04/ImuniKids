@@ -1,30 +1,45 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:imunikids/main.dart';
+import 'package:imunikids/core/config/test_credentials.dart';
+import 'package:imunikids/features/login/login_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Tela de login pré-preenche credenciais de teste e valida campos vazios', (tester) async {
+    // Descoberta do servidor injetada: nenhum acesso de rede no teste.
+    await tester.pumpWidget(
+      MaterialApp(
+        supportedLocales: FLocalizations.supportedLocales,
+        localizationsDelegates: const [...FLocalizations.localizationsDelegates],
+        theme: FTheme.neutral.light.touch.toApproximateMaterialTheme(),
+        builder: (context, child) => FTheme(
+          data: FTheme.neutral.light.touch,
+          child: FToaster(child: FTooltipGroup(child: child!)),
+        ),
+        home: LoginScreen(serverDiscovery: () async => 'http://localhost:5050'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Entrar'), findsOneWidget);
+    expect(find.text('Servidor conectado: http://localhost:5050'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Pré-preenchimento da conta de teste (RF-102).
+    final email = tester.widget<EditableText>(find.byType(EditableText).first).controller.text;
+    final senha = tester.widget<EditableText>(find.byType(EditableText).last).controller.text;
+    expect(email, TestCredentials.email);
+    expect(senha, TestCredentials.senha);
+
+    // Submissão com campos esvaziados deve apenas desenhar os erros.
+    // (o campo de senha tem um FButton interno de visibilidade; mira em "Entrar")
+    await tester.enterText(find.byType(EditableText).first, '');
+    await tester.enterText(find.byType(EditableText).last, '');
+    await tester.tap(find.widgetWithText(FButton, 'Entrar'));
     await tester.pump();
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Informe o e-mail.'), findsOneWidget);
+    expect(find.text('Informe a senha.'), findsOneWidget);
   });
 }
