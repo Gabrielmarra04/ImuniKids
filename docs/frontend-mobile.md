@@ -55,7 +55,7 @@ Abaixo detalhe como as interfaces visuais e os comportamentos nativos físicos f
 
 Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi construído na prática.
 
-*   **Página 1: Login / Autenticação Móvel**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
+*   **Página 1: Login / Autenticação Móvel**: o app abre nesta tela quando não há sessão válida, com os campos **E-mail** e **Senha** (com botão de mostrar/ocultar). Ao tocar em **Entrar**, os campos são validados, o app envia `POST /api/v1/auth/responsavel/login` e, com credenciais válidas, persiste a sessão e abre a tela inicial; em caso de falha, exibe um aviso e permanece na tela.
 *   **Página 2: Visualizador Operacional com Mapa / GPS**: ...
 
 *Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:*
@@ -104,17 +104,21 @@ sequenceDiagram
 
 [Explique a abordagem de testes focados na usabilidade móvel. Se houveram testes automatizados de componentes ou testes dinâmicos de renderização física, detalhe localmente.]
 
+A estratégia combina testes automatizados no Flutter com validação instrumentada em aparelho real. Os automatizados cobrem o contrato da API de login, a persistência da sessão e a renderização/validação da tela de login, sem depender de rede (descoberta do servidor e cliente HTTP isolados). A validação ponta a ponta foi feita em aparelho Android real (realme RMX3081): descoberta do servidor na rede Wi-Fi, login contra o backend em Docker, reabertura do app direto no painel e logout.
+
 ## 4.1. Suíte de Testes Mobile
 
-- **Ferramenta de Teste Utilizada**: (Ex: `Jest`, `React Native Testing Library`, `Maestro`, `Appium`).
-- **Comando de Execução**: `npm run test` ou correspondente.
+- **Ferramenta de Teste Utilizada**: `flutter_test` (SDK do Flutter), com `MockClient` do pacote `http` e `InMemorySharedPreferencesAsync` para isolar rede e armazenamento.
+- **Comando de Execução**: `flutter test` (análise estática com `flutter analyze`).
 
 ### Tabela de Cobertura de Testes Mobile:
 
-| Tela / Módulo Móvel | Tipo de Teste (Unitário/Instumentado) | Comportamento Validado | Status da Suíte |
+| Tela / Módulo Móvel | Tipo de Teste (Unitário/Instrumentado) | Comportamento Validado | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Sincronizador Offline** | Unitário | Gravação em cache local e leitura com dados mocado | ✔️ Passou |
-| **Tela de Login** | Automatizado de Componente | Renderização de inputs na tela e clique do botão | ✔️ Passou |
+| **Tela de Login** | Componente (widget test) | Renderização dos campos e validação de e-mail/senha vazios sem acesso à rede | ✔️ Passou |
+| **AuthApi** | Unitário | Payload do login e tratamento de 200/400/401 (`ApiException`) | ✔️ Passou |
+| **AppSession** | Unitário | Persistência, expiração, registro inválido e logout | ✔️ Passou |
+| **Fluxo de login (ponta a ponta)** | Instrumentado (manual, via adb) | Descoberta do servidor, login real no backend Docker, reabertura direto no painel e logout | ✔️ Passou |
 
 ---
 
