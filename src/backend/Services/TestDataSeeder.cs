@@ -90,6 +90,52 @@ public sealed class TestDataSeeder : IHostedService
             // Seed é um auxílio de desenvolvimento: nunca deve impedir o boot.
             _logger.LogError(ex, "Falha ao criar a conta de teste automaticamente.");
         }
+
+        await SemearProfissionalAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Cria a conta do profissional de teste (CNS real do DATASUS) se ela
+    /// ainda não existir. O login do profissional sempre revalida CNS/CNES no
+    /// DATASUS, então o CNS configurado precisa existir lá.
+    /// </summary>
+    private async Task SemearProfissionalAsync(CancellationToken cancellationToken)
+    {
+        var profissional = _settings.TestProfissional;
+        if (!profissional.Enabled)
+        {
+            return;
+        }
+
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var cnsValidator = scope.ServiceProvider.GetRequiredService<CnsValidator>();
+            var profissionais = scope.ServiceProvider.GetRequiredService<IProfissionalService>();
+
+            var cns = CnsValidator.Normalizar(profissional.Cns);
+            if (!cnsValidator.EhValido(cns))
+            {
+                _logger.LogWarning(
+                    "Profissional de teste não criado: CNS configurado ({Cns}) é inválido.",
+                    profissional.Cns);
+                return;
+            }
+
+            var existente = await profissionais.ObterPorCnsAsync(cns!, cancellationToken);
+            if (existente is not null)
+            {
+                _logger.LogInformation("Profissional de teste já existe, nada a fazer: CNS {Cns}.", cns);
+                return;
+            }
+
+            await profissionais.CriarAsync(cns!, profissional.Senha, cancellationToken);
+            _logger.LogInformation("Profissional de teste criado automaticamente: CNS {Cns}.", cns);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Falha ao criar o profissional de teste automaticamente.");
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

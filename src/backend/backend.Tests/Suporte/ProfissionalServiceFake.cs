@@ -7,6 +7,8 @@ internal sealed class ProfissionalServiceFake : IProfissionalService
 {
     private readonly List<Profissional> _profissionais = new();
 
+    internal int Total => _profissionais.Count;
+
     public ProfissionalServiceFake Adicionar(Profissional profissional)
     {
         _profissionais.Add(profissional);

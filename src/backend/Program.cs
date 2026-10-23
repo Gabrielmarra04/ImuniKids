@@ -13,6 +13,30 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+    {
+        if (builder.Environment.IsDevelopment())
+        {
+            // O Flutter Web em desenvolvimento (flutter run -d chrome) usa uma
+            // porta aleatória; aceitamos qualquer porta em localhost/127.0.0.1.
+            policy.SetIsOriginAllowed(origin =>
+                    Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+                    && (uri.Host == "localhost" || uri.Host == "127.0.0.1"))
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+            return;
+        }
+
+        // Produção: apenas as origens explicitamente configuradas.
+        policy.WithOrigins(corsOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 builder.Services.AddSwaggerGen(options =>
 {
     options.SchemaFilter<ConsultaCnsSchemaFilter>();
@@ -114,11 +138,30 @@ app.UseHttpsRedirection();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+app.UseCors("Frontend");
+
+// Frontend web (Flutter) compilado no Docker e servido pelo próprio backend
+// na raiz "/". Em desenvolvimento local sem build web, o wwwroot não existe e
+// estas linhas não têm efeito (o front roda via `flutter run`).
+var webRoot = app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+var indexHtml = Path.Combine(webRoot, "index.html");
+if (File.Exists(indexHtml))
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
+
+if (File.Exists(indexHtml))
+{
+    // Rotas do SPA (ex.: /painel) caem no index.html do Flutter.
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();
 
