@@ -21,8 +21,10 @@ services:
 
   api:
     build:
-      context: ./src/backend
-      dockerfile: Dockerfile
+      # Contexto na raiz: o Dockerfile compila o backend (.NET) e o
+      # frontend web (Flutter) e serve o SPA em "/" no mesmo container.
+      context: .
+      dockerfile: src/backend/Dockerfile
     container_name: imunikids-api
     restart: unless-stopped
     depends_on:

@@ -1,0 +1,22 @@
+# Contexto de build = raiz do repositório (necessário para o Dockerfile da API
+# compilar também o Flutter Web de src/frontend).
+.git
+.gitignore
+.vs
+.idea
+**/bin
+**/obj
+**/build
+**/.dart_tool
+**/node_modules
+**/.svelte-kit
+**/.playwright-mcp
+**/.idea
+**/*.iml
+src/mobile
+docs
+presentation
+videos
+help
+ai
+.agents

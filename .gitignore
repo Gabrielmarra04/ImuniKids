@@ -3,6 +3,8 @@
 # =========================
 bin/
 obj/
+# Build do Flutter Web copiado para o backend (gerado pelo script)
+src/backend/wwwroot/
 .vs/
 .agents/
 
