@@ -42,3 +42,7 @@ Assim que a primeira versão do sistema estiver disponível, deverá complementa
 # Apresentação
 
 <li><a href="presentation/README.md"> Apresentação da solução</a></li>
+
+# Contribuição
+
+As convenções de commit estão documentadas em [CONTRIBUTING.md](CONTRIBUTING.md): Conventional Commits em português do Brasil, com a descrição no **modo imperativo** (ex.: `feat(mobile): adiciona login do responsável`), assunto de até 50 caracteres e corpo de até 72 colunas.
