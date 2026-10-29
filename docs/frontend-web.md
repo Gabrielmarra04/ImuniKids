@@ -34,7 +34,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Luiz Felipe] | `felipeliquer` | `📝 Em Progresso` | [Seção 1.2](#12-estilizacao-e-design-sistema) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves (Home, Cadastro, Dashboards) | Melquizedeque S. Lobo | `zdekdev` | `📝 Em Progresso` | [Seção 2.1](#21-telas-implementadas) | [ ] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Luiz Felipe] | `felipeliquer` | `📝 Em Progresso` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
-| **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
+| **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | Melquizedeque S. Lobo | `zdekdev` | `✔️ Entregue` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
 | **H37c** | `T3.6` | `ATV3.2` | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-arquivos-de-testes) | [ ] |
 | **H35c** | `T3.7` | `ATV3.1` | Configuração de Build, Otimização (Assets, Caching) e Docker | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web) | [ ] |
 | **H37c** | `T3.8` | `ATV3.2` | Proposta de Implantação e Pipeline de CI/CD Web | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) | [ ] |
@@ -61,17 +61,33 @@ Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de
 
 Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais planejados.
 
-*   **Página 1: Login / Cadastro Administrativo**: [Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
-*   **Página 2: Dashboard de Soluções**: ...
+[Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
+
+*   **Página 1: Login do profissional**: Tela inicial do portal. Campos: **CNS** (15 dígitos; ao completar dispara `POST /api/v1/auth/profissional/consulta-cns` e exibe o nome do profissional), **Estabelecimento de saúde** (`FSelect` de CNES preenchido com os vínculos ativos retornados) e **Senha** (só habilita após escolher o CNES). Na submissão o formulário é validado e chama `POST /api/v1/auth/profissional/login` com CNS + CNES + senha; em caso de sucesso a sessão é persistida (`shared_preferences`) e o usuário segue para o painel, e em caso de erro a mensagem/`errorCode` do backend é exibida em um *toast*. O link **Primeiro acesso** abre a página 2.
+*   **Página 2: Meu primeiro acesso**: Cadastro do profissional em `POST /api/v1/auth/profissional/primeiro-acesso`. Campos: **CNS** (validado no DATASUS via `consulta-cns` antes de liberar o restante), **Senha** (mínimo de 6 caracteres, mesmo limite do backend) e **Confirmar senha**. Não há campo de CNES: a conta é do CNS e vale para todos os estabelecimentos em que o profissional atua — o vínculo ativo retornado pela consulta é enviado apenas porque o backend confere o par CNS × CNES antes de gravar. Na submissão valida-se senha/confirmação e a conta é criada (201); o retorno leva de volta ao login com o CNS preenchido e um *toast* de sucesso, enquanto `409 CONTA_JA_EXISTE` orienta a usar o login.
+*   **Página 3: Dashboard de Soluções**: ...
 
 *Insira ou anexe Screenshots funcionais do sistema rodando:*
+
+**Login do profissional de saúde**
+
+<img width="900" alt="Tela de login do profissional de saúde" src="img/login-preview.png" />
+
+**Primeiro acesso do profissional de saúde**
+
+<img width="900" alt="Tela de primeiro acesso (cadastro) do profissional de saúde" src="img/primeiro-acesso-preview.png" />
+
 ```
 [Insira aqui imagens das telas navegáveis na Web para evidência física]
 ```
 
 ## 2.2. Rotas e Estado de Autenticação
 
-[Descreva como o aplicativo lida com autenticação. Explique se há um contexto de autenticação global para guardar o JWT gerado no backend, como o guardião de rotas (Route Guards) protege as páginas privadas de usuários sem login e como os dados são retidos no navegador (ex: localStorage, sessionStorage).]
+Quando o profissional entra, o portal guarda no navegador um "comprovante" de acesso (o token emitido pelo backend), junto com o tipo de usuário e a data de validade. A senha nunca fica salva. Esse registro fica no armazenamento local do navegador (`shared_preferences`, que na web usa o `localStorage`), então quem recarrega a página ou abre o portal de novo continua logado.
+
+Antes de mostrar qualquer tela, o sistema lê esse registro e confere a validade: sessão válida abre direto o painel; sessão ausente, vencida ou corrompida abre o login (e o registro inválido é apagado). Como o painel só é montado depois dessa checagem, não existe caminho para a área privada de quem não está logado — é esse controle que faz o papel de guarda de rota (Route Guard).
+
+Ao sair, o botão de logout apaga o registro do navegador e devolve o usuário ao login. O portal é uma página única: a troca entre login e painel acontece dentro da própria aplicação, sem endereços separados como `/login` ou `/painel`.
 
 ---
 
@@ -111,15 +127,23 @@ sequenceDiagram
 
 ## 4.1. Arquivos de Testes
 
-- **Ferramenta de Asserção de Interface**: (Ex: `Jest`, `React Testing Library`, `Cypress`, `Playwright`).
-- **Comando de Execução**: `npm run test` ou `npm run cypress:run`.
+- **Ferramenta de Asserção de Interface**: `flutter_test` (widget tests) e `MockClient` do `package:http/testing` para simular o backend sem rede.
+- **Comando de Execução**: `flutter test` (executado em `src/frontend/`).
+
+Arquivos: [test/widget_test.dart](../src/frontend/test/widget_test.dart), [test/profissional_api_test.dart](../src/frontend/test/profissional_api_test.dart) e [test/app_session_test.dart](../src/frontend/test/app_session_test.dart).
 
 ### Tabela de Cobertura de Testes Web:
 
 | Componente Web | Tipo de Teste (Unitário/E2E) | Cenário de Teste Validado | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Formulário de Entrada** | Unitário | Validação de preenchimento, e-mail inválido, botão desabilitado | ✔️ Passou |
-| **Integração de Compra** | E2E | Fluxo completo desde seleção de item, autenticação até sucesso | ✔️ Passou |
+| **Tela de Login** | Unitário (widget) | Renderiza título, campos CNS/estabelecimento/senha, botão Entrar e o bloco de dados de teste; clicar em Entrar sem CNS mostra o aviso "Informe os 15 dígitos do CNS" sem chamar a rede | ✔️ Passou |
+| **Link de Primeiro acesso** | Unitário (widget) | Tocar no link abre a tela de cadastro com os campos CNS, Confirmar senha e o botão "Criar acesso" | ✔️ Passou |
+| **API — consulta-cns** | Unitário | 200 desserializa nome e vínculos; 400 lança `ApiException` com `CNS_INVALIDO` | ✔️ Passou |
+| **API — login** | Unitário | 401 lança `ApiException` com `CREDENCIAIS_INVALIDAS` | ✔️ Passou |
+| **API — primeiro acesso** | Unitário | 201 desserializa a conta criada e envia o corpo esperado; 409 lança `ApiException` com `CONTA_JA_EXISTE` | ✔️ Passou |
+| **Sessão do profissional** | Unitário | Grava e reconstrói a sessão; devolve nulo quando expirada ou sem registro; limpar apaga os dados | ✔️ Passou |
+
+**Resultado: 11 testes, todos passando** (`flutter test` → `All tests passed!`).
 
 ---
 
