@@ -12,4 +12,26 @@ class ImuniColors {
 
   /// Cor de texto/ícones sobre a cor principal.
   static const Color primaryForeground = Color(0xFFFFFFFF);
+
+  /// Verde-escuro dos títulos.
+  static const Color primaryDark = Color(0xFF123F3F);
+
+  /// Verde dos selos de sucesso (vacina em dia).
+  static const Color success = Color(0xFF4BCAA1);
+
+  /// Laranja dos selos de alerta (vacina atrasada, pendência).
+  static const Color warning = Color(0xFFEE946B);
+
+  /// Fundo cinza claro da área de conteúdo.
+  static const Color background = Color(0xFFEFEFEF);
+
+  /// Fundo branco dos cartões.
+  static const Color card = Color(0xFFFFFFFF);
+
+  /// Borda fina de cartões e campos.
+  static const Color border = Color(0xFFE2E2E1);
+
+  /// Texto secundário (labels, legendas).
+  static const Color textMuted = Color(0xFF999995);
 }
+

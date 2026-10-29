@@ -39,45 +39,48 @@ class PainelScreen extends StatelessWidget {
           ),
         ],
       ),
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            // Scroll no body: ocupa toda a altura e centraliza quando há espaço.
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: Column(
-                      spacing: 12,
-                      crossAxisAlignment: .start,
-                      children: [
-                        Text(
-                          'Bem-vindo${claims?.nome != null ? ', ${claims!.nome}' : ''}',
-                          style: context.theme.typography.display.xl.copyWith(
-                            color: context.theme.colors.primary,
-                            fontWeight: .w600,
-                          ),
-                        ),
-                        if (claims?.estabelecimento != null)
+      child: ColoredBox(
+        color: ImuniColors.background,
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              // Scroll no body: ocupa toda a altura e centraliza quando há espaço.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: Column(
+                        spacing: 12,
+                        crossAxisAlignment: .start,
+                        children: [
                           Text(
-                            [
-                              claims!.estabelecimento,
-                              if (claims.cnes != null) 'CNES ${claims.cnes}',
-                            ].join(' · '),
+                            'Bem-vindo${claims?.nome != null ? ', ${claims!.nome}' : ''}',
+                            style: context.theme.typography.display.xl.copyWith(
+                              color: context.theme.colors.primary,
+                              fontWeight: .w600,
+                            ),
                           ),
-                        if (claims?.cns != null) Text('CNS ${claims!.cns}'),
-                        Text(
-                          'Sessão válida até '
-                          '${expiracao.hour.toString().padLeft(2, '0')}:${expiracao.minute.toString().padLeft(2, '0')}.',
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Painel em construção. As funcionalidades de acompanhamento serão adicionadas nas próximas etapas.',
-                        ),
-                      ],
+                          if (claims?.estabelecimento != null)
+                            Text(
+                              [
+                                claims!.estabelecimento,
+                                if (claims.cnes != null) 'CNES ${claims.cnes}',
+                              ].join(' · '),
+                            ),
+                          if (claims?.cns != null) Text('CNS ${claims!.cns}'),
+                          Text(
+                            'Sessão válida até '
+                            '${expiracao.hour.toString().padLeft(2, '0')}:${expiracao.minute.toString().padLeft(2, '0')}.',
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Painel em construção. As funcionalidades de acompanhamento serão adicionadas nas próximas etapas.',
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

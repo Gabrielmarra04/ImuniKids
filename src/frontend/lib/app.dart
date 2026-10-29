@@ -38,6 +38,7 @@ class ImuniKidsWebApp extends StatelessWidget {
     return MaterialApp(
       title: 'ImuniKids — Portal do profissional',
       debugShowCheckedModeBanner: false,
+      themeMode: ThemeMode.light, // Tema claro fixo
       supportedLocales: FLocalizations.supportedLocales,
       localizationsDelegates: const [...FLocalizations.localizationsDelegates],
       // Em Flutter Web o scroll é gerenciado pelo próprio app; escondemos a
