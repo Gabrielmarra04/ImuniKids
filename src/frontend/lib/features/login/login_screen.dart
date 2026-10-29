@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/profissional_api.dart';
+import '../../core/config/brand_colors.dart';
 import '../../core/models/profissional_models.dart';
 import '../../core/session/app_session.dart';
+import '../../core/widgets/imuni_card.dart';
 import '../painel/painel_screen.dart';
 
 /// Tela de login do profissional de saúde.
@@ -195,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   'ImuniKids',
                                   style: context.theme.typography.display.xl2
                                       .copyWith(
-                                        color: context.theme.colors.primary,
+                                        color: ImuniColors.accent,
                                         fontWeight: .w700,
                                         height: 1,
                                       ),
@@ -205,104 +207,114 @@ class _LoginScreenState extends State<LoginScreen> {
                             const Text('Portal do profissional de saúde'),
                           ],
                         ),
-                        FTextField(
-                          control: FTextFieldControl.managed(
-                            controller: _cns,
-                            onChange: (value) => _aoDigitarCns(value),
-                          ),
-                          label: const Text('CNS'),
-                          hint: '000000000000000',
-                          description: Text(_descricaoCns),
-                          error: _erroCns != null ? Text(_erroCns!) : null,
-                          enabled: !desabilitado,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
-                          ],
-                        ),
-                        FSelect<String>(
-                          items: {
-                            for (final vinculo in _vinculosAtivos)
-                              _rotuloVinculo(vinculo): vinculo.cnes!,
-                          },
-                          control: FSelectControl.lifted(
-                            value: _cnes,
-                            onChange: (value) => setState(() => _cnes = value),
-                          ),
-                          label: const Text('Estabelecimento de saúde'),
-                          hint: 'Selecione o estabelecimento',
-                          description: const Text(
-                            'O CNES da unidade é validado no login.',
-                          ),
-                          enabled: _vinculosAtivos.isNotEmpty && !desabilitado,
-                        ),
-                        FTextField.password(
-                          control: FTextFieldControl.managed(
-                            controller: _senha,
-                          ),
-                          label: const Text('Senha'),
-                          hint: 'Sua senha',
-                          description: Text(
-                            _cnes == null
-                                ? 'Selecione o estabelecimento para liberar a senha.'
-                                : 'Senha cadastrada no primeiro acesso.',
-                          ),
-                          enabled: _cnes != null && !desabilitado,
-                          onSubmit: (_) => _entrar(),
-                        ),
-                        const SizedBox(height: 4),
-                        FButton(
-                          onPress: _entrar,
-                          child: Text(_enviando ? 'Entrando…' : 'Entrar'),
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: context.theme.colors.muted,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: context.theme.colors.border,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              spacing: 6,
-                              crossAxisAlignment: .start,
-                              children: [
-                                Text(
-                                  'Dados para teste',
-                                  style: TextStyle(
-                                    fontWeight: .w600,
-                                    color: context.theme.colors.foreground,
+                        ImuniCard(
+                          child: Column(
+                            spacing: 16,
+                            crossAxisAlignment: .stretch,
+                            children: [
+                              FTextField(
+                                control: FTextFieldControl.managed(
+                                  controller: _cns,
+                                  onChange: (value) => _aoDigitarCns(value),
+                                ),
+                                label: const Text('CNS'),
+                                hint: '000000000000000',
+                                description: Text(_descricaoCns),
+                                error: _erroCns != null ? Text(_erroCns!) : null,
+                                enabled: !desabilitado,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(15),
+                                ],
+                              ),
+                              FSelect<String>(
+                                items: {
+                                  for (final vinculo in _vinculosAtivos)
+                                    _rotuloVinculo(vinculo): vinculo.cnes!,
+                                },
+                                control: FSelectControl.lifted(
+                                  value: _cnes,
+                                  onChange: (value) => setState(() => _cnes = value),
+                                ),
+                                label: const Text('Estabelecimento de saúde'),
+                                hint: 'Selecione o estabelecimento',
+                                description: const Text(
+                                  'O CNES da unidade é validado no login.',
+                                ),
+                                enabled: _vinculosAtivos.isNotEmpty && !desabilitado,
+                              ),
+                              FTextField.password(
+                                control: FTextFieldControl.managed(
+                                  controller: _senha,
+                                ),
+                                label: const Text('Senha'),
+                                hint: 'Sua senha',
+                                description: Text(
+                                  _cnes == null
+                                      ? 'Selecione o estabelecimento para liberar a senha.'
+                                      : 'Senha cadastrada no primeiro acesso.',
+                                ),
+                                enabled: _cnes != null && !desabilitado,
+                                onSubmit: (_) => _entrar(),
+                              ),
+                              const SizedBox(height: 4),
+                              FButton(
+                                onPress: _entrar,
+                                child: Text(_enviando ? 'Entrando…' : 'Entrar'),
+                              ),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: context.theme.colors.muted,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: context.theme.colors.border,
                                   ),
                                 ),
-                                SelectableText(
-                                  'CNS: 700406463990141',
-                                  style: TextStyle(
-                                    color: context.theme.colors.mutedForeground,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    spacing: 6,
+                                    crossAxisAlignment: .start,
+                                    children: [
+                                      Text(
+                                        'Dados para teste',
+                                        style: TextStyle(
+                                          fontWeight: .w700,
+                                          color: ImuniColors.primaryDark,
+                                        ),
+                                      ),
+                                      SelectableText(
+                                        'CNS: 700406463990141',
+                                        style: TextStyle(
+                                          color: context.theme.colors.mutedForeground,
+                                        ),
+                                      ),
+                                      SelectableText(
+                                        'Senha: Teste123',
+                                        style: TextStyle(
+                                          color: context.theme.colors.mutedForeground,
+                                        ),
+                                      ),
+                                      SelectableText(
+                                        'Digite o CNS, aguarde a consulta ao DATASUS, selecione o estabelecimento '
+                                        '(ex.: SMART MED · CNES 4153391), informe a senha e entre. '
+                                        'Recarregar a página mantém a sessão.',
+                                        style: TextStyle(
+                                          color: context.theme.colors.mutedForeground,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SelectableText(
-                                  'Senha: Teste123',
-                                  style: TextStyle(
-                                    color: context.theme.colors.mutedForeground,
-                                  ),
-                                ),
-                                SelectableText(
-                                  'Digite o CNS, aguarde a consulta ao DATASUS, selecione o estabelecimento '
-                                  '(ex.: SMART MED · CNES 4153391), informe a senha e entre. '
-                                  'Recarregar a página mantém a sessão.',
-                                  style: TextStyle(
-                                    color: context.theme.colors.mutedForeground,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
-                        const Text(
+                        Text(
                           'Acesso restrito a profissionais de saúde vinculados ao SUS.',
+                          textAlign: .center,
+                          style: TextStyle(fontSize: 13, color: ImuniColors.textMuted),
                         ),
                       ],
                     ),

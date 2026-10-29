@@ -16,6 +16,12 @@ class ImuniColors {
   /// Verde-escuro dos títulos.
   static const Color primaryDark = Color(0xFF123F3F);
 
+  /// Âmbar do logotipo "ImuniKids" no portal web (Figma, `#F59E0B`).
+  ///
+  /// Uso restrito à marca do título: sobre fundo claro o contraste é baixo
+  /// (~2,1:1 no branco), então não serve para texto de corpo.
+  static const Color accent = Color(0xFFF59E0B);
+
   /// Verde dos selos de sucesso (vacina em dia).
   static const Color success = Color(0xFF4BCAA1);
 
