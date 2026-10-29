@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/config/brand_colors.dart';
 import '../../core/models/profissional_models.dart';
 import '../../core/session/app_session.dart';
+import '../../core/widgets/imuni_card.dart';
 import '../login/login_screen.dart';
 
 /// Painel inicial do profissional de saúde (esqueleto).
@@ -56,28 +57,32 @@ class PainelScreen extends StatelessWidget {
                         spacing: 12,
                         crossAxisAlignment: .start,
                         children: [
-                          Text(
-                            'Bem-vindo${claims?.nome != null ? ', ${claims!.nome}' : ''}',
-                            style: context.theme.typography.display.xl.copyWith(
-                              color: context.theme.colors.primary,
-                              fontWeight: .w600,
+                          ImuniCard(
+                            titulo: 'Bem-vindo${claims?.nome != null ? ', ${claims!.nome}' : ''}',
+                            child: Column(
+                              spacing: 8,
+                              crossAxisAlignment: .start,
+                              children: [
+                                if (claims?.estabelecimento != null)
+                                  Text(
+                                    [
+                                      claims!.estabelecimento,
+                                      if (claims.cnes != null) 'CNES ${claims.cnes}',
+                                    ].join(' · '),
+                                  ),
+                                if (claims?.cns != null) Text('CNS ${claims!.cns}'),
+                                Text(
+                                  'Sessão válida até '
+                                  '${expiracao.hour.toString().padLeft(2, '0')}:${expiracao.minute.toString().padLeft(2, '0')}.',
+                                ),
+                              ],
                             ),
                           ),
-                          if (claims?.estabelecimento != null)
-                            Text(
-                              [
-                                claims!.estabelecimento,
-                                if (claims.cnes != null) 'CNES ${claims.cnes}',
-                              ].join(' · '),
+                          const ImuniCard(
+                            titulo: 'Em construção',
+                            child: Text(
+                              'As funcionalidades de acompanhamento serão adicionadas nas próximas etapas.',
                             ),
-                          if (claims?.cns != null) Text('CNS ${claims!.cns}'),
-                          Text(
-                            'Sessão válida até '
-                            '${expiracao.hour.toString().padLeft(2, '0')}:${expiracao.minute.toString().padLeft(2, '0')}.',
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Painel em construção. As funcionalidades de acompanhamento serão adicionadas nas próximas etapas.',
                           ),
                         ],
                       ),
