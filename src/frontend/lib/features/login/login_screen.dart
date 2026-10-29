@@ -9,6 +9,7 @@ import '../../core/models/profissional_models.dart';
 import '../../core/session/app_session.dart';
 import '../../core/widgets/imuni_card.dart';
 import '../painel/painel_screen.dart';
+import '../primeiro_acesso/primeiro_acesso_screen.dart';
 
 /// Tela de login do profissional de saúde.
 ///
@@ -145,6 +146,24 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  /// Abre o cadastro de primeiro acesso e, ao voltar com um CNS cadastrado,
+  /// pré-preenche o campo e dispara a consulta para agilizar o login.
+  Future<void> _abrirPrimeiroAcesso() async {
+    final cns = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const PrimeiroAcessoScreen()),
+    );
+    if (!mounted || cns == null) return;
+
+    _cns.text = cns;
+    showFToast(
+      context: context,
+      icon: const Icon(FLucideIcons.circleCheck),
+      title: const Text('Acesso criado'),
+      description: const Text('Conta criada. Informe sua senha para entrar.'),
+    );
+    await _aoDigitarCns(TextEditingValue(text: cns));
+  }
+
   String _rotuloVinculo(Vinculo vinculo) {
     final estabelecimento = vinculo.estabelecimento ?? 'Estabelecimento';
     final local = [
@@ -262,6 +281,12 @@ class _LoginScreenState extends State<LoginScreen> {
                               FButton(
                                 onPress: _entrar,
                                 child: Text(_enviando ? 'Entrando…' : 'Entrar'),
+                              ),
+                              FButton(
+                                variant: .ghost,
+                                size: .sm,
+                                onPress: _abrirPrimeiroAcesso,
+                                child: const Text('Primeiro acesso'),
                               ),
                               DecoratedBox(
                                 decoration: BoxDecoration(

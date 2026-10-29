@@ -13,6 +13,8 @@ import 'api_exception.dart';
 ///   (CNES) pelo CNS; 400 `CNS_INVALIDO`, 404, 503.
 /// * `POST /api/v1/auth/profissional/login` — autentica com CNS + CNES + senha;
 ///   400, 401 `CREDENCIAIS_INVALIDAS`, 404, 503.
+/// * `POST /api/v1/auth/profissional/primeiro-acesso` — cria a conta; 201,
+///   400 `CNS_INVALIDO`/`DADOS_INVALIDOS`, 409 `CONTA_JA_EXISTE`, 404, 503.
 class ProfissionalApi {
   ProfissionalApi({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
@@ -29,6 +31,25 @@ class ProfissionalApi {
   Future<LoginResponse> login({required String cns, required String cnes, required String senha}) async {
     final body = await _post(ApiConfig.loginPath, {'cns': cns, 'cnes': cnes, 'senha': senha});
     return LoginResponse.fromJson(body);
+  }
+
+  /// Cria a conta do profissional no primeiro acesso.
+  ///
+  /// A conta é do profissional (CNS), não do estabelecimento. O backend,
+  /// porém, exige um CNES de vínculo ativo como conferência antes de gravar
+  /// (ver `AuthService.PrimeiroAcessoAsync`) — o CNES é descartado depois.
+  /// Por isso o chamador informa o CNES obtido em [consultarCns].
+  Future<PrimeiroAcessoResponse> primeiroAcesso({
+    required String cns,
+    required String cnes,
+    required String senha,
+  }) async {
+    final body = await _post(ApiConfig.primeiroAcessoPath, {
+      'cns': cns,
+      'cnes': cnes,
+      'senha': senha,
+    });
+    return PrimeiroAcessoResponse.fromJson(body);
   }
 
   Future<Map<String, dynamic>> _post(String path, Map<String, Object?> payload) async {

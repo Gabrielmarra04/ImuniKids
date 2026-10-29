@@ -27,4 +27,5 @@ class ApiConfig {
 
   static const String consultaCnsPath = '/api/v1/auth/profissional/consulta-cns';
   static const String loginPath = '/api/v1/auth/profissional/login';
+  static const String primeiroAcessoPath = '/api/v1/auth/profissional/primeiro-acesso';
 }

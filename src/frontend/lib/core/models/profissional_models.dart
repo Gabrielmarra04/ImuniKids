@@ -65,3 +65,21 @@ class LoginResponse {
     expiraEm: DateTime.parse(json['expiraEm'] as String),
   );
 }
+
+/// Resposta 201 do `POST /api/v1/auth/profissional/primeiro-acesso`.
+///
+/// Espelha `src/backend/DTOs/PrimeiroAcessoProfissionalResponse.cs`. Não traz
+/// token: depois do cadastro o profissional faz login normalmente.
+class PrimeiroAcessoResponse {
+  const PrimeiroAcessoResponse({required this.id, required this.cns, required this.criadoEm});
+
+  final String id;
+  final String cns;
+  final DateTime criadoEm;
+
+  factory PrimeiroAcessoResponse.fromJson(Map<String, dynamic> json) => PrimeiroAcessoResponse(
+    id: json['id'] as String,
+    cns: json['cns'] as String,
+    criadoEm: DateTime.parse(json['criadoEm'] as String),
+  );
+}

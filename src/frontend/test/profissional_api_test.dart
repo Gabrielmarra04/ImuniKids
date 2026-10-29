@@ -59,5 +59,50 @@ void main() {
         ),
       );
     });
+
+    test('primeiro-acesso 201 desserializa a conta criada', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.toString(),
+          'http://localhost:5050/api/v1/auth/profissional/primeiro-acesso',
+        );
+        expect(request.body, '{"cns":"700406463990141","cnes":"4153391","senha":"Teste123"}');
+        return http.Response(
+          '{"id":"abc123","cns":"700406463990141","criadoEm":"2026-10-23T12:00:00"}',
+          201,
+        );
+      });
+
+      final response = await ProfissionalApi(client: client).primeiroAcesso(
+        cns: '700406463990141',
+        cnes: '4153391',
+        senha: 'Teste123',
+      );
+
+      expect(response.id, 'abc123');
+      expect(response.cns, '700406463990141');
+      expect(response.criadoEm, DateTime.parse('2026-10-23T12:00:00'));
+    });
+
+    test('primeiro-acesso 409 lança ApiException com CONTA_JA_EXISTE', () async {
+      final client = MockClient((request) async => http.Response(
+            '{"errorCode":"CONTA_JA_EXISTE","message":"Ja existe uma conta para este CNS."}',
+            409,
+          ));
+
+      await expectLater(
+        ProfissionalApi(client: client).primeiroAcesso(
+          cns: '700406463990141',
+          cnes: '4153391',
+          senha: 'Teste123',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 409)
+              .having((e) => e.errorCode, 'errorCode', 'CONTA_JA_EXISTE'),
+        ),
+      );
+    });
   });
 }
