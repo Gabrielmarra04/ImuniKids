@@ -31,7 +31,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
 | :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
 | **H37b** | `T3.1` | `ATV3.1` | Configuração do Projeto Web (Create React App, Vite, etc.) | Melquizedeque S. Lobo | `zdekdev` | `✔️ Entregue` | [Instalação/README](../src/frontend/README.md) | [ ] |
-| **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Luiz Felipe] | `felipeliquer` | `📝 Em Progresso` | [Seção 1.2](#12-estilizacao-e-design-sistema) | [ ] |
+| **H37b** | `T3.2` | `ATV3.1` | Estilização Global, Layout Base Responsivo e Temas (CSS) | [Luiz Felipe] | `felipeliquer` | `✔️ Entregue` | [Seção 1.2](#12-estilização-global-e-layout-base) | [ ] |
 | **H37b** | `T3.3` | `ATV3.1` | Desenvolvimento das Telas Chaves (Home, Cadastro, Dashboards) | Melquizedeque S. Lobo | `zdekdev` | `📝 Em Progresso` | [Seção 2.1](#21-telas-implementadas) | [ ] |
 | **H35b** | `T3.4` | `ATV3.1` | Consumo Assíncrono da API backend (Services HTTP / Axios) | [Luiz Felipe] | `felipeliquer` | `📝 Em Progresso` | [Seção 3.2](#32-servicos-de-chamada-a-api) | [ ] |
 | **H37b** | `T3.5` | `ATV3.1` | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas) | Melquizedeque S. Lobo | `zdekdev` | `✔️ Entregue` | [Seção 2.2](#22-rotas-e-estado-de-autenticacao) | [ ] |
@@ -47,7 +47,47 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 ## 1.1. Identidade Visual da Interface Web
 
-[Justifique as escolhas visuais do design em conformidade com o que foi planejado na Etapa 1. Descreva brevemente a paleta de cores (ex: Primary `#1B2A47`, Secondary `#E2E8F0`), a tipografia (ex: `Inter, sans-serif`) e a biblioteca de componentes visuais adotada se houver (ex: TailwindCSS, ChakraUI, Bootstrap).]
+O visual segue o protótipo do Figma da área do profissional de saúde. A interface usa um tema claro fixo, pensado para quem trabalha em uma UBS: leitura rápida, layout limpo e aparência confiável.
+
+| Uso | Cor |
+|---|---|
+| Principal (logo, destaques) | `#1C6B6B` |
+| Principal escura (títulos) | `#123F3F` |
+| Sucesso (ex.: vacina em dia) | `#4BCAA1` |
+| Alerta (ex.: vacina atrasada) | `#EE946B` |
+| Fundo da tela | `#EFEFEF` |
+| Cartões | `#FFFFFF` |
+| Borda | `#E2E2E1` |
+| Texto secundário | `#999995` |
+
+As cores ficam em `src/frontend/lib/core/config/brand_colors.dart` (classe `ImuniColors`), para todas as telas usarem os mesmos valores.
+
+**Tipografia:** fonte padrão do tema do Flutter, sem fonte personalizada nesta etapa.
+
+**Componentes:** Flutter Web com a biblioteca Forui e os widgets Material, mais componentes próprios do projeto (seção 1.2).
+
+## 1.2. Estilização Global e Layout Base
+
+O tema é claro e fixo (`themeMode: ThemeMode.light` no `app.dart`) e as cores ficam em um só lugar, para todas as telas terem o mesmo visual. Criamos componentes reutilizáveis:
+
+| Componente | Arquivo | Para que serve |
+|---|---|---|
+| `ImuniCard` | `lib/core/widgets/imuni_card.dart` | Cartão branco com borda e título opcional |
+| `StatusBadge` | `lib/core/widgets/status_badge.dart` | Selo verde (ok) ou laranja (alerta) |
+| `ImuniButton` | `lib/core/widgets/imuni_button.dart` | Botão principal ou secundário |
+| `LayoutBase` | `lib/core/layout/layout_base.dart` | Moldura das telas internas: cabeçalho + conteúdo |
+
+**Cabeçalho:** logo ImuniKids, campo de busca de criança por CPF e o perfil do profissional no canto direito (com "Meu perfil" e "Sair"). Ele se repete em todas as telas.
+
+**Responsivo:** o conteúdo fica centralizado, com largura máxima de 1100 px, e rola na vertical. Em telas menores que 700 px, o nome do profissional some e fica só o ícone do perfil, para a busca ter espaço.
+
+**Tela larga**
+
+<img width="900" alt="Painel do profissional em tela larga, com cabeçalho e conteúdo centralizado" src="img/layout-base-largo.png" />
+
+**Tela estreita**
+
+<img width="400" alt="Painel do profissional em tela estreita, com busca e ícone do perfil" src="img/layout-base-estreito.png" />
 
 ---
 
