@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImuniKids.Backend.Controllers;
 
-/// RF-111: autorizacao de acesso do profissional aos dados da crianca (Endpoints 10 a 14 do contexto.md).
+/// RF-111: autorizacao de acesso do profissional aos dados da crianca (Endpoints 10 a 15 do contexto.md).
 /// Nenhuma resposta vai para cache: o painel consulta a situacao repetidamente e precisa do valor atual,
 /// e os dados de um menor nao devem ficar guardados no navegador ou em proxies.
 [ApiController]
@@ -127,6 +127,28 @@ public sealed class AutorizacaoAcessoController : ControllerBase
         }
 
         var resultado = await _service.ListarDoResponsavelAsync(responsavelId, usuarioId, status, cancellationToken);
+
+        return resultado.Status == StatusOperacaoAutorizacao.Ok
+            ? Ok(resultado.Resposta)
+            : Falha(resultado.Status);
+    }
+
+    /// situacao do acesso do profissional autenticado a cada crianca em que ele ja pediu acesso (painel web).
+    [HttpGet("profissional/autorizacao")]
+    [Authorize(Roles = TiposUsuario.Profissional)]
+    [ProducesResponseType(typeof(IReadOnlyList<SolicitacaoDoProfissionalResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> ListarDoProfissional([FromQuery] string? status, CancellationToken cancellationToken)
+    {
+        var profissionalId = User.ObterUsuarioId();
+        if (profissionalId is null)
+        {
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
+        }
+
+        var resultado = await _service.ListarDoProfissionalAsync(profissionalId, status, cancellationToken);
 
         return resultado.Status == StatusOperacaoAutorizacao.Ok
             ? Ok(resultado.Resposta)

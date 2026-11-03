@@ -21,6 +21,9 @@ public interface ICriancaRepository
     /// Criancas vinculadas ao responsavel, somente com nome, responsaveis e autorizacoes de acesso.
     Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken);
 
+    /// Criancas com ao menos uma solicitacao de acesso do profissional, somente com nome e autorizacoes de acesso.
+    Task<IReadOnlyList<Crianca>> ListarComSolicitacaoDoProfissionalAsync(string profissionalId, CancellationToken cancellationToken);
+
     /// Grava a solicitacao somente se o profissional nao tiver outra pendente ou aprovada dentro do prazo
     /// para a crianca. Verificacao e gravacao sao uma unica operacao atomica no banco.
     Task<bool> AdicionarAutorizacaoAsync(

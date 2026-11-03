@@ -91,7 +91,75 @@ public sealed class TestDataSeeder : IHostedService
             _logger.LogError(ex, "Falha ao criar a conta de teste automaticamente.");
         }
 
+        await SemearCriancaAsync(cancellationToken);
         await SemearProfissionalAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Cria a criança de teste vinculada ao responsável de teste se ainda não
+    /// existir criança com o CPF configurado. Usa o fluxo real de cadastro
+    /// (<see cref="CriancaService"/>), com as mesmas validações da API.
+    /// </summary>
+    private async Task SemearCriancaAsync(CancellationToken cancellationToken)
+    {
+        var crianca = _settings.TestCrianca;
+        if (!crianca.Enabled)
+        {
+            return;
+        }
+
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var usuarios = scope.ServiceProvider.GetRequiredService<IUsuarioService>();
+            var cadastro = scope.ServiceProvider.GetRequiredService<CriancaService>();
+
+            var email = _settings.TestResponsavel.Email.Trim().ToLowerInvariant();
+            var responsavel = await usuarios.ObterPorEmailAsync(email, cancellationToken);
+            if (responsavel?.Id is null)
+            {
+                _logger.LogWarning(
+                    "Criança de teste não criada: o responsável de teste ({Email}) não existe.",
+                    email);
+                return;
+            }
+
+            var resultado = await cadastro.CadastrarAsync(
+                new CadastroCriancaRequest
+                {
+                    NomeCompleto = crianca.NomeCompleto,
+                    DataNascimento = crianca.DataNascimento,
+                    Sexo = crianca.Sexo,
+                    Cpf = crianca.Cpf,
+                    Alergia = crianca.Alergia
+                },
+                responsavel.Id,
+                cancellationToken);
+
+            switch (resultado.Status)
+            {
+                case StatusCadastroCrianca.Ok:
+                    _logger.LogInformation(
+                        "Criança de teste criada automaticamente: {Id}, vinculada a {Email}.",
+                        resultado.Resposta!.Id,
+                        email);
+                    break;
+
+                case StatusCadastroCrianca.CpfJaCadastrado:
+                    _logger.LogInformation("Criança de teste já existe, nada a fazer.");
+                    break;
+
+                default:
+                    _logger.LogWarning(
+                        "Criança de teste não criada ({Status}); revise a seção Seed:TestCrianca.",
+                        resultado.Status);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Falha ao criar a criança de teste automaticamente.");
+        }
     }
 
     /// <summary>

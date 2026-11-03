@@ -179,6 +179,21 @@ public class MapeamentoMongoTests
     }
 
     [Fact]
+    public void Lista_do_profissional_busca_criancas_com_solicitacao_dele()
+    {
+        var filtro = CriancaRepository
+            .FiltroComSolicitacaoDoProfissional(Dados.Profissional)
+            .Render(ArgumentosDeRenderizacao());
+
+        // O id do profissional e gravado como ObjectId: comparado como texto, o filtro nao acharia nada.
+        Assert.Equal(BsonDocument.Parse("""
+        {
+          "autorizacoesAcesso": { "$elemMatch": { "profissionalId": ObjectId("650000000000000000000011") } }
+        }
+        """), filtro);
+    }
+
+    [Fact]
     public void Resposta_so_e_gravada_por_responsavel_vinculado_em_solicitacao_pendente_no_prazo()
     {
         var filtro = CriancaRepository

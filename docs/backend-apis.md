@@ -300,6 +300,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Situação da solicitação (RF-111, Endpoint 12) | Sim (`profissional` solicitante ou `responsavel` vinculado) | Gabriel Yuri |
 | `GET` | `/api/v1/responsavel/{responsavelId}/autorizacao` | Solicitações feitas às crianças do responsável, com filtro por status (RF-111, Endpoint 13) | Sim (`responsavel`) | Gabriel Yuri |
 | `PATCH` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | Aprovação ou negação da solicitação pelo responsável (RF-111, Endpoint 14) | Sim (`responsavel` vinculado) | Gabriel Yuri |
+| `GET` | `/api/v1/profissional/autorizacao` | Situação do acesso do profissional a cada criança já solicitada, com filtro por status (RF-111, Endpoint 15) | Sim (`profissional`) | Gabriel Yuri |
 |`POST`| `/api/v1/campanha/alerta` | Cria alertas personalizados para campanhas de vacinas - RF-110 | Sim | Nathaliene Cristina|
 | `GET` | `/api/v1/crianca/{criancaId}/crescimento` | Histórico de crescimento da criança (peso, altura, perímetro cefálico, IMC e idade em meses) - RF-108 | Sim | João Vitor (`joaomacedo02`) |
 
@@ -1138,15 +1139,52 @@ Exemplo (`409 Conflict` - prazo de resposta vencido):
 }
 ```
 
+#### Endpoint: `/api/v1/profissional/autorizacao` (Situação dos Acessos do Profissional - RF-111, Endpoint 15)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: profissional de saúde, identificado pelo token. A rota não tem id, então ninguém lista os pedidos de outro profissional.
+- **Parâmetro de Consulta (opcional)**: `status`, com `pendente`, `aprovado`, `negado` ou `expirado` (sem diferenciar maiúsculas). Sem o parâmetro, retorna todas.
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Uso**: tela inicial do painel web. Enquanto houver pedido `pendente`, o painel consulta este endpoint a cada 5 segundos.
+- **Payload de Resposta de Sucesso (`200 OK`)**: um item por criança, com a solicitação mais recente do profissional para ela e o status calculado no momento da consulta, da mais recente para a mais antiga. Sem nenhuma, a lista vem vazia (`[]`).
+
+```json
+[
+  {
+    "id": "autorizacaoId",
+    "criancaId": "criancaId",
+    "nomeCrianca": "Helena Carvalho",
+    "status": "aprovado",
+    "dataSolicitacao": "2026-09-28T14:00:00Z",
+    "prazoResposta": "2026-09-28T16:00:00Z",
+    "dataResposta": "2026-09-28T14:03:10Z",
+    "dataExpiracao": "2026-09-28T16:03:10Z"
+  }
+]
+```
+
+Pedidos anteriores da mesma criança continuam gravados para auditoria, mas não aparecem: o painel mostra a situação atual de cada acesso.
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `STATUS_INVALIDO` | Valor de `status` fora da lista |
+| `401` | `TOKEN_AUSENTE` | Requisição sem o cabeçalho `Authorization` |
+| `401` | `TOKEN_INVALIDO` | Token com assinatura, emissor ou audiência inválidos, ou sem a identificação do usuário |
+| `401` | `TOKEN_EXPIRADO` | Token vencido |
+| `403` | `ACESSO_NEGADO` | Token de responsável (perfil sem permissão para a rota) |
+
 #### Onde está no código
 
 | Arquivo (`src/backend/`) | Responsabilidade |
 | :--- | :--- |
-| `Controllers/AutorizacaoAcessoController.cs` | Endpoints 10 a 14: perfil exigido em cada rota (`[Authorize(Roles)]`), limite de buscas e `Cache-Control: no-store` |
-| `Services/AutorizacaoAcessoService.cs` | Regras da busca, da solicitação, da listagem e da resposta; notificação dos responsáveis |
+| `Controllers/AutorizacaoAcessoController.cs` | Endpoints 10 a 15: perfil exigido em cada rota (`[Authorize(Roles)]`), limite de buscas e `Cache-Control: no-store` |
+| `Services/AutorizacaoAcessoService.cs` | Regras da busca, da solicitação, das listagens (do responsável e do profissional) e da resposta; notificação dos responsáveis |
 | `Services/AcessoCriancaService.cs` | Regra única de acesso aos dados da criança (Endpoints 3 a 8): o responsável vinculado sempre acessa; o profissional, só com aprovação dentro do prazo. Já usada pela vacinação e pelo crescimento, e pronta para os Endpoints 3, 6 e 8 |
 | `Models/AutorizacaoAcesso.cs` | Status calculado na leitura (`StatusEm`): `pendente` e `aprovado` viram `expirado` quando o respectivo prazo passa |
-| `Repositories/CriancaRepository.cs` | Gravações atômicas das regras 5 (uma solicitação por vez) e 8 (resposta definitiva) |
+| `Repositories/CriancaRepository.cs` | Gravações atômicas das regras 5 (uma solicitação por vez) e 8 (resposta definitiva); consulta das crianças com pedido do profissional (`$elemMatch` em `autorizacoesAcesso.profissionalId`, Endpoint 15) |
 | `Configuration/AutorizacaoSettings.cs` e `Configuration/LimiteDeBusca.cs` | `Autorizacao:DuracaoHoras` (2) e `Autorizacao:LimiteBuscasPorMinuto` (30), validados quando a API sobe |
 
 
@@ -1274,7 +1312,7 @@ As regras de negócio completas (status, prazos e regras 1 a 12) estão na [seç
 1. O profissional faz login (RF-101) e localiza a criança pelo CPF: `POST /api/v1/crianca/busca`.
 2. Solicita o acesso: `POST /api/v1/crianca/{criancaId}/autorizacao`. O pedido nasce `pendente`, com `prazoResposta` de 2 horas, e cada responsável da criança recebe uma notificação.
 3. O responsável vê o pedido no aplicativo (`GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente`) e responde com `aprovado` ou `negado`: `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
-4. Enquanto isso, o painel acompanha a situação: `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}`.
+4. Enquanto isso, o painel acompanha a situação: `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` na tela da criança e `GET /api/v1/profissional/autorizacao` na tela inicial, que lista a situação de todos os pedidos do profissional.
 5. Aprovado, o profissional lê e registra os dados de saúde da criança por 2 horas a partir da aprovação. Depois disso recebe `403 AUTORIZACAO_EXPIRADA` e pode pedir de novo. Negado ou sem resposta em 2 horas, os dados continuam fechados (`403 AUTORIZACAO_NAO_CONCEDIDA`).
 
 O diagrama mostra o mesmo fluxo, requisição por requisição:

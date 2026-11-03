@@ -62,6 +62,11 @@ public class AutorizacaoAcessoServiceTests
         string responsavelId = Dados.ResponsavelVinculado) =>
         _servico.ListarDoResponsavelAsync(responsavelId, responsavelId, status, CancellationToken.None);
 
+    private Task<ResultadoAutorizacao<IReadOnlyList<SolicitacaoDoProfissionalResponse>>> ListarDoProfissional(
+        string? status = null,
+        string profissionalId = Dados.Profissional) =>
+        _servico.ListarDoProfissionalAsync(profissionalId, status, CancellationToken.None);
+
     private async Task<StatusAcessoCrianca> AcessoDoProfissional() =>
         (await _acesso.VerificarAsync(Dados.CriancaId, Dados.Profissional, TiposUsuario.Profissional, CancellationToken.None)).Status;
 
@@ -462,6 +467,81 @@ public class AutorizacaoAcessoServiceTests
 
         Assert.Equal(StatusOperacaoAutorizacao.Ok, resultado.Status);
         Assert.Empty(resultado.Resposta!);
+    }
+
+    // ---------- Endpoint 15: situacao do acesso do profissional ----------
+
+    [Fact]
+    public async Task Profissional_lista_a_solicitacao_mais_recente_de_cada_crianca()
+    {
+        var negadaAntes = Dados.Negada(Dados.Agora.AddHours(-5));
+        var pendente = Dados.Pendente(Dados.Agora);
+        CriancaCom(negadaAntes, pendente, Dados.Aprovada(Dados.Agora, Dados.OutroProfissional));
+        var aprovada = Dados.Aprovada(Dados.Agora.AddMinutes(-30));
+        _criancas.Adicionar(Dados.NovaCrianca(id: OutraCrianca, autorizacoes: new[] { aprovada }));
+
+        var resultado = await ListarDoProfissional();
+
+        Assert.Equal(StatusOperacaoAutorizacao.Ok, resultado.Status);
+        var lista = resultado.Resposta!;
+        Assert.Equal(new[] { pendente.Id, aprovada.Id }, lista.Select(s => s.Id));
+        Assert.Equal(new[] { Dados.CriancaId, OutraCrianca }, lista.Select(s => s.CriancaId));
+        Assert.Equal(new[] { StatusAutorizacao.Pendente, StatusAutorizacao.Aprovado }, lista.Select(s => s.Status));
+        Assert.All(lista, s => Assert.Equal("Helena Carvalho", s.NomeCrianca));
+        Assert.Equal(pendente.PrazoResposta, lista[0].PrazoResposta);
+        Assert.Equal(aprovada.DataExpiracao, lista[1].DataExpiracao);
+    }
+
+    [Fact]
+    public async Task Lista_do_profissional_calcula_expirado_na_leitura()
+    {
+        var semResposta = Dados.Pendente(Dados.Agora.AddHours(-3));
+        CriancaCom(semResposta);
+        var vencida = Dados.Aprovada(Dados.Agora.AddHours(-3));
+        _criancas.Adicionar(Dados.NovaCrianca(id: OutraCrianca, autorizacoes: new[] { vencida }));
+
+        var lista = (await ListarDoProfissional()).Resposta!;
+
+        Assert.All(lista, s => Assert.Equal(StatusAutorizacao.Expirado, s.Status));
+        Assert.Equal(2, lista.Count);
+    }
+
+    [Theory]
+    [InlineData("pendente", StatusAutorizacao.Pendente)]
+    [InlineData("APROVADO", StatusAutorizacao.Aprovado)]
+    [InlineData(" negado ", StatusAutorizacao.Negado)]
+    [InlineData("expirado", StatusAutorizacao.Expirado)]
+    public async Task Lista_do_profissional_filtra_pelo_status_calculado(string filtro, string esperado)
+    {
+        CriancaCom(Dados.Pendente(Dados.Agora));
+        _criancas.Adicionar(Dados.NovaCrianca(id: OutraCrianca, autorizacoes: new[] { Dados.Aprovada(Dados.Agora) }));
+        _criancas.Adicionar(Dados.NovaCrianca(id: "650000000000000000000103", autorizacoes: new[] { Dados.Negada(Dados.Agora) }));
+        _criancas.Adicionar(Dados.NovaCrianca(
+            id: "650000000000000000000104",
+            autorizacoes: new[] { Dados.Pendente(Dados.Agora.AddHours(-3)) }));
+
+        var lista = (await ListarDoProfissional(filtro)).Resposta!;
+
+        Assert.Equal(esperado, Assert.Single(lista).Status);
+    }
+
+    [Fact]
+    public async Task Lista_do_profissional_nao_mostra_solicitacoes_de_outro_profissional()
+    {
+        CriancaCom(Dados.Aprovada(Dados.Agora, Dados.OutroProfissional));
+
+        var resultado = await ListarDoProfissional();
+
+        Assert.Equal(StatusOperacaoAutorizacao.Ok, resultado.Status);
+        Assert.Empty(resultado.Resposta!);
+    }
+
+    [Fact]
+    public async Task Lista_do_profissional_recusa_filtro_de_status_desconhecido()
+    {
+        var resultado = await ListarDoProfissional("revogado");
+
+        Assert.Equal(StatusOperacaoAutorizacao.FiltroDeStatusInvalido, resultado.Status);
     }
 
     // ---------- Endpoint 14: resposta do responsavel ----------

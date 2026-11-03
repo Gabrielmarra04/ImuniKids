@@ -142,6 +142,9 @@ internal sealed class AnexoRepositoryFake : ICriancaRepository
     public Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Crianca>>(_criancas.Values.Where(c => c.Responsaveis.Contains(responsavelId)).ToList());
 
+    public Task<IReadOnlyList<Crianca>> ListarComSolicitacaoDoProfissionalAsync(string profissionalId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Crianca>>(_criancas.Values.Where(c => c.AutorizacoesAcesso.Any(a => a.ProfissionalId == profissionalId)).ToList());
+
     public Task<bool> AdicionarAutorizacaoAsync(string criancaId, AutorizacaoAcesso autorizacao, DateTime agora, CancellationToken cancellationToken) =>
         Task.FromResult(false);
 

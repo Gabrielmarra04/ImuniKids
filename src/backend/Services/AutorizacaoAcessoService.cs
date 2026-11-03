@@ -237,6 +237,41 @@ public sealed class AutorizacaoAcessoService
         return ResultadoAutorizacao<IReadOnlyList<SolicitacaoAcessoResponse>>.Ok(solicitacoes);
     }
 
+    /// <summary>
+    /// Endpoint 15: situacao do acesso do profissional a cada crianca em que ele ja pediu acesso,
+    /// pela solicitacao mais recente dele, da mais recente para a mais antiga.
+    /// </summary>
+    public async Task<ResultadoAutorizacao<IReadOnlyList<SolicitacaoDoProfissionalResponse>>> ListarDoProfissionalAsync(
+        string profissionalId,
+        string? status,
+        CancellationToken cancellationToken)
+    {
+        var filtro = string.IsNullOrWhiteSpace(status) ? null : status.Trim().ToLowerInvariant();
+        if (filtro is not null && !FiltrosValidos.Contains(filtro))
+        {
+            return StatusOperacaoAutorizacao.FiltroDeStatusInvalido;
+        }
+
+        if (!ObjectId.TryParse(profissionalId, out _))
+        {
+            return ResultadoAutorizacao<IReadOnlyList<SolicitacaoDoProfissionalResponse>>.Ok(
+                Array.Empty<SolicitacaoDoProfissionalResponse>());
+        }
+
+        var agora = Agora();
+        var criancas = await _criancas.ListarComSolicitacaoDoProfissionalAsync(profissionalId, cancellationToken);
+
+        var solicitacoes = criancas
+            .Select(crianca => (Crianca: crianca, Ultima: DoProfissional(crianca, profissionalId).MaxBy(a => a.DataSolicitacao)))
+            .Where(item => item.Ultima is not null)
+            .Select(item => ParaSolicitacaoDoProfissional(item.Crianca, item.Ultima!, agora))
+            .Where(solicitacao => filtro is null || solicitacao.Status == filtro)
+            .OrderByDescending(solicitacao => solicitacao.DataSolicitacao)
+            .ToList();
+
+        return ResultadoAutorizacao<IReadOnlyList<SolicitacaoDoProfissionalResponse>>.Ok(solicitacoes);
+    }
+
     public async Task<ResultadoAutorizacao<AutorizacaoAcessoResponse>> ResponderAsync(
         string criancaId,
         string autorizacaoId,
@@ -408,6 +443,21 @@ public sealed class AutorizacaoAcessoService
             Nome = autorizacao.ProfissionalNome,
             Estabelecimento = autorizacao.Estabelecimento
         },
+        Status = autorizacao.StatusEm(agora),
+        DataSolicitacao = autorizacao.DataSolicitacao,
+        PrazoResposta = autorizacao.PrazoResposta,
+        DataResposta = autorizacao.DataResposta,
+        DataExpiracao = autorizacao.DataExpiracao
+    };
+
+    private static SolicitacaoDoProfissionalResponse ParaSolicitacaoDoProfissional(
+        Crianca crianca,
+        AutorizacaoAcesso autorizacao,
+        DateTime agora) => new()
+    {
+        Id = autorizacao.Id,
+        CriancaId = crianca.Id!,
+        NomeCrianca = crianca.NomeCompleto,
         Status = autorizacao.StatusEm(agora),
         DataSolicitacao = autorizacao.DataSolicitacao,
         PrazoResposta = autorizacao.PrazoResposta,

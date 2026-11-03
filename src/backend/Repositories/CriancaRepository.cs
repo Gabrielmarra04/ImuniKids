@@ -83,6 +83,26 @@ public sealed class CriancaRepository : ICriancaRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Crianca>> ListarComSolicitacaoDoProfissionalAsync(
+        string profissionalId,
+        CancellationToken cancellationToken)
+    {
+        var projecao = Builders<Crianca>.Projection
+            .Include(c => c.NomeCompleto)
+            .Include(c => c.AutorizacoesAcesso);
+
+        return await _context.Criancas
+            .Find(FiltroComSolicitacaoDoProfissional(profissionalId))
+            .Project<Crianca>(projecao)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// Criancas em que o profissional fez ao menos uma solicitacao de acesso (Endpoint 15).
+    public static FilterDefinition<Crianca> FiltroComSolicitacaoDoProfissional(string profissionalId) =>
+        Builders<Crianca>.Filter.ElemMatch(
+            c => c.AutorizacoesAcesso,
+            Builders<AutorizacaoAcesso>.Filter.Eq(a => a.ProfissionalId, profissionalId));
+
     public async Task<bool> AdicionarAutorizacaoAsync(
         string criancaId,
         AutorizacaoAcesso autorizacao,

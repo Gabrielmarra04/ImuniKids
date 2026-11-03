@@ -11,6 +11,8 @@ public sealed class SeedSettings
     public TestResponsavelSettings TestResponsavel { get; set; } = new();
 
     public TestProfissionalSettings TestProfissional { get; set; } = new();
+
+    public TestCriancaSettings TestCrianca { get; set; } = new();
 }
 
 /// <summary>
@@ -48,4 +50,25 @@ public sealed class TestProfissionalSettings
     public string Cns { get; set; } = "700406463990141";
 
     public string Senha { get; set; } = "Teste123";
+}
+
+/// <summary>
+/// Criança de teste vinculada ao responsável de teste (<see cref="TestResponsavelSettings.Email"/>),
+/// criada automaticamente quando <see cref="Enabled"/> é <c>true</c> e ainda não existe
+/// criança com o CPF configurado. Permite testar a busca por CPF e a autorização de
+/// acesso (RF-111) no portal web sem cadastrar a criança pelo aplicativo.
+/// </summary>
+public sealed class TestCriancaSettings
+{
+    public bool Enabled { get; set; }
+
+    public string NomeCompleto { get; set; } = "Helena Silva";
+
+    public DateOnly DataNascimento { get; set; } = new(2024, 5, 10);
+
+    public string Sexo { get; set; } = "feminino";
+
+    public string Cpf { get; set; } = "52998224725";
+
+    public string? Alergia { get; set; }
 }

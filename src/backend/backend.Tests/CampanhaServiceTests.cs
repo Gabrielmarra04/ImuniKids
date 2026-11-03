@@ -93,6 +93,9 @@ file sealed class CriancaRepositoryFakeLocal : ICriancaRepository
     public Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Crianca>>(new List<Crianca>());
 
+    public Task<IReadOnlyList<Crianca>> ListarComSolicitacaoDoProfissionalAsync(string profissionalId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Crianca>>(new List<Crianca>());
+
     public Task<bool> AdicionarAutorizacaoAsync(string criancaId, AutorizacaoAcesso autorizacao, DateTime agora, CancellationToken cancellationToken) =>
         Task.FromResult(false);
 

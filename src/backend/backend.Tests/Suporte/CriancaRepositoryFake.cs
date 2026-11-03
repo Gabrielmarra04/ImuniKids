@@ -86,6 +86,17 @@ internal sealed class CriancaRepositoryFake : ICriancaRepository
         return Task.FromResult(criancas);
     }
 
+    public Task<IReadOnlyList<Crianca>> ListarComSolicitacaoDoProfissionalAsync(
+        string profissionalId,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<Crianca> criancas = _criancas.Values
+            .Where(crianca => crianca.AutorizacoesAcesso.Any(a => a.ProfissionalId == profissionalId))
+            .ToList();
+
+        return Task.FromResult(criancas);
+    }
+
     public Task<bool> AdicionarAutorizacaoAsync(
         string criancaId,
         AutorizacaoAcesso autorizacao,

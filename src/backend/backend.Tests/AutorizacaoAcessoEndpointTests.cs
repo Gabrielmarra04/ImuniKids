@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace ImuniKids.Backend.Tests;
 
-/// <summary>RF-111 pela API: Endpoints 10 a 14 e o efeito da autorizacao nos dados da crianca.</summary>
+/// <summary>RF-111 pela API: Endpoints 10 a 15 e o efeito da autorizacao nos dados da crianca.</summary>
 public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
 {
     private const string UrlBusca = "/api/v1/crianca/busca";
@@ -33,6 +33,8 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
 
     private static string UrlDoResponsavel(string responsavelId = Dados.ResponsavelVinculado) =>
         $"/api/v1/responsavel/{responsavelId}/autorizacao";
+
+    private const string UrlDoProfissional = "/api/v1/profissional/autorizacao";
 
     private static string UrlVacinacao() => $"/api/v1/crianca/{Dados.CriancaId}/vacinacao";
 
@@ -189,6 +191,7 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
             await anonimo.PostAsync(UrlSolicitacoes(), null),
             await anonimo.GetAsync(UrlSolicitacao(autorizacaoId)),
             await anonimo.GetAsync(UrlDoResponsavel()),
+            await anonimo.GetAsync(UrlDoProfissional),
             await anonimo.PatchAsJsonAsync(UrlSolicitacao(autorizacaoId), new { status = "aprovado" })
         };
 
@@ -393,5 +396,63 @@ public class AutorizacaoAcessoEndpointTests : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
         Assert.Equal("SOLICITACAO_NAO_ENCONTRADA", await ErrorCode(resposta));
+    }
+
+    [Fact]
+    public async Task Painel_do_profissional_acompanha_a_situacao_do_acesso()
+    {
+        var profissional = Profissional();
+        var autorizacaoId = await SolicitarAcesso(profissional);
+
+        // Pendente logo apos o pedido, no contrato do Endpoint 15.
+        var pendente = await profissional.GetAsync(UrlDoProfissional);
+        Assert.Equal(HttpStatusCode.OK, pendente.StatusCode);
+        var item = Assert.Single((await Json(pendente)).EnumerateArray());
+        Assert.Equal(
+            new[] { "criancaId", "dataExpiracao", "dataResposta", "dataSolicitacao", "id", "nomeCrianca", "prazoResposta", "status" },
+            Campos(item));
+        Assert.Equal(autorizacaoId, item.GetProperty("id").GetString());
+        Assert.Equal(Dados.CriancaId, item.GetProperty("criancaId").GetString());
+        Assert.Equal("Helena Carvalho", item.GetProperty("nomeCrianca").GetString());
+        Assert.Equal("pendente", item.GetProperty("status").GetString());
+
+        // O responsavel nega: a lista passa a mostrar negado, e o filtro de pendentes fica vazio.
+        await Responsavel().PatchAsJsonAsync(UrlSolicitacao(autorizacaoId), new { status = "negado" });
+        var negado = Assert.Single((await Json(await profissional.GetAsync(UrlDoProfissional))).EnumerateArray());
+        Assert.Equal("negado", negado.GetProperty("status").GetString());
+        Assert.Empty((await Json(await profissional.GetAsync(UrlDoProfissional + "?status=pendente"))).EnumerateArray());
+
+        // Outro profissional nao ve o pedido.
+        Assert.Empty((await Json(await Profissional(Dados.OutroProfissional).GetAsync(UrlDoProfissional))).EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Painel_do_profissional_mostra_pedido_sem_resposta_como_expirado()
+    {
+        var profissional = Profissional();
+        await SolicitarAcesso(profissional);
+        _factory.Relogio.Agora = _factory.Relogio.Agora.AddHours(2).AddMinutes(1);
+
+        var item = Assert.Single((await Json(await profissional.GetAsync(UrlDoProfissional))).EnumerateArray());
+
+        Assert.Equal("expirado", item.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task Responsavel_nao_lista_solicitacoes_do_profissional()
+    {
+        var resposta = await Responsavel().GetAsync(UrlDoProfissional);
+
+        Assert.Equal(HttpStatusCode.Forbidden, resposta.StatusCode);
+        Assert.Equal("ACESSO_NEGADO", await ErrorCode(resposta));
+    }
+
+    [Fact]
+    public async Task Filtro_de_status_invalido_na_lista_do_profissional_retorna_400()
+    {
+        var resposta = await Profissional().GetAsync(UrlDoProfissional + "?status=qualquer");
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        Assert.Equal("STATUS_INVALIDO", await ErrorCode(resposta));
     }
 }
