@@ -185,4 +185,4 @@ A validade (`Autorizacao:DuracaoHoras`, padrão `2`) e o limite de buscas por CP
 
 No Swagger, só os endpoints com `[Authorize]` aparecem com o cadeado; os públicos (login, primeiro acesso, consulta-cns) ficam sem ele.
 
-O token expira em 60 minutos (`Jwt:ExpiracaoMinutos`); vencido, faça login novamente.
+O token expira em 480 minutos, ou 8 horas (`Jwt:ExpiracaoMinutos`); vencido, faça login novamente.

@@ -431,7 +431,7 @@ O `cnes` deve ser um dos vínculos retornados por `consulta-cns`, e a senha prec
 }
 ```
 
-O token é do tipo `Bearer` e expira em 60 minutos; além de `sub` e do perfil, ele carrega `cns`, `nome`, `cnes` e `estabelecimento` (detalhes na seção 3.3).
+O token é do tipo `Bearer` e expira em 480 minutos (8 horas, um turno de trabalho); além de `sub` e do perfil, ele carrega `cns`, `nome`, `cnes` e `estabelecimento` (detalhes na seção 3.3).
 
 - **Respostas de erro**:
 
@@ -1202,7 +1202,7 @@ A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a A
 | Item | Como está implementado |
 | :--- | :--- |
 | **Algoritmo de assinatura** | `HS256` (HMAC com SHA-256): usa uma chave secreta compartilhada entre quem gera e quem valida o token |
-| **Tempo de expiração** | 60 minutos (`Jwt:ExpiracaoMinutos` no `appsettings.json`); passado esse prazo, é preciso logar novamente |
+| **Tempo de expiração** | 480 minutos, ou 8 horas (`Jwt:ExpiracaoMinutos` no `appsettings.json` e no `appsettings.Development.json`), para cobrir um turno de trabalho sem novo login; passado esse prazo, é preciso logar novamente. Vale para os dois perfis (profissional e responsável) e é independente dos prazos de 2 horas da autorização de acesso do RF-111 (`Autorizacao:DuracaoHoras`) |
 | **Chave secreta** | Não fica no Git: em desenvolvimento cada aluno gera a sua com *user-secrets*; no Docker vem da variável `JWT_SECRET_KEY` (arquivo `.env`) |
 | **Emissor e público** | `ImuniKids.Api` e `ImuniKids.Clientes`, definidos no `appsettings.json` |
 
