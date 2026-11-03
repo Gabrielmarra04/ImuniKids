@@ -1,3 +1,4 @@
+
 using ImuniKids.Backend.DTOs.Anexos;
 using ImuniKids.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -23,45 +24,33 @@ public sealed class AnexoController : ControllerBase
         CancellationToken cancellationToken)
     {
         var usuario = UsuarioAutenticado.From(User);
-
-        if (usuario is null)
-        {
-            return Unauthorized();
-        }
+        if (usuario is null) return Unauthorized();
 
         var resultado = await _service.ListarAsync(
-            criancaId,
-            usuario,
-            cancellationToken);
+            criancaId, usuario, cancellationToken);
 
         return resultado.Status switch
         {
             StatusAnexo.Ok => Ok(resultado.Dados),
-            StatusAnexo.IdInvalido => BadRequest("ID da crian�a inv�lido."),
-            StatusAnexo.CriancaNaoEncontrada => NotFound("Crian�a n�o encontrada."),
+            StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
+            StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
             StatusAnexo.SemAcesso => Forbid(),
             _ => StatusCode(500)
         };
     }
 
     [HttpPost]
-    public async Task<IActionResult> Adicionar(
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> Enviar(
         string criancaId,
-        [FromBody] CriarAnexoRequest request,
+        [FromForm] EnviarAnexoRequest request,
         CancellationToken cancellationToken)
     {
         var usuario = UsuarioAutenticado.From(User);
+        if (usuario is null) return Unauthorized();
 
-        if (usuario is null)
-        {
-            return Unauthorized();
-        }
-
-        var resultado = await _service.AdicionarAsync(
-            criancaId,
-            request,
-            usuario,
-            cancellationToken);
+        var resultado = await _service.EnviarAsync(
+            criancaId, request, usuario, cancellationToken);
 
         return resultado.Status switch
         {
@@ -69,11 +58,51 @@ public sealed class AnexoController : ControllerBase
                 nameof(Listar),
                 new { criancaId },
                 resultado.Dados),
-            StatusAnexo.IdInvalido => BadRequest("ID da crian�a inv�lido."),
-            StatusAnexo.CriancaNaoEncontrada => NotFound("Crian�a n�o encontrada."),
+
+            StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
+            StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
+            StatusAnexo.SemAcesso => Forbid(),
+            StatusAnexo.ArquivoInvalido => BadRequest("Formato ou tipo de arquivo inválido."),
+            StatusAnexo.ArquivoMuitoGrande => StatusCode(413, "O arquivo excede o limite de 10 MB."),
+            StatusAnexo.ArquivoVazio => BadRequest("O arquivo está vazio."),
+            _ => StatusCode(500)
+        };
+    }
+
+    [HttpGet("{anexoId}/download")]
+    public async Task<IActionResult> Baixar(
+        string criancaId,
+        string anexoId,
+        CancellationToken cancellationToken)
+    {
+        var usuario = UsuarioAutenticado.From(User);
+        if (usuario is null) return Unauthorized();
+
+        var resultado = await _service.BaixarAsync(
+            criancaId, anexoId, usuario, cancellationToken);
+
+        return resultado.Status switch
+        {
+            StatusAnexo.Ok => CriarDownload(resultado.Dados),
+            StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
+            StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
+            StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo não encontrado."),
             StatusAnexo.SemAcesso => Forbid(),
             _ => StatusCode(500)
         };
+    }
+
+    private IActionResult CriarDownload(object? dados)
+    {
+        if (dados is not BaixarAnexoResponse arquivo)
+        {
+            return StatusCode(500);
+        }
+
+        return File(
+            arquivo.Conteudo,
+            arquivo.TipoConteudo,
+            arquivo.NomeArquivo);
     }
 
     [HttpPatch("{anexoId}")]
@@ -84,25 +113,17 @@ public sealed class AnexoController : ControllerBase
         CancellationToken cancellationToken)
     {
         var usuario = UsuarioAutenticado.From(User);
-
-        if (usuario is null)
-        {
-            return Unauthorized();
-        }
+        if (usuario is null) return Unauthorized();
 
         var resultado = await _service.AtualizarAsync(
-            criancaId,
-            anexoId,
-            request,
-            usuario,
-            cancellationToken);
+            criancaId, anexoId, request, usuario, cancellationToken);
 
         return resultado.Status switch
         {
             StatusAnexo.Ok => Ok(resultado.Dados),
-            StatusAnexo.IdInvalido => BadRequest("ID da crian�a inv�lido."),
-            StatusAnexo.CriancaNaoEncontrada => NotFound("Crian�a n�o encontrada."),
-            StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo n�o encontrado."),
+            StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
+            StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
+            StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo não encontrado."),
             StatusAnexo.SemAcesso => Forbid(),
             _ => StatusCode(500)
         };
@@ -115,24 +136,17 @@ public sealed class AnexoController : ControllerBase
         CancellationToken cancellationToken)
     {
         var usuario = UsuarioAutenticado.From(User);
-
-        if (usuario is null)
-        {
-            return Unauthorized();
-        }
+        if (usuario is null) return Unauthorized();
 
         var resultado = await _service.RemoverAsync(
-            criancaId,
-            anexoId,
-            usuario,
-            cancellationToken);
+            criancaId, anexoId, usuario, cancellationToken);
 
         return resultado.Status switch
         {
             StatusAnexo.Ok => NoContent(),
-            StatusAnexo.IdInvalido => BadRequest("ID da crian�a inv�lido."),
-            StatusAnexo.CriancaNaoEncontrada => NotFound("Crian�a n�o encontrada."),
-            StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo n�o encontrado."),
+            StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
+            StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
+            StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo não encontrado."),
             StatusAnexo.SemAcesso => Forbid(),
             _ => StatusCode(500)
         };

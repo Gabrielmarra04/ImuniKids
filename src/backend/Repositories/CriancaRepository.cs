@@ -271,70 +271,53 @@ public sealed class CriancaRepository : ICriancaRepository
             cancellationToken: cancellationToken);
     }
 
+    
     public async Task<bool> AtualizarAnexoAsync(
-        string criancaId,
-        string anexoId,
-        Anexo anexo,
-        CancellationToken cancellationToken)
+         string criancaId,
+         string anexoId,
+         Anexo anexo,
+         CancellationToken cancellationToken)
     {
-        var crianca = await _context.Criancas
-            .Find(c => c.Id == criancaId)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (crianca is null)
-        {
-            return false;
-        }
-
-        var indice = crianca.Anexos
-            .FindIndex(a => a.Id == anexoId);
-
-        if (indice < 0)
-        {
-            return false;
-        }
+        var filter = Builders<Crianca>.Filter.And(
+          Builders<Crianca>.Filter.Eq(c => c.Id, criancaId),
+          Builders<Crianca>.Filter.ElemMatch(
+            c => c.Anexos,
+            a => a.Id == anexoId));
 
         anexo.Id = anexoId;
 
-        crianca.Anexos[indice] = anexo;
+        var update = Builders<Crianca>.Update
+        .Set(c => c.Anexos[-1], anexo);
 
-        await _context.Criancas.ReplaceOneAsync(
-            c => c.Id == criancaId,
-            crianca,
+        var resultado = await _context.Criancas.UpdateOneAsync(
+            filter,
+            update,
             cancellationToken: cancellationToken);
 
-        return true;
+        return resultado.MatchedCount == 1;
     }
 
+   
     public async Task<bool> RemoverAnexoAsync(
-        string criancaId,
-        string anexoId,
-        CancellationToken cancellationToken)
+         string criancaId,
+         string anexoId,
+         CancellationToken cancellationToken)
     {
-        var crianca = await _context.Criancas
-            .Find(c => c.Id == criancaId)
-            .FirstOrDefaultAsync(cancellationToken);
+        var filter = Builders<Crianca>.Filter.And(
+           Builders<Crianca>.Filter.Eq(c => c.Id, criancaId),
+           Builders<Crianca>.Filter.ElemMatch(
+             c => c.Anexos,
+             a => a.Id == anexoId));
 
-        if (crianca is null)
-        {
-            return false;
-        }
+        var update = Builders<Crianca>.Update
+           .PullFilter(c => c.Anexos, a => a.Id == anexoId);
 
-        var anexo = crianca.Anexos
-            .FirstOrDefault(a => a.Id == anexoId);
+        var resultado = await _context.Criancas.UpdateOneAsync(
+           filter,
+           update,
+           cancellationToken: cancellationToken);
 
-        if (anexo is null)
-        {
-            return false;
-        }
-
-        crianca.Anexos.Remove(anexo);
-
-        await _context.Criancas.ReplaceOneAsync(
-            c => c.Id == criancaId,
-            crianca,
-            cancellationToken: cancellationToken);
-
-        return true;
+        return resultado.MatchedCount == 1;
     }
+
 }

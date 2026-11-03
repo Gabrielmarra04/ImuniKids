@@ -6,7 +6,10 @@ public enum StatusAnexo
     IdInvalido,
     CriancaNaoEncontrada,
     AnexoNaoEncontrado,
-    SemAcesso
+    SemAcesso,
+    ArquivoInvalido,
+    ArquivoMuitoGrande,
+    ArquivoVazio
 }
 
 public sealed class ResultadoAnexo
@@ -38,5 +41,20 @@ public sealed class ResultadoAnexo
     public static ResultadoAnexo SemAcesso() => new()
     {
         Status = StatusAnexo.SemAcesso
+    };
+
+    public static ResultadoAnexo ArquivoInvalido() => new()
+    {
+        Status = StatusAnexo.ArquivoInvalido
+    };
+
+    public static ResultadoAnexo ArquivoMuitoGrande() => new()
+    {
+        Status = StatusAnexo.ArquivoMuitoGrande
+    };
+
+    public static ResultadoAnexo ArquivoVazio() => new()
+    {
+        Status = StatusAnexo.ArquivoVazio
     };
 }

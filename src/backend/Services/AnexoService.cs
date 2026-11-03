@@ -1,3 +1,4 @@
+
 using ImuniKids.Backend.DTOs.Anexos;
 using ImuniKids.Backend.Models;
 using ImuniKids.Backend.Repositories;
@@ -8,10 +9,167 @@ namespace ImuniKids.Backend.Services;
 public sealed class AnexoService
 {
     private readonly ICriancaRepository _criancas;
+    private readonly AnexoArquivoService _arquivos;
 
-    public AnexoService(ICriancaRepository criancas)
+    private const long TamanhoMaximoArquivo = 10 * 1024 * 1024;
+
+    public AnexoService(
+        ICriancaRepository criancas,
+        AnexoArquivoService arquivos)
     {
         _criancas = criancas;
+        _arquivos = arquivos;
+    }
+
+    public async Task<ResultadoAnexo> EnviarAsync(
+        string criancaId,
+        EnviarAnexoRequest request,
+        UsuarioAutenticado usuario,
+        CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(criancaId, out _))
+        {
+            return ResultadoAnexo.IdInvalido();
+        }
+
+        var crianca = await _criancas.ObterPorIdAsync(
+            criancaId,
+            cancellationToken);
+
+        if (crianca is null)
+        {
+            return ResultadoAnexo.CriancaNaoEncontrada();
+        }
+
+        if (!TemAcesso(crianca, usuario))
+        {
+            return ResultadoAnexo.SemAcesso();
+        }
+
+        var arquivo = request.Arquivo;
+
+        if (arquivo is null || arquivo.Length == 0)
+        {
+            return ResultadoAnexo.ArquivoVazio();
+        }
+
+        if (arquivo.Length > TamanhoMaximoArquivo)
+        {
+            return ResultadoAnexo.ArquivoMuitoGrande();
+        }
+
+        var extensao = Path.GetExtension(arquivo.FileName)
+            .ToLowerInvariant();
+
+        var tipoConteudoEsperado = extensao switch
+        {
+            ".pdf" => "application/pdf",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".png" => "image/png",
+            _ => null
+        };
+
+        if (tipoConteudoEsperado is null ||
+            !string.Equals(
+                arquivo.ContentType,
+                tipoConteudoEsperado,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return ResultadoAnexo.ArquivoInvalido();
+        }
+
+        var nomeArquivo = Path.GetFileName(arquivo.FileName);
+
+        if (string.IsNullOrWhiteSpace(nomeArquivo))
+        {
+            return ResultadoAnexo.ArquivoInvalido();
+        }
+
+        await using var stream = arquivo.OpenReadStream();
+
+        var arquivoGridFsId = await _arquivos.SalvarAsync(
+            stream,
+            nomeArquivo,
+            cancellationToken);
+
+        var anexo = new Anexo
+        {
+            NomeArquivo = nomeArquivo,
+            DescricaoAnexo = request.DescricaoAnexo,
+            ArquivoGridFsId = arquivoGridFsId,
+            TipoConteudo = tipoConteudoEsperado,
+            TamanhoBytes = arquivo.Length,
+            EnviadoPor = usuario.Id
+        };
+
+        try
+        {
+            await _criancas.AdicionarAnexoAsync(
+                criancaId,
+                anexo,
+                cancellationToken);
+        }
+        catch
+        {
+            await _arquivos.ExcluirAsync(
+                arquivoGridFsId,
+                CancellationToken.None);
+
+            throw;
+        }
+
+        return ResultadoAnexo.Ok(anexo);
+    }
+
+    public async Task<ResultadoAnexo> BaixarAsync(
+        string criancaId,
+        string anexoId,
+        UsuarioAutenticado usuario,
+        CancellationToken cancellationToken)
+    {
+        if (!ObjectId.TryParse(criancaId, out _))
+        {
+            return ResultadoAnexo.IdInvalido();
+        }
+
+        var crianca = await _criancas.ObterPorIdAsync(
+            criancaId,
+            cancellationToken);
+
+        if (crianca is null)
+        {
+            return ResultadoAnexo.CriancaNaoEncontrada();
+        }
+
+        if (!TemAcesso(crianca, usuario))
+        {
+            return ResultadoAnexo.SemAcesso();
+        }
+
+        var anexo = crianca.Anexos
+            .FirstOrDefault(a => a.Id == anexoId);
+
+        if (anexo is null ||
+            string.IsNullOrWhiteSpace(anexo.ArquivoGridFsId))
+        {
+            return ResultadoAnexo.AnexoNaoEncontrado();
+        }
+
+        var conteudo = await _arquivos.ObterAsync(
+            anexo.ArquivoGridFsId,
+            cancellationToken);
+
+        if (conteudo is null)
+        {
+            return ResultadoAnexo.AnexoNaoEncontrado();
+        }
+
+        return ResultadoAnexo.Ok(new BaixarAnexoResponse
+        {
+             NomeArquivo = anexo.NomeArquivo,
+             TipoConteudo = anexo.TipoConteudo,
+             Conteudo = conteudo
+        });
     }
 
     public async Task<ResultadoAnexo> ListarAsync(
@@ -24,7 +182,9 @@ public sealed class AnexoService
             return ResultadoAnexo.IdInvalido();
         }
 
-        var crianca = await _criancas.ObterPorIdAsync(criancaId, cancellationToken);
+        var crianca = await _criancas.ObterPorIdAsync(
+            criancaId,
+            cancellationToken);
 
         if (crianca is null)
         {
@@ -42,44 +202,6 @@ public sealed class AnexoService
                 .ToList());
     }
 
-    public async Task<ResultadoAnexo> AdicionarAsync(
-        string criancaId,
-        CriarAnexoRequest request,
-        UsuarioAutenticado usuario,
-        CancellationToken cancellationToken)
-    {
-        if (!ObjectId.TryParse(criancaId, out _))
-        {
-            return ResultadoAnexo.IdInvalido();
-        }
-
-        var crianca = await _criancas.ObterPorIdAsync(criancaId, cancellationToken);
-
-        if (crianca is null)
-        {
-            return ResultadoAnexo.CriancaNaoEncontrada();
-        }
-
-        if (!TemAcesso(crianca, usuario))
-        {
-            return ResultadoAnexo.SemAcesso();
-        }
-
-        var anexo = new Anexo
-        {
-            NomeArquivo = request.NomeArquivo,
-            DescricaoAnexo = request.DescricaoAnexo,
-            EnviadoPor = usuario.Id
-        };
-
-        await _criancas.AdicionarAnexoAsync(
-            criancaId,
-            anexo,
-            cancellationToken);
-
-        return ResultadoAnexo.Ok(anexo);
-    }
-
     public async Task<ResultadoAnexo> AtualizarAsync(
         string criancaId,
         string anexoId,
@@ -92,7 +214,9 @@ public sealed class AnexoService
             return ResultadoAnexo.IdInvalido();
         }
 
-        var crianca = await _criancas.ObterPorIdAsync(criancaId, cancellationToken);
+        var crianca = await _criancas.ObterPorIdAsync(
+            criancaId,
+            cancellationToken);
 
         if (crianca is null)
         {
@@ -126,38 +250,60 @@ public sealed class AnexoService
             : ResultadoAnexo.AnexoNaoEncontrado();
     }
 
+    
     public async Task<ResultadoAnexo> RemoverAsync(
         string criancaId,
         string anexoId,
         UsuarioAutenticado usuario,
         CancellationToken cancellationToken)
     {
-        if (!ObjectId.TryParse(criancaId, out _))
-        {
-            return ResultadoAnexo.IdInvalido();
-        }
-
-        var crianca = await _criancas.ObterPorIdAsync(criancaId, cancellationToken);
-
-        if (crianca is null)
-        {
-            return ResultadoAnexo.CriancaNaoEncontrada();
-        }
-
-        if (!TemAcesso(crianca, usuario))
-        {
-            return ResultadoAnexo.SemAcesso();
-        }
-
-        var removido = await _criancas.RemoverAnexoAsync(
-            criancaId,
-            anexoId,
-            cancellationToken);
-
-        return removido
-            ? ResultadoAnexo.Ok(null)
-            : ResultadoAnexo.AnexoNaoEncontrado();
+    if (!ObjectId.TryParse(criancaId, out _))
+    {
+        return ResultadoAnexo.IdInvalido();
     }
+
+    var crianca = await _criancas.ObterPorIdAsync(
+        criancaId,
+        cancellationToken);
+
+    if (crianca is null)
+    {
+        return ResultadoAnexo.CriancaNaoEncontrada();
+    }
+
+    if (!TemAcesso(crianca, usuario))
+    {
+        return ResultadoAnexo.SemAcesso();
+    }
+
+    var anexo = crianca.Anexos
+        .FirstOrDefault(a => a.Id == anexoId);
+
+    if (anexo is null)
+    {
+        return ResultadoAnexo.AnexoNaoEncontrado();
+    }
+
+    var removido = await _criancas.RemoverAnexoAsync(
+        criancaId,
+        anexoId,
+        cancellationToken);
+
+    if (!removido)
+    {
+        return ResultadoAnexo.AnexoNaoEncontrado();
+    }
+
+    if (!string.IsNullOrWhiteSpace(anexo.ArquivoGridFsId))
+    {
+        await _arquivos.ExcluirAsync(
+            anexo.ArquivoGridFsId,
+            cancellationToken);
+    }
+
+    return ResultadoAnexo.Ok(null);
+}
+
 
     private static bool TemAcesso(
         Crianca crianca,
