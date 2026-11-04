@@ -10,11 +10,14 @@ import '../../core/layout/layout_base.dart';
 import '../../core/models/crescimento_models.dart';
 import '../../core/models/profissional_models.dart';
 import '../../core/session/app_session.dart';
+import '../../core/widgets/imuni_button.dart';
 import '../../core/widgets/imuni_card.dart';
+import '../../core/widgets/status_badge.dart';
 import '../login/login_screen.dart';
 import 'grafico_linha.dart';
 
 /// Evolução do crescimento da criança em gráficos
+
 class CrescimentoScreen extends StatefulWidget {
   const CrescimentoScreen({
     super.key,
@@ -64,7 +67,7 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
     );
   }
 
-  /// Converte o erro em uma mensagem para o profissional.
+  /// Converte o erro em uma mensagem clara para o profissional.
   String _mensagemDeErro(Object erro) {
     if (erro is ApiException) {
       switch (erro.errorCode) {
@@ -103,10 +106,14 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+                       child: TextButton.icon(
               onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back),
+              icon: const Icon(Icons.arrow_back, size: 18),
               label: const Text('Voltar'),
+              style: TextButton.styleFrom(
+                foregroundColor: ImuniColors.primary,
+                textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
             ),
           ),
           _CabecalhoCrianca(
@@ -133,9 +140,9 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(_mensagemDeErro(snapshot.error!)),
-                      OutlinedButton(
+                      ImuniButton(
+                        texto: 'Tentar novamente',
                         onPressed: () => setState(_carregar),
-                        child: const Text('Tentar novamente'),
                       ),
                     ],
                   ),
@@ -169,7 +176,7 @@ String _iniciais(String nome) {
   return (partes.first[0] + partes.last[0]).toUpperCase();
 }
 
-/// Cabeçalho da criança
+/// Cabeçalho da criança: iniciais, nome, detalhe e selo de autorização.
 class _CabecalhoCrianca extends StatelessWidget {
   const _CabecalhoCrianca({required this.nome, required this.detalhe, this.autorizado});
 
@@ -208,22 +215,7 @@ class _CabecalhoCrianca extends StatelessWidget {
                       color: ImuniColors.primaryDark,
                     ),
                   ),
-                  if (autorizado == true)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2E9E6B),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Text(
-                        'Autorizado',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFFFFFFFF),
-                        ),
-                      ),
-                    ),
+                  if (autorizado == true) StatusBadge(texto: 'Autorizado', status: ImuniStatus.ok),
                 ],
               ),
               Text(detalhe, style: const TextStyle(color: ImuniColors.textMuted)),
@@ -254,19 +246,19 @@ final List<_Indicador> _indicadores = [
   _Indicador(
     nome: 'Altura',
     titulo: 'Curva de crescimento — Altura por idade (cm)',
-    cor: const Color(0xFF2E7D32),
+    cor: ImuniColors.primary,
     valor: (i) => i.altura,
   ),
   _Indicador(
     nome: 'IMC',
     titulo: 'Curva de crescimento — IMC por idade (kg/m²)',
-    cor: const Color(0xFFEF6C00),
+    cor: ImuniColors.primary,
     valor: (i) => i.imc,
   ),
   _Indicador(
     nome: 'Perímetro cefálico',
     titulo: 'Curva de crescimento — Perímetro cefálico por idade (cm)',
-    cor: const Color(0xFF6A1B9A),
+    cor: ImuniColors.primary,
     valor: (i) => i.perimetroCefalico,
   ),
 ];
@@ -274,7 +266,7 @@ final List<_Indicador> _indicadores = [
 class _Conteudo extends StatefulWidget {
   const _Conteudo({required this.itens});
 
-  /// Em ordem cronológica
+  /// Em ordem cronológica (mais antiga primeiro).
   final List<CrescimentoItem> itens;
 
   @override
@@ -314,6 +306,12 @@ class _ConteudoState extends State<_Conteudo> {
                     ChoiceChip(
                       label: Text(_indicadores[i].nome),
                       selected: i == _selecionado,
+                      selectedColor: ImuniColors.primary,
+                      checkmarkColor: ImuniColors.primaryForeground,
+                      labelStyle: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: i == _selecionado ? ImuniColors.primaryForeground : ImuniColors.primaryDark,
+                      ),
                       onSelected: (_) => setState(() => _selecionado = i),
                     ),
                 ],
@@ -393,6 +391,10 @@ class _ConteudoState extends State<_Conteudo> {
 }
 
 /// Card do painel para abrir o crescimento de uma criança pelo identificador.
+///
+/// Provisório: enquanto a busca de crianças do portal não existe, o
+/// profissional informa o ID da criança. Trocar por navegação a partir da
+/// busca por CPF quando ela for implementada.
 class AbrirCrescimentoCard extends StatefulWidget {
   const AbrirCrescimentoCard({super.key, required this.login});
 
@@ -439,13 +441,18 @@ class _AbrirCrescimentoCardState extends State<AbrirCrescimentoCard> {
                 child: TextField(
                   controller: _controller,
                   onSubmitted: (_) => _abrir(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'ID da criança',
-                    border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: ImuniColors.background,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
               ),
-              FilledButton(onPressed: _abrir, child: const Text('Ver crescimento')),
+              ImuniButton(texto: 'Ver crescimento', onPressed: _abrir),
             ],
           ),
         ],
