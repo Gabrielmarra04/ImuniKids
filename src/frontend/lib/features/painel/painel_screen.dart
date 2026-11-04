@@ -15,6 +15,7 @@ import '../../core/widgets/status_autorizacao_badge.dart';
 import '../acesso_crianca/acesso_crianca_screen.dart';
 import '../login/encerrar_sessao.dart';
 import '../anexos/anexos_screen.dart';
+import '../crescimento/crescimento_screen.dart';
 
 /// Painel inicial do profissional de saúde.
 class PainelScreen extends StatefulWidget {
@@ -233,6 +234,8 @@ class _PainelScreenState extends State<PainelScreen> {
               ],
             ),
           ),
+
+          AbrirCrescimentoCard(login: widget.login),
 
           const ImuniCard(
             titulo: 'Em construção',
