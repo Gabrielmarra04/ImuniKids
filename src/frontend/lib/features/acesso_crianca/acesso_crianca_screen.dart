@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/autorizacao_api.dart';
+import '../../core/api/vacinacao_api.dart';
 import '../../core/layout/layout_base.dart';
 import '../../core/models/autorizacao_models.dart';
 import '../../core/models/profissional_models.dart';
@@ -13,14 +14,17 @@ import '../../core/widgets/imuni_button.dart';
 import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/status_autorizacao_badge.dart';
 import '../login/encerrar_sessao.dart';
+import '../vacinacao/historico_vacinas_card.dart';
 
 /// Busca da criança por CPF e autorização de acesso aos dados dela (RF-111).
+/// se acesso aprovado, exibe o histórico de vacinas (RF-104).
 class AcessoCriancaScreen extends StatefulWidget {
   const AcessoCriancaScreen({
     super.key,
     required this.login,
     required this.cpf,
     this.api,
+    this.vacinacaoApi,
     this.intervaloConsulta = const Duration(seconds: 5),
   });
 
@@ -29,6 +33,7 @@ class AcessoCriancaScreen extends StatefulWidget {
   final String cpf;
 
   final AutorizacaoApi? api;
+  final VacinacaoApi? vacinacaoApi;
   final Duration intervaloConsulta;
 
   static Future<void> abrir(
@@ -61,6 +66,7 @@ class AcessoCriancaScreen extends StatefulWidget {
 
 class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
   late final AutorizacaoApi _api;
+  late final VacinacaoApi _vacinacaoApi;
 
   bool _buscando = true;
   String? _erroBusca;
@@ -82,6 +88,8 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
   void initState() {
     super.initState();
     _api = widget.api ?? AutorizacaoApi(token: widget.login.token);
+    _vacinacaoApi =
+        widget.vacinacaoApi ?? VacinacaoApi(token: widget.login.token);
     _buscar();
   }
 
@@ -89,6 +97,7 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
   void dispose() {
     _pararTimers();
     _api.close();
+    _vacinacaoApi.close();
     super.dispose();
   }
 
@@ -293,11 +302,12 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
             _cardCrianca(crianca),
             _cardAcesso(),
             if (_status == StatusAutorizacao.aprovado)
-              const ImuniCard(
-                titulo: 'Prontuário',
-                child: Text(
-                  'O histórico de vacinas e os registros da criança serão exibidos aqui.',
-                ),
+              HistoricoVacinasCard(
+                key: ValueKey('vacinas-${crianca.id}'),
+                criancaId: crianca.id,
+                api: _vacinacaoApi,
+                aoSessaoExpirada: _sessaoEncerrada,
+                aoPerderAcesso: _buscar,
               ),
           ],
         ],
