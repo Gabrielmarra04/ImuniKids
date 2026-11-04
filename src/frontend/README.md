@@ -153,6 +153,22 @@ O backend cria automaticamente um profissional de teste no startup (somente em D
 >
 > A tela de login exibe esses dados de teste logo abaixo do formulário. Os dados (CNS, senha e instruções) usam `SelectableText`, permitindo selecionar e copiar no navegador.
 
+### Criança e responsável de teste (autorização de acesso, RF-111)
+
+Também em Development, o seed cria um responsável e uma criança vinculada a ele (`Seed:TestResponsavel` e `Seed:TestCrianca`):
+
+| Conta | Dados |
+| :--- | :--- |
+| Responsável | `responsavel@imunikids.com` / senha `Teste123` |
+| Criança | Helena Silva, CPF `529.982.247-25`, nascida em 10/05/2024 |
+
+Roteiro: entre como profissional, busque o CPF `52998224725` no cabeçalho e clique em **Solicitar acesso**. Como o app mobile ainda não tem a tela de resposta, aprove pelo Swagger:
+
+1. `POST /api/v1/auth/responsavel/login` com o e-mail e a senha acima, e use o token em **Authorize**.
+2. `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` com `{ "status": "aprovado" }`. Os dois ids aparecem na resposta de `GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente` (o `responsavelId` é o `sub` do token).
+
+Em até 5 segundos a tela da criança e o cartão **Solicitações de acesso** do painel inicial mudam sozinhos para **Aprovado**.
+
 ## 🧪 Como testar
 
 ### 1. Preparar o ambiente
@@ -210,7 +226,7 @@ Abra `http://localhost:5173`.
 
 ```bash
 flutter analyze     # análise estática
-flutter test        # 8 testes
+flutter test
 ```
 
 | Arquivo | Cobertura |
@@ -218,6 +234,9 @@ flutter test        # 8 testes
 | `test/profissional_api_test.dart` | contrato de `consulta-cns` e `login` (200, 400 `CNS_INVALIDO`, 401 `CREDENCIAIS_INVALIDAS`) com `MockClient` |
 | `test/app_session_test.dart` | persistência da sessão, expiração, limpeza e ausência de registro |
 | `test/widget_test.dart` | renderização da tela de login e validação de CNS vazio sem acesso à rede |
+| `test/autorizacao_api_test.dart` | contrato da busca por CPF, da solicitação e da situação do acesso (RF-111): token no cabeçalho, 200/201, 409 `SOLICITACAO_PENDENTE`, 429 `LIMITE_DE_BUSCAS_EXCEDIDO`, 401 `TOKEN_EXPIRADO` |
+| `test/acesso_crianca_screen_test.dart` | tela de acesso à criança: solicitar, acompanhar a cada 5 s até aprovar, pedido negado e CPF sem criança |
+| `test/painel_screen_test.dart` | cartão "Solicitações de acesso" do painel: os quatro status, filtro por status, paginação de 5 em 5, acompanhamento do pedido pendente e lista vazia |
 
 ### 5. Servir sem abrir o navegador (automação)
 
@@ -235,13 +254,16 @@ lib/
 ├── app.dart                     # MaterialApp + FTheme (#1C6B6B) + rotas
 ├── core/
 │   ├── api/profissional_api.dart    # consulta-cns e login (+ erros tipados)
+│   ├── api/autorizacao_api.dart     # busca por CPF e autorização de acesso (RF-111)
 │   ├── config/api_config.dart       # URL base + --dart-define
 │   ├── config/brand_colors.dart     # #1C6B6B
 │   ├── models/profissional_models.dart
+│   ├── models/autorizacao_models.dart
 │   └── session/app_session.dart     # JWT persistido + claims
 └── features/
+    ├── acesso_crianca/acesso_crianca_screen.dart  # busca por CPF → solicitar → acompanhar (RF-111)
     ├── login/login_screen.dart      # CNS → CNES → senha → login
-    └── painel/painel_screen.dart    # painel inicial + logout
+    └── painel/painel_screen.dart    # painel inicial: situação dos acessos (RF-111) + logout
 ```
 
 ## 🧭 Rotas do backend utilizadas
@@ -250,5 +272,9 @@ lib/
 | :--- | :--- | :--- |
 | `POST` | `/api/v1/auth/profissional/consulta-cns` | busca nome e vínculos (CNES) pelo CNS |
 | `POST` | `/api/v1/auth/profissional/login` | autentica com CNS + CNES + senha |
+| `POST` | `/api/v1/crianca/busca` | localiza a criança pelo CPF e traz a última autorização do profissional (RF-111) |
+| `POST` | `/api/v1/crianca/{criancaId}/autorizacao` | solicita ao responsável o acesso aos dados (RF-111) |
+| `GET` | `/api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` | acompanha a situação do pedido a cada 5 s (RF-111) |
+| `GET` | `/api/v1/profissional/autorizacao` | lista no painel a situação do acesso a cada criança solicitada (RF-111) |
 
 Wireframes e escopo da etapa: [docs/frontend-web.md](../../docs/frontend-web.md).

@@ -105,7 +105,22 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
 
 *   **Página 1: Login do profissional**: Tela inicial do portal. Campos: **CNS** (15 dígitos; ao completar dispara `POST /api/v1/auth/profissional/consulta-cns` e exibe o nome do profissional), **Estabelecimento de saúde** (`FSelect` de CNES preenchido com os vínculos ativos retornados) e **Senha** (só habilita após escolher o CNES). Na submissão o formulário é validado e chama `POST /api/v1/auth/profissional/login` com CNS + CNES + senha; em caso de sucesso a sessão é persistida (`shared_preferences`) e o usuário segue para o painel, e em caso de erro a mensagem/`errorCode` do backend é exibida em um *toast*. O link **Primeiro acesso** abre a página 2.
 *   **Página 2: Meu primeiro acesso**: Cadastro do profissional em `POST /api/v1/auth/profissional/primeiro-acesso`. Campos: **CNS** (validado no DATASUS via `consulta-cns` antes de liberar o restante), **Senha** (mínimo de 6 caracteres, mesmo limite do backend) e **Confirmar senha**. Não há campo de CNES: a conta é do CNS e vale para todos os estabelecimentos em que o profissional atua — o vínculo ativo retornado pela consulta é enviado apenas porque o backend confere o par CNS × CNES antes de gravar. Na submissão valida-se senha/confirmação e a conta é criada (201); o retorno leva de volta ao login com o CNS preenchido e um *toast* de sucesso, enquanto `409 CONTA_JA_EXISTE` orienta a usar o login.
-*   **Página 3: Dashboard de Soluções**: ...
+*   **Página 3: Busca da criança e autorização de acesso (RF-111)**: o profissional digita o CPF da criança no campo de busca do cabeçalho e tecla Enter. O CPF é aceito com ou sem máscara e só é enviado com 11 dígitos. A tela chama `POST /api/v1/crianca/busca` (o CPF vai no corpo, não na URL) e mostra um cartão com o nome, a data de nascimento, a idade e os responsáveis. Logo abaixo, o cartão **Acesso aos dados de saúde** muda conforme a última solicitação do profissional:
+    *   **sem solicitação, negado ou expirado:** botão **Solicitar acesso** (ou **Solicitar novamente**), que chama `POST /api/v1/crianca/{criancaId}/autorizacao`;
+    *   **pendente:** selo "Aguardando resposta" e o horário-limite para o responsável responder. A tela consulta `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` a cada 5 segundos e se atualiza sozinha quando o responsável aprova ou nega pelo aplicativo, sem recarregar a página;
+    *   **aprovado:** selo verde com o horário até quando o acesso vale. Quando esse horário passa, a tela consulta de novo e passa para "Expirado".
+
+    Os erros da API aparecem na própria tela ou em um *toast*: CPF inválido, criança não encontrada, limite de 30 buscas por minuto (`429`) e pedido já pendente ou acesso já liberado (`409`, que dispara uma nova busca para mostrar a situação atual). Um `401` (sessão vencida) apaga a sessão e volta ao login.
+*   **Página 4: Painel inicial com a situação dos acessos (RF-111)**: abaixo da saudação, o cartão **Solicitações de acesso** chama `GET /api/v1/profissional/autorizacao` e lista uma linha por criança já solicitada, com o nome, um selo de status e o detalhe do horário:
+
+    | Status | Selo | Detalhe exibido |
+    | :--- | :--- | :--- |
+    | `pendente` | "Aguardando resposta" (verde-petróleo) | Quando foi solicitado e até quando o responsável pode responder |
+    | `aprovado` | "Aprovado" (verde) | Até quando o acesso está liberado |
+    | `negado` | "Negado" (laranja) | Quando o responsável negou |
+    | `expirado` | "Expirado" (cinza) | Quando o acesso terminou, ou que o responsável não respondeu no prazo |
+
+    Botões no topo do cartão mostram quantas solicitações há em cada status ("Todas", "Aguardando resposta", "Aprovado", "Negado" e "Expirado") e filtram a lista. A lista mostra 5 solicitações por vez; acima disso aparecem os controles de página ("6–10 de 12", "Página 2 de 3", anterior e próxima), e trocar o filtro volta para a primeira página. A paginação é feita no navegador, porque as contagens por status precisam da lista inteira, que já é curta (uma linha por criança). Enquanto houver pedido pendente, a lista é consultada a cada 5 segundos; quando uma aprovação vence, a tela consulta de novo e a linha passa para "Expirado". Ao voltar da tela de busca, a lista é recarregada. Sem solicitações, o cartão explica como começar.
 
 *Insira ou anexe Screenshots funcionais do sistema rodando:*
 
@@ -155,7 +170,42 @@ sequenceDiagram
 
 ## 3.2. Serviços de Chamada à API
 
-[Cole ou indique o trecho de código ou arquivo de configuração onde as requisições assíncronas são configuradas de forma centralizada (ex: `api.ts` usando Axios com suas URLs base de endpoints e injetando cabeçalhos de autenticação).]
+A URL base e os caminhos das rotas ficam em `lib/core/config/api_config.dart`. Cada grupo de rotas tem uma classe de serviço em `lib/core/api/`, que usa o pacote `http`, converte o JSON nos modelos de `lib/core/models/` e transforma as respostas de erro do backend (`{ "errorCode", "message" }`) em `ApiException`.
+
+| Serviço | Rotas | Autenticação |
+| :--- | :--- | :--- |
+| `ProfissionalApi` (`profissional_api.dart`) | `consulta-cns`, `login` e `primeiro-acesso` do profissional | Não |
+| `AutorizacaoApi` (`autorizacao_api.dart`) | `POST /crianca/busca`, `POST /crianca/{criancaId}/autorizacao`, `GET /crianca/{criancaId}/autorizacao/{autorizacaoId}` e `GET /profissional/autorizacao` (RF-111) | `Authorization: Bearer <token>` com o JWT da sessão |
+
+```dart
+// lib/core/api/autorizacao_api.dart (trecho)
+final request = http.Request(metodo, Uri.parse('$_baseUrl$path'))
+  ..headers['Authorization'] = 'Bearer $_token';
+if (payload != null) {
+  request.headers['Content-Type'] = 'application/json';
+  request.body = jsonEncode(payload);
+}
+```
+
+O fluxo do RF-111 no painel, requisição por requisição:
+
+```mermaid
+sequenceDiagram
+    actor P as Profissional (painel web)
+    participant API as API ImuniKids
+    actor R as Responsável (aplicativo)
+    P->>API: POST /api/v1/crianca/busca (CPF no corpo)
+    API-->>P: 200 identificação + última autorização (ou null)
+    P->>API: POST /api/v1/crianca/{criancaId}/autorizacao
+    API-->>P: 201 pendente, prazoResposta = agora + 2h
+    loop a cada 5 s enquanto pendente
+        P->>API: GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}
+        API-->>P: 200 status atual
+    end
+    R->>API: PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}
+    P->>API: GET (próximo ciclo)
+    API-->>P: 200 aprovado, dataExpiracao = resposta + 2h
+```
 
 ---
 
@@ -170,7 +220,7 @@ sequenceDiagram
 - **Ferramenta de Asserção de Interface**: `flutter_test` (widget tests) e `MockClient` do `package:http/testing` para simular o backend sem rede.
 - **Comando de Execução**: `flutter test` (executado em `src/frontend/`).
 
-Arquivos: [test/widget_test.dart](../src/frontend/test/widget_test.dart), [test/profissional_api_test.dart](../src/frontend/test/profissional_api_test.dart) e [test/app_session_test.dart](../src/frontend/test/app_session_test.dart).
+Arquivos: [test/widget_test.dart](../src/frontend/test/widget_test.dart), [test/profissional_api_test.dart](../src/frontend/test/profissional_api_test.dart), [test/app_session_test.dart](../src/frontend/test/app_session_test.dart), [test/autorizacao_api_test.dart](../src/frontend/test/autorizacao_api_test.dart), [test/acesso_crianca_screen_test.dart](../src/frontend/test/acesso_crianca_screen_test.dart) e [test/painel_screen_test.dart](../src/frontend/test/painel_screen_test.dart).
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -182,8 +232,13 @@ Arquivos: [test/widget_test.dart](../src/frontend/test/widget_test.dart), [test/
 | **API — login** | Unitário | 401 lança `ApiException` com `CREDENCIAIS_INVALIDAS` | ✔️ Passou |
 | **API — primeiro acesso** | Unitário | 201 desserializa a conta criada e envia o corpo esperado; 409 lança `ApiException` com `CONTA_JA_EXISTE` | ✔️ Passou |
 | **Sessão do profissional** | Unitário | Grava e reconstrói a sessão; devolve nulo quando expirada ou sem registro; limpar apaga os dados | ✔️ Passou |
+| **API — busca da criança (RF-111)** | Unitário | Envia o CPF no corpo com `Authorization: Bearer`; 200 desserializa a criança com e sem autorização; 429 lança `ApiException` com `LIMITE_DE_BUSCAS_EXCEDIDO` | ✔️ Passou |
+| **API — solicitação e situação (RF-111)** | Unitário | `POST` sem corpo na rota da criança e 201 pendente; 409 `SOLICITACAO_PENDENTE`; `GET` da situação lê o status `aprovado` e a `dataExpiracao`; 401 `TOKEN_EXPIRADO` | ✔️ Passou |
+| **Tela de acesso à criança (RF-111)** | Unitário (widget) | Sem solicitação mostra os dados e "Solicitar acesso"; ao solicitar passa a "Aguardando resposta"; após 5 s a consulta traz "Aprovado" e o acompanhamento para; pedido negado oferece "Solicitar novamente"; CPF sem criança mostra o aviso | ✔️ Passou |
+| **API — situação dos acessos (RF-111)** | Unitário | `GET /profissional/autorizacao` com `Authorization: Bearer` lê os quatro status; lista vazia quando não há pedidos | ✔️ Passou |
+| **Painel — solicitações de acesso (RF-111)** | Unitário (widget) | Lista uma linha por criança com os selos "Aguardando resposta", "Aprovado", "Negado" e "Expirado"; o filtro "Negado (1)" deixa só a criança negada; com 7 solicitações mostra 5 por página, a próxima página traz as outras 2, trocar o filtro volta à página 1 e com até 5 itens não há paginação; pedido pendente vira "Aprovado" na consulta seguinte (5 s) e o acompanhamento para; sem pedidos mostra como começar | ✔️ Passou |
 
-**Resultado: 11 testes, todos passando** (`flutter test` → `All tests passed!`).
+**Resultado: 27 testes, todos passando** (`flutter test` → `All tests passed!`).
 
 ---
 

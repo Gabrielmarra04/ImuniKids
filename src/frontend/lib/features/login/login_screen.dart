@@ -239,7 +239,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 label: const Text('CNS'),
                                 hint: '000000000000000',
                                 description: Text(_descricaoCns),
-                                error: _erroCns != null ? Text(_erroCns!) : null,
+                                error: _erroCns != null
+                                    ? Text(_erroCns!)
+                                    : null,
                                 enabled: !desabilitado,
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
@@ -254,14 +256,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 },
                                 control: FSelectControl.lifted(
                                   value: _cnes,
-                                  onChange: (value) => setState(() => _cnes = value),
+                                  onChange: (value) =>
+                                      setState(() => _cnes = value),
                                 ),
                                 label: const Text('Estabelecimento de saúde'),
                                 hint: 'Selecione o estabelecimento',
                                 description: const Text(
                                   'O CNES da unidade é validado no login.',
                                 ),
-                                enabled: _vinculosAtivos.isNotEmpty && !desabilitado,
+                                enabled:
+                                    _vinculosAtivos.isNotEmpty && !desabilitado,
                               ),
                               FTextField.password(
                                 control: FTextFieldControl.managed(
@@ -312,13 +316,19 @@ class _LoginScreenState extends State<LoginScreen> {
                                       SelectableText(
                                         'CNS: 700406463990141',
                                         style: TextStyle(
-                                          color: context.theme.colors.mutedForeground,
+                                          color: context
+                                              .theme
+                                              .colors
+                                              .mutedForeground,
                                         ),
                                       ),
                                       SelectableText(
                                         'Senha: Teste123',
                                         style: TextStyle(
-                                          color: context.theme.colors.mutedForeground,
+                                          color: context
+                                              .theme
+                                              .colors
+                                              .mutedForeground,
                                         ),
                                       ),
                                       SelectableText(
@@ -326,7 +336,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                         '(ex.: SMART MED · CNES 4153391), informe a senha e entre. '
                                         'Recarregar a página mantém a sessão.',
                                         style: TextStyle(
-                                          color: context.theme.colors.mutedForeground,
+                                          color: context
+                                              .theme
+                                              .colors
+                                              .mutedForeground,
                                         ),
                                       ),
                                     ],
@@ -339,7 +352,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text(
                           'Acesso restrito a profissionais de saúde vinculados ao SUS.',
                           textAlign: .center,
-                          style: TextStyle(fontSize: 13, color: ImuniColors.textMuted),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: ImuniColors.textMuted,
+                          ),
                         ),
                       ],
                     ),
