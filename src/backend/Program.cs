@@ -89,7 +89,7 @@ builder.Services.AddScoped<ConsultaProfissionalService>();
 builder.Services.AddScoped<CrescimentoService>();
 builder.Services.AddScoped<MarcoDesenvolvimentoService>();
 builder.Services.AddScoped<AnexoService>();
-builder.Services.AddScoped<AnexoArquivoService>();
+builder.Services.AddScoped<IAnexoArquivoService, AnexoArquivoService>();
 builder.Services.AddScoped<IProfissionalService, ProfissionalService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<TokenService>();
