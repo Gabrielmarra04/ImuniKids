@@ -4,7 +4,7 @@ using MongoDB.Driver.GridFS;
 
 namespace ImuniKids.Backend.Services;
 
-public sealed class AnexoArquivoService
+public sealed class AnexoArquivoService : IAnexoArquivoService
 {
     private readonly MongoDbContext _context;
 

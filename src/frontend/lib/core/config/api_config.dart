@@ -25,17 +25,25 @@ class ApiConfig {
     return 'http://localhost:5050';
   }
 
-  static const String consultaCnsPath = '/api/v1/auth/profissional/consulta-cns';
+  static const String consultaCnsPath =
+      '/api/v1/auth/profissional/consulta-cns';
   static const String loginPath = '/api/v1/auth/profissional/login';
-  static const String primeiroAcessoPath = '/api/v1/auth/profissional/primeiro-acesso';
+  static const String primeiroAcessoPath =
+      '/api/v1/auth/profissional/primeiro-acesso';
 
   // RF-111: autorização de acesso aos dados da criança.
   static const String buscaCriancaPath = '/api/v1/crianca/busca';
-  static const String solicitacoesDoProfissionalPath = '/api/v1/profissional/autorizacao';
+  static const String solicitacoesDoProfissionalPath =
+      '/api/v1/profissional/autorizacao';
 
   static String autorizacaoPath(String criancaId) =>
       '/api/v1/crianca/${Uri.encodeComponent(criancaId)}/autorizacao';
 
-  static String situacaoAutorizacaoPath(String criancaId, String autorizacaoId) =>
-      '${autorizacaoPath(criancaId)}/${Uri.encodeComponent(autorizacaoId)}';
+  static String situacaoAutorizacaoPath(
+    String criancaId,
+    String autorizacaoId,
+  ) => '${autorizacaoPath(criancaId)}/${Uri.encodeComponent(autorizacaoId)}';
+
+  static String vacinacaoPath(String criancaId) =>
+      '/api/v1/crianca/${Uri.encodeComponent(criancaId)}/vacinacao';
 }

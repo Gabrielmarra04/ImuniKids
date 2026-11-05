@@ -9,13 +9,13 @@ namespace ImuniKids.Backend.Services;
 public sealed class AnexoService
 {
     private readonly ICriancaRepository _criancas;
-    private readonly AnexoArquivoService _arquivos;
+    private readonly IAnexoArquivoService _arquivos;
 
     private const long TamanhoMaximoArquivo = 10 * 1024 * 1024;
 
     public AnexoService(
         ICriancaRepository criancas,
-        AnexoArquivoService arquivos)
+        IAnexoArquivoService arquivos)
     {
         _criancas = criancas;
         _arquivos = arquivos;

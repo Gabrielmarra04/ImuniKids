@@ -12,34 +12,35 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 5 compet�
 2. **H26b-ADS-CST - Identificar os perfis de usuários, investigar suas necessidades e elaborar Personas.**: Identificar os perfis de usuários, investigar suas necessidades e elaborar Personas. (Medido na seção [Arquitetura da Solução](#-arquitetura-da-solucao)).
 3. **H26c-ADS-CST - Definir os requisitos funcionais e não funcionais do projeto de acordo com o contexto levantado**: Definir os requisitos funcionais e não funcionais do projeto de acordo com o contexto levantado (Medido na seção [Especificação de Contratos de APIs](#-especificacao-de-contratos-de-apis)).
 4. **H24a-ADS-CST - Definir e documentar a arquitetura da aplicação distribuída**: Definir e documentar a arquitetura da aplicação distribuída (Medido na seção [Projeto do Frontend Web](#-projeto-do-frontend-web)).
+
 ---
 
 ## 📅 Cronograma do Semestre (Semana → Período)
 
 Esta tabela é a referência única de planejamento semanal do projeto, usada por todas as Etapas. Ela usa **número relativo de semana** (Semana 1, Semana 2...), não datas fixas, para que o template continue válido em qualquer semestre — cada turma ancora a "Semana 1" na semana real de início da disciplina.
 
-| Semana | Etapa | Atividade Prevista |
-| :---: | :---: | :--- |
-| 1 | 1 | Apresentação do Projeto |
-| 2 | 1 | Definição dos Temas e Organização dos Grupos |
-| 3 | 1 | Especificações do Projeto |
-| 4 | 1 | Arquitetura da Solução |
-| 5 | 2 | Desenvolvimento de Funcionalidades - API (inclui apresentação da Etapa 1) |
-| 6 | 2 | Desenvolvimento de Funcionalidades - API |
-| 7 | 2 | Desenvolvimento de Funcionalidades - API |
-| 8 | 2 | Desenvolvimento de Funcionalidades - API |
-| 9 | 2 | Testes - API |
-| 10 | 3 | Desenvolvimento de Funcionalidades - Web (inclui apresentação da Etapa 2) |
-| 11 | 3 | Desenvolvimento de Funcionalidades - Web |
-| 12 | 3 | Desenvolvimento de Funcionalidades - Web |
-| 13 | 3 | Testes - Front-End Web |
-| 14 | 4 | Desenvolvimento de Funcionalidades - Mobile (inclui apresentação da Etapa 3) |
-| 15 | 4 | Desenvolvimento de Funcionalidades - Mobile |
-| 16 | 4 | Desenvolvimento de Funcionalidades - Mobile |
-| 17 | 4 | Testes - Front-End Mobile |
-| 18 | 5 | Apresentação Final do Projeto |
+| Semana | Etapa | Atividade Prevista                                                           |
+| :----: | :---: | :--------------------------------------------------------------------------- |
+|   1    |   1   | Apresentação do Projeto                                                      |
+|   2    |   1   | Definição dos Temas e Organização dos Grupos                                 |
+|   3    |   1   | Especificações do Projeto                                                    |
+|   4    |   1   | Arquitetura da Solução                                                       |
+|   5    |   2   | Desenvolvimento de Funcionalidades - API (inclui apresentação da Etapa 1)    |
+|   6    |   2   | Desenvolvimento de Funcionalidades - API                                     |
+|   7    |   2   | Desenvolvimento de Funcionalidades - API                                     |
+|   8    |   2   | Desenvolvimento de Funcionalidades - API                                     |
+|   9    |   2   | Testes - API                                                                 |
+|   10   |   3   | Desenvolvimento de Funcionalidades - Web (inclui apresentação da Etapa 2)    |
+|   11   |   3   | Desenvolvimento de Funcionalidades - Web                                     |
+|   12   |   3   | Desenvolvimento de Funcionalidades - Web                                     |
+|   13   |   3   | Testes - Front-End Web                                                       |
+|   14   |   4   | Desenvolvimento de Funcionalidades - Mobile (inclui apresentação da Etapa 3) |
+|   15   |   4   | Desenvolvimento de Funcionalidades - Mobile                                  |
+|   16   |   4   | Desenvolvimento de Funcionalidades - Mobile                                  |
+|   17   |   4   | Testes - Front-End Mobile                                                    |
+|   18   |   5   | Apresentação Final do Projeto                                                |
 
-*As Semanas 1 e 2 não possuem tarefa de documentação associada (organização inicial do grupo e apresentação do projeto).*
+_As Semanas 1 e 2 não possuem tarefa de documentação associada (organização inicial do grupo e apresentação do projeto)._
 
 ---
 
@@ -51,20 +52,21 @@ Esta tabela é a referência única de planejamento semanal do projeto, usada po
 - **Autoria Git**: Indica se há commits desse estudante modificando a seção correspondente.
 
 **Atividades Semanais desta Etapa** (ver [Cronograma do Semestre](#-cronograma-do-semestre-semana--periodo)):
+
 - `ATV1.1` — Especificações do Projeto (Semana 3)
 - `ATV1.2` — Arquitetura da Solução (Semana 4)
 
-| Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
-| :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H26a** | `T1.1` | `ATV1.1` | Definição do Problema, Objetivos e Justificativa | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1](#11-problema-objetivos-e-justificativa) | [ ] |
-| **H34a** | `T1.2` | `ATV1.1` | Descrição das Personas e Mapa de Stakeholders | [Gabriel Yuri] | `Gabrielmarra04` | `✔️ Entregue` | [Seção 1.2](#12-personas-e-stakeholders) | [ ] |
-| **H34a** | `T1.3` | `ATV1.1` | Definição de Requisitos Funcionais e Priorização | [Gabriel Yuri]; [Nathaliene]; [Melquizedeque S. Lobo]; [Thais Lellis]; [Luiz Felipe]; [João Vitor Macedo] | `Gabrielmarra04`; `Nathaliene`; `zdekdev`; `thaislellis`;  `felipeliquer`; `joaomacedo02`;   | `✔️ Entregue` | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) | [ ] |
-| **H34a** | `T1.4` | `ATV1.1` | Catálogo de Serviços Web e Acordos de SLA | [Nathaliene] | `Nathaliene` | `✔️ Entregue` | [Seção 3.0](#-catalogo-de-servicos-web) | [ ] |
-| **H35a** | `T1.5` | `ATV1.2` | Diagrama de Componentes Físico e Lógico da Solução | [Melquizedeque S. Lobo] | `zdekdev` | `✔️ Entregue` | [Seção 4.1](#41-diagrama-de-arquitetura) | [ ] |
-| **H35a** | `T1.6` | `ATV1.2` | Definição das Tecnologias Distribuídas e Hospedagem | [Melquizedeque S. Lobo] | `zdekdev` | `✔️ Entregue` | [Seção 4.2](#42-tecnologias-e-hospedagem) | [ ] |
-| **H36a** | `T1.7` | `ATV1.2` | Especificação de Contratos de API (Endpoints/Verbos) | [Thais Lellis] | `thaislellis` | `✔️ Entregue` | [Seção 5.0](#-especificacao-de-contratos-de-apis) | [ ] |
-| **H37a** | `T1.8` | `ATV1.2` | Wireframes do Frontend Web e Fluxograma de Navegação |[Luiz Felipe]| `felipeliquer` | `✔️ Entregue` | [Seção 6.0](#-projeto-do-frontend-web) | [ ] |
-| **H38a** | `T1.9` | `ATV1.2` | Wireframes do Frontend Móvel e Fluxo de Gestos | João Vitor Macedo| `joaomacedo02` | `✔️ Entregue` | [Seção 7.0](#-projeto-do-frontend-movel) | [ ] |
+| Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa                        | Estudante Responsável                                                                                     |                                      GitHub Username                                      | Status de Entrega | Evidência/Seção Temática                                | Autoria Git |
+| :----------------: | :-------: | :---------------: | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------: | :---------------: | :------------------------------------------------------ | :---------: |
+|      **H26a**      |  `T1.1`   |     `ATV1.1`      | Definição do Problema, Objetivos e Justificativa     | [Gabriel Yuri]                                                                                            |                                     `Gabrielmarra04`                                      |   `✔️ Entregue`   | [Seção 1](#11-problema-objetivos-e-justificativa)       |     [ ]     |
+|      **H34a**      |  `T1.2`   |     `ATV1.1`      | Descrição das Personas e Mapa de Stakeholders        | [Gabriel Yuri]                                                                                            |                                     `Gabrielmarra04`                                      |   `✔️ Entregue`   | [Seção 1.2](#12-personas-e-stakeholders)                |     [ ]     |
+|      **H34a**      |  `T1.3`   |     `ATV1.1`      | Definição de Requisitos Funcionais e Priorização     | [Gabriel Yuri]; [Nathaliene]; [Melquizedeque S. Lobo]; [Thais Lellis]; [Luiz Felipe]; [João Vitor Macedo] | `Gabrielmarra04`; `Nathaliene`; `zdekdev`; `thaislellis`; `felipeliquer`; `joaomacedo02`; |   `✔️ Entregue`   | [Seção 2.1](#21-requisitos-funcionais-e-não-funcionais) |     [ ]     |
+|      **H34a**      |  `T1.4`   |     `ATV1.1`      | Catálogo de Serviços Web e Acordos de SLA            | [Nathaliene]                                                                                              |                                       `Nathaliene`                                        |   `✔️ Entregue`   | [Seção 3.0](#-catalogo-de-servicos-web)                 |     [ ]     |
+|      **H35a**      |  `T1.5`   |     `ATV1.2`      | Diagrama de Componentes Físico e Lógico da Solução   | [Melquizedeque S. Lobo]                                                                                   |                                         `zdekdev`                                         |   `✔️ Entregue`   | [Seção 4.1](#41-diagrama-de-arquitetura)                |     [ ]     |
+|      **H35a**      |  `T1.6`   |     `ATV1.2`      | Definição das Tecnologias Distribuídas e Hospedagem  | [Melquizedeque S. Lobo]                                                                                   |                                         `zdekdev`                                         |   `✔️ Entregue`   | [Seção 4.2](#42-tecnologias-e-hospedagem)               |     [ ]     |
+|      **H36a**      |  `T1.7`   |     `ATV1.2`      | Especificação de Contratos de API (Endpoints/Verbos) | [Thais Lellis]                                                                                            |                                       `thaislellis`                                       |   `✔️ Entregue`   | [Seção 5.0](#-especificacao-de-contratos-de-apis)       |     [ ]     |
+|      **H37a**      |  `T1.8`   |     `ATV1.2`      | Wireframes do Frontend Web e Fluxograma de Navegação | [Luiz Felipe]                                                                                             |                                      `felipeliquer`                                       |   `✔️ Entregue`   | [Seção 6.0](#-projeto-do-frontend-web)                  |     [ ]     |
+|      **H38a**      |  `T1.9`   |     `ATV1.2`      | Wireframes do Frontend Móvel e Fluxo de Gestos       | João Vitor Macedo                                                                                         |                                      `joaomacedo02`                                       |   `✔️ Entregue`   | [Seção 7.0](#-projeto-do-frontend-movel)                |     [ ]     |
 
 ---
 
@@ -77,18 +79,22 @@ A “Carteira Infantil Digital” nasce da proposta de digitalizar esse acompanh
 ## 1.1. Problema, Objetivos e Justificativa
 
 ### O Problema
+
 O acompanhamento da saúde da criança nos primeiros anos de vida, em especial o cumprimento do calendário vacinal, o monitoramento do crescimento e dos marcos do desenvolvimento neuropsicomotor, depende no modelo atual, quase inteiramente do cartão de vacinação físico e do prontuário em papel mantido pelo posto de saúde.
-  
+
 ### Objetivo Geral
+
 Desenvolver uma solução distribuída (Web e Mobile) que digitalize o acompanhamento da saúde da criança de 0 a 9 anos, integrando o registro de vacinação, crescimento e marcos do desenvolvimento neuropsicomotor entre os postos de saúde e os responsáveis pela criança.
 
-#### Objetivos Críticos Específicos 
-  1. Prover uma API RESTful centralizada (C#) que sirva de fonte única de dados para os clientes Web e Mobile, garantindo que qualquer registro feito pelo posto de saúde seja refletido de forma consistente e íntegra no aplicativo do responsável.
-  2. Disponibilizar ao responsável, via aplicativo móvel (Flutter), o cadastro de suas crianças e o cartão digital da criança com histórico de vacinas, crescimento e desenvolvimento, incluindo notificações proativas sobre doses e consultas próximas.
-  3. Disponibilizar aos profissionais de saúde, via painel Web (Flutter Web) o registro de atendimentos (vacinação, crescimento e marcos do desenvolvimento) e a criação de alertas personalizados de campanhas de vacinação.
-  4. Garantir a integridade e a disponibilidade dos dados de saúde da criança por meio de um modelo de dados (MongoDB), calendário vacinal, tabela de marcos do desenvolvimento, registros operacionais por criança, permitindo a atualização de regras e calendários oficiais sem perda ou inconsistência do histórico já registrado. 
+#### Objetivos Críticos Específicos
+
+1. Prover uma API RESTful centralizada (C#) que sirva de fonte única de dados para os clientes Web e Mobile, garantindo que qualquer registro feito pelo posto de saúde seja refletido de forma consistente e íntegra no aplicativo do responsável.
+2. Disponibilizar ao responsável, via aplicativo móvel (Flutter), o cadastro de suas crianças e o cartão digital da criança com histórico de vacinas, crescimento e desenvolvimento, incluindo notificações proativas sobre doses e consultas próximas.
+3. Disponibilizar aos profissionais de saúde, via painel Web (Flutter Web) o registro de atendimentos (vacinação, crescimento e marcos do desenvolvimento) e a criação de alertas personalizados de campanhas de vacinação.
+4. Garantir a integridade e a disponibilidade dos dados de saúde da criança por meio de um modelo de dados (MongoDB), calendário vacinal, tabela de marcos do desenvolvimento, registros operacionais por criança, permitindo a atualização de regras e calendários oficiais sem perda ou inconsistência do histórico já registrado.
 
 ### Justificativa
+
 A relevância prática do projeto é reforçada pelo cenário atual da imunização infantil no Brasil. Levantamento de dados do Programa Nacional de Imunizações relativo a 2025 indica que apenas duas vacinas do calendário infantil: BCG e hepatite B, atingiram a meta de 95% de cobertura recomendada para crianças de até um ano, revelando uma tendência de queda em relação ao ano anterior. Dados do Anuário VacinaBR (2025) mostram ainda que, mesmo com sinais de recuperação a partir de 2022, 80% ou mais da população brasileira ainda vivia em municípios que não atingiam as metas de cobertura vacinal do PNI para a maioria das vacinas do calendário nacional.
 
 Esse cenário evidencia a importância de ferramentas que facilitem o acompanhamento e reduzam a perda de doses por falha de controle familiar. Uma carteira digital, com lembretes automáticos e histórico sempre disponível, pode desempenhar de forma complementar às políticas públicas de saúde. O projeto também se alinha ao Objetivo de Desenvolvimento Sustentável nº 3 da ONU (Saúde e Bem-Estar) e observa a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018) no tratamento de dados de saúde de menores, tratados como dado sensível ao longo de toda a modelagem do sistema.
@@ -96,16 +102,19 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 ## 1.2. Personas e Stakeholders
 
 ### Persona 1: Ana Carvalho
+
 - **Perfil e Atitude**: 29 anos, auxiliar administrativa, mãe de primeira viagem. Usa o smartphone diariamente para tarefas do dia a dia, mas tem familiaridade baixa/média com aplicativos de saúde específicos.
 - **Frustração com o Modelo Atual**: já perdeu o cartão de vacinação físico da filha uma vez e precisou reconstituir o histórico diretamente no posto de saúde; não lembra as datas das próximas doses nem dos marcos de desenvolvimento esperados para a idade da filha.
 - **Como a Solução o Ajuda**: acessa o cartão digital da criança pelo aplicativo mobile a qualquer momento, recebe notificações automáticas de vacinas e consultas próximas, e acompanha a evolução de crescimento em um único lugar.
 
 ### Persona 2: Rodrigo Figueiredo
+
 - **Perfil e Atitude**: 41 anos, técnico de enfermagem em uma UBS, atende entre 15 e 20 crianças por dia. Já utiliza sistemas do SUS (como o e-SUS) no trabalho, com familiaridade média/alta com tecnologia.
 - **Frustração**: repete o preenchimento de dados em múltiplos sistemas e formulários de papel; perde tempo localizando o histórico de crianças que trocaram de posto de referência.
 - **Como a Solução o Ajuda**: utiliza um painel web centralizado onde registra rapidamente vacina, crescimento ou marco do desenvolvimento em poucos cliques, com o histórico completo da criança sempre visível na tela de acordo com a permissão liberada pelo responsável.
 
 ### Mapa de Interesses dos Stakeholders:
+
 - **Stakeholders Diretos (Atores principais)**: responsáveis (usuários do aplicativo mobile), profissionais de saúde (usuários do painel web) e administrador do sistema (gestão de catálogos e postos).
 - **Stakeholders Indiretos (Quem é alterado pelo sistema)**: gestores municipais de saúde, interessados em indicadores agregados de cobertura vacinal e desenvolvimento infantil; equipe de infraestrutura/TI responsável pela manutenção dos serviços na nuvem.
 
@@ -117,45 +126,42 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 
 ### Requisitos Funcionais (RF)
 
-| ID | Descrição do Requisito | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
-| :---: | :--- | :---: | :---: | :---: |
-| `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES | Web/API | Alta | `H37a` |
-| `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil | Móvel/API | Alta | `H38a` |
-| `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose) | Móvel/WEB/API | Alta | `H36a` |
-| `RF-104` | o Sistema deve exibir ao responsável o histórico completo de vacinas aplicadas da criança | Móvel/WEB/API | Alta | `H37a` |
-| `RF-105` | Calcular e expor a data prevista da próxima dose de vacina de cada criança, com base no calendário do PNI | Móvel/WEB/API | Alta | `H36a` |
-| `RF-106` | Notificar o responsável sobre vacinas ou consultas próximas do prazo ou em atraso  | Móvel/WEB/API | Alta | `H36a` |
-| `RF-107` | Permitir que o profissional registre dados de crescimento (peso, altura, perímetro cefálico) em cada consulta  | Móvel/WEB/API | Alta | `H36a` |
-| `RF-108` | Exibir ao responsável a evolução do crescimento da criança de forma gráfica (Peso, Altura, IMC, Perímetro cefálico) | Móvel/WEB/API | Alta | `H36a` |
-| `RF-109` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária	| Móvel/WEB/API | Alta | `H37a`|
-| `RF-110` | Permitir criar alertas personalizados para campanhas de vacinas	| Móvel/WEB/API | Média | `H36a`|
-| `RF-111` | Permitir que o profissional de saúde solicite ao responsável autorização de acesso aos dados de uma criança, que o responsável aprove ou negue, com validade limitada | Móvel/WEB/API | Alta | `H36a` |
-| `RF-112` | Permitir ao Responsável adicionar anexos/Documentos vinculado a criança | Móvel/WEB/API | Alta | `H36a` |
-| `RF-113` | Exibir ao profissional de saúde, na tela inicial do painel Web, os indicadores atualizados do dia (crianças atendidas hoje e autorizações de acesso pendentes) e o acesso às principais funcionalidades | WEB/API | Média | `H37a` |
-| `RF-114` | Permitir que o profissional de saúde consulte os dados do seu perfil (identificação e unidades de vínculo) e atualize seus dados de contato | WEB/API | Média | `H37a` | 
-| `RF-115` | Exibir ao profissional de saúde o histórico de saúde consolidado da criança (vacinas, crescimento e marcos do desenvolvimento) em uma única linha do tempo cronológica | WEB/API | Alta | `H37a` | 
-| `RF-116` | Exibir ao responsável, na tela inicial do aplicativo, as crianças vinculadas à sua conta e o acesso à carteira, ao histórico, às notificações e ao perfil | Móvel/API | Média | `H38a` |
-| `RF-117` | Permitir que o responsável consulte e edite os dados do seu perfil (nome e e-mail) | Móvel/API | Média | `H38a` |
-| `RF-118` | Permitir que o responsável recupere o acesso à conta quando esquecer a senha | Móvel/API | Média | `H38a` |
+|    ID    | Descrição do Requisito                                                                                                                                                                                  | Canal Prático (Onde ocorre?) | Prioridade | Rubrica Associada |
+| :------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------: | :--------: | :---------------: |
+| `RF-101` | Permitir que o profissional de saúde realize o login ao sistema utilizando o CNES                                                                                                                       |           Web/API            |    Alta    |      `H37a`       |
+| `RF-102` | Permitir que o responsável crie uma conta e vincule a criança ao cartão digital no seu perfil                                                                                                           |          Móvel/API           |    Alta    |      `H38a`       |
+| `RF-103` | Permitir que o profissional de saúde registre a aplicação de uma dose de vacina (data, lote, dose)                                                                                                      |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-104` | o Sistema deve exibir o histórico completo de vacinas aplicadas da criança ao responsável (aplicativo) e ao profissional de saúde com autorização de acesso aprovada (painel Web)                       |        Móvel/WEB/API         |    Alta    |      `H37a`       |
+| `RF-105` | Calcular e expor a data prevista da próxima dose de vacina de cada criança, com base no calendário do PNI                                                                                               |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-106` | Notificar o responsável sobre vacinas ou consultas próximas do prazo ou em atraso                                                                                                                       |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-107` | Permitir que o profissional registre dados de crescimento (peso, altura, perímetro cefálico) em cada consulta                                                                                           |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-108` | Exibir ao responsável a evolução do crescimento da criança de forma gráfica (Peso, Altura, IMC, Perímetro cefálico)                                                                                     |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-109` | Permitir o registro da avaliação de marcos do desenvolvimento neuropsicomotor por faixa etária                                                                                                          |        Móvel/WEB/API         |    Alta    |      `H37a`       |
+| `RF-110` | Permitir criar alertas personalizados para campanhas de vacinas                                                                                                                                         |        Móvel/WEB/API         |   Média    |      `H36a`       |
+| `RF-111` | Permitir que o profissional de saúde solicite ao responsável autorização de acesso aos dados de uma criança, que o responsável aprove ou negue, com validade limitada                                   |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-112` | Permitir ao Responsável adicionar anexos/Documentos vinculado a criança                                                                                                                                 |        Móvel/WEB/API         |    Alta    |      `H36a`       |
+| `RF-113` | Exibir ao profissional de saúde, na tela inicial do painel Web, os indicadores atualizados do dia (crianças atendidas hoje e autorizações de acesso pendentes) e o acesso às principais funcionalidades |           WEB/API            |   Média    |      `H37a`       |
+| `RF-114` | Permitir que o profissional de saúde consulte os dados do seu perfil (identificação e unidades de vínculo) e atualize seus dados de contato                                                             |           WEB/API            |   Média    |      `H37a`       |
+| `RF-115` | Exibir ao profissional de saúde o histórico de saúde consolidado da criança (vacinas, crescimento e marcos do desenvolvimento) em uma única linha do tempo cronológica                                  |           WEB/API            |    Alta    |      `H37a`       |
+| `RF-116` | Exibir ao responsável, na tela inicial do aplicativo, as crianças vinculadas à sua conta e o acesso à carteira, ao histórico, às notificações e ao perfil                                               |          Móvel/API           |   Média    |      `H38a`       |
+| `RF-117` | Permitir que o responsável consulte e edite os dados do seu perfil (nome e e-mail)                                                                                                                      |          Móvel/API           |   Média    |      `H38a`       |
+| `RF-118` | Permitir que o responsável recupere o acesso à conta quando esquecer a senha                                                                                                                            |          Móvel/API           |   Média    |      `H38a`       |
 
 ### Requisitos Não Funcionais (RNF)
 
-| ID | Descrição do Requisito Técnico | Categoria | Prioridade | Rubrica Associada |
-| :---: | :--- | :---: | :---: | :---: |
-| `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos) | Desempenho | Alta | `H36a`, `H35a` |
-| `RNF-202` | Suportar consulta ao cartão digital em modo leitura offline no aplicativo móvel, com cache local dos últimos dados sincronizados	 | Disponibilidade | Média | `H38a`, `H35a` |
-| `RNF-203` | Autenticar todas as requisições via token JWT com expiração e renovação, sem exposição de senha em texto claro | Segurança | Alta | `H36a` |
-| `RNF-204` | Controle de acesso por papéis: responsável acessa apenas crianças vinculadas ao seu perfil; profissional acessa apenas crianças atendidas na sua unidade (CNES)  | Segurança| Média | |
-| `RNF-205` | Suportar ao menos 100 usuários simultâneos por instância sem degradação acima dos limites de resposta definidos | Escalabilidade |  Média |
-
+|    ID     | Descrição do Requisito Técnico                                                                                                                                  |    Categoria    | Prioridade | Rubrica Associada |
+| :-------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------: | :--------: | :---------------: |
+| `RNF-201` | Garantir tempo de resposta inferior a 2,0s para requisições de leitura do cartão digital (histórico de vacinas, crescimento e marcos)                           |   Desempenho    |    Alta    |  `H36a`, `H35a`   |
+| `RNF-202` | Suportar consulta ao cartão digital em modo leitura offline no aplicativo móvel, com cache local dos últimos dados sincronizados                                | Disponibilidade |   Média    |  `H38a`, `H35a`   |
+| `RNF-203` | Autenticar todas as requisições via token JWT com expiração e renovação, sem exposição de senha em texto claro                                                  |    Segurança    |    Alta    |      `H36a`       |
+| `RNF-204` | Controle de acesso por papéis: responsável acessa apenas crianças vinculadas ao seu perfil; profissional acessa apenas crianças atendidas na sua unidade (CNES) |    Segurança    |   Média    |                   |
+| `RNF-205` | Suportar ao menos 100 usuários simultâneos por instância sem degradação acima dos limites de resposta definidos                                                 | Escalabilidade  |   Média    |
 
 ## 2.2. Diagrama de Casos de Uso
 
 <img width="3860" height="2372" alt="Diagrama de casos de uso ImuniKids" src="https://github.com/user-attachments/assets/d6da2d97-bc15-4d72-93f1-bf422cd5d7d5" />
 
-
 Diagrama de casos de uso disponível aqui: https://lucid.app/lucidchart/270ee7f4-7e9d-4348-975c-b6ea42d23568/edit?viewport_loc=-1313%2C-468%2C3960%2C2015%2C0_0&invitationId=inv_2c14f0d7-cc25-42d8-9652-49b2e38c0a78
-
 
 ---
 
@@ -167,24 +173,22 @@ Diagrama de casos de uso disponível aqui: https://lucid.app/lucidchart/270ee7f4
 
 ​Abaixo está o mapeamento dos serviços de TI disponibilizados pela solução:
 
-| Serviço de TI | Canal de Comunicação | Nível de Serviço (SLA) Esperado | Mecanismo de Monitoração | Responsável |
-| :--- | :---: | :---: | :--- | :---: |
-| **Serviço de Autenticação e Autorização (Identity)** | JSON / HTTPS (JWT) | Uptime de 99.9% / Tempo de resposta < 500ms |Health Checks nativos do ASP.NET Core e Logs de Auditoria|[Nome do Aluno] |
-| **Serviço de Gestão da Carteira e Prontuário Digital** | JSON / HTTPS (RESTful) | Uptime de 99.5% / Tempo de resposta < 1.2s | Middleware de Telemetria / Logs de Exceção (Serilog/Application Insights) | [Nome do Aluno] |
-| **Serviço de Registro de Vacinação e Atendimentos** | JSON / HTTPS (RESTful) | Uptime de 99.5% / Tempo de resposta < 1s | Monitoramento de transações no MongoDB e Health Check de Banco| [Nome do Aluno] |
-|**Serviço de Notificações e Alertas de Campanhas**|HTTPS / Push Protocol (FCM/APNs) |Entrega de notificações em até 30s após o evento|Fila de Retentativa e Monitoramento de Status de Entrega (Dead Letter Log)|[Nome do Aluno] |
+| Serviço de TI                                          |       Canal de Comunicação       |         Nível de Serviço (SLA) Esperado          | Mecanismo de Monitoração                                                   |   Responsável   |
+| :----------------------------------------------------- | :------------------------------: | :----------------------------------------------: | :------------------------------------------------------------------------- | :-------------: |
+| **Serviço de Autenticação e Autorização (Identity)**   |        JSON / HTTPS (JWT)        |   Uptime de 99.9% / Tempo de resposta < 500ms    | Health Checks nativos do ASP.NET Core e Logs de Auditoria                  | [Nome do Aluno] |
+| **Serviço de Gestão da Carteira e Prontuário Digital** |      JSON / HTTPS (RESTful)      |    Uptime de 99.5% / Tempo de resposta < 1.2s    | Middleware de Telemetria / Logs de Exceção (Serilog/Application Insights)  | [Nome do Aluno] |
+| **Serviço de Registro de Vacinação e Atendimentos**    |      JSON / HTTPS (RESTful)      |     Uptime de 99.5% / Tempo de resposta < 1s     | Monitoramento de transações no MongoDB e Health Check de Banco             | [Nome do Aluno] |
+| **Serviço de Notificações e Alertas de Campanhas**     | HTTPS / Push Protocol (FCM/APNs) | Entrega de notificações em até 30s após o evento | Fila de Retentativa e Monitoramento de Status de Entrega (Dead Letter Log) | [Nome do Aluno] |
 
 ---
 
 # 4. Arquitetura da Solução
 
-*(Esta seção atende diretamente à rubrica **H35a**)*
+_(Esta seção atende diretamente à rubrica **H35a**)_
 
 ## 4.1. Diagrama de Arquitetura
 
  <img width="1892" height="1502" alt="Segundo Diagrama de Arquitetura" src="https://github.com/user-attachments/assets/06ae4094-8aeb-4cb3-986d-73b6ee7f24ef" />
-
-
 
 ---
 
@@ -192,11 +196,11 @@ Diagrama de casos de uso disponível aqui: https://lucid.app/lucidchart/270ee7f4
 
 A pilha distribuída do projeto foi escolhida priorizando **reuso de código entre plataformas** (uma única base de código Flutter gera Android, iOS e Web), **forte tipagem ponta a ponta** (C# no backend, Dart tipado no cliente) e **flexibilidade de esquema** (MongoDB).
 
-* **Backend / API**: **ASP.NET Core 8 (C#)** com Web API em arquitetura em camadas (*Controllers → Services → Repositories*). *Justificativa: tipagem forte, ecossistema maduro para APIs REST, middleware pipeline nativo (autenticação, logging, exception handling), boa performance, e familiaridade do grupo com a stack .NET.*
-* **Frontend Web**: **Flutter Web** (mesmo base de código do mobile). *Justificativa: elimina a necessidade de manter dois frontends separados; como o painel da UBS é majoritariamente CRUD/listagem, o Flutter Web atende sem perda significativa de UX; ainda permite evoluir para desktop no futuro com o mesmo código.*
-* **Frontend Móvel**: **Flutter** (Android e iOS a partir da mesma base de código). *Justificativa: notificações nativas (FCM/APNs via plugin), acesso a câmera/galeria para foto da criança, armazenamento local seguro (`flutter_secure_storage`) para o token JWT, e widgets responsivos que reduzem o tempo de implementação de UI mobile-first.*
-* **Banco de Dados**: **MongoDB** (NoSQL, orientado a documentos). *Justificativa: Esquema flexível, com tipagem automatica para suportar atualizações futuras do sistema e  histórico da criança (vacinas, crescimento, marcos) com campos aninhados por data; modelo de agregações nativo para consultas como "próximas doses nos próximos 30 dias" sem a rigidez de um esquema relacional; fácil de escalar horizontalmente.*
-* **Hospedagem em Nuvem**: *[A definir com o grupo]*
+- **Backend / API**: **ASP.NET Core 8 (C#)** com Web API em arquitetura em camadas (_Controllers → Services → Repositories_). _Justificativa: tipagem forte, ecossistema maduro para APIs REST, middleware pipeline nativo (autenticação, logging, exception handling), boa performance, e familiaridade do grupo com a stack .NET._
+- **Frontend Web**: **Flutter Web** (mesmo base de código do mobile). _Justificativa: elimina a necessidade de manter dois frontends separados; como o painel da UBS é majoritariamente CRUD/listagem, o Flutter Web atende sem perda significativa de UX; ainda permite evoluir para desktop no futuro com o mesmo código._
+- **Frontend Móvel**: **Flutter** (Android e iOS a partir da mesma base de código). _Justificativa: notificações nativas (FCM/APNs via plugin), acesso a câmera/galeria para foto da criança, armazenamento local seguro (`flutter_secure_storage`) para o token JWT, e widgets responsivos que reduzem o tempo de implementação de UI mobile-first._
+- **Banco de Dados**: **MongoDB** (NoSQL, orientado a documentos). _Justificativa: Esquema flexível, com tipagem automatica para suportar atualizações futuras do sistema e histórico da criança (vacinas, crescimento, marcos) com campos aninhados por data; modelo de agregações nativo para consultas como "próximas doses nos próximos 30 dias" sem a rigidez de um esquema relacional; fácil de escalar horizontalmente._
+- **Hospedagem em Nuvem**: _[A definir com o grupo]_
 
 ---
 
@@ -211,37 +215,40 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Payload de Requisição**:
   ```json
   {
-     "email": "usuario@email.com",
-     "senha": "123456"
+    "email": "usuario@email.com",
+    "senha": "123456"
   }
   ```
 - **Resposta Sucesso (`200 OK`)**:
+
   ```json
   {
-     "token": "jwt-token",
-     "tipoUsuario": "responsavel",
-     "expiraEm": "2026-09-01T22:00:00Z"
+    "token": "jwt-token",
+    "tipoUsuario": "responsavel",
+    "expiraEm": "2026-09-01T22:00:00Z"
   }
   ```
 
 - **Método**: `POST`
 - **Objetivo**: Permitir a autenticação de profissionais de saúde no sistema.
 - **Payload de Requisição**:
+
   ```json
   {
-     "cns": "700406463990141",
-     "cnes": "0015245",
-     "senha": "123456"
+    "cns": "700406463990141",
+    "cnes": "0015245",
+    "senha": "123456"
   }
   ```
 
   > O `cnes` é a unidade escolhida pelo profissional na lista de vínculos ativos retornada por `POST /api/v1/auth/profissional/consulta-cns`. A criação da senha no primeiro acesso é feita por `POST /api/v1/auth/profissional/primeiro-acesso`.
+
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-     "token": "jwt-token",
-     "tipoUsuario": "profissional",
-     "expiraEm": "2026-09-01T22:00:00Z"
+    "token": "jwt-token",
+    "tipoUsuario": "profissional",
+    "expiraEm": "2026-09-01T22:00:00Z"
   }
   ```
 - **Códigos de Resposta**:
@@ -252,8 +259,6 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 
 401 Unauthorized: credenciais incorretas (e-mail e senha do responsável, ou CNS e senha do profissional).
 
-
-
 ### Endpoint 2: Cadastro de Criança (/api/v1/crianca/cadastro)
 
 - **Método**: `POST`
@@ -262,25 +267,23 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
   > O vínculo não é enviado no corpo: a API usa o id do responsável autenticado (claim `sub` do JWT), conforme o fluxo do aplicativo móvel (RF-102).
   ```json
   {
-     "nomeCompleto": "Nome da Criança",
-     "dataNascimento": "2020-05-10",
-     "sexo": "masculino",
-     "cpf": "123.456.789-09",
-     "alergia": "lactose"
+    "nomeCompleto": "Nome da Criança",
+    "dataNascimento": "2020-05-10",
+    "sexo": "masculino",
+    "cpf": "123.456.789-09",
+    "alergia": "lactose"
   }
   ```
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
-     "id": "criancaId",
-     "nomeCompleto": "Nome da Criança",
-     "dataNascimento": "2020-05-10",
-     "sexo": "masculino",
-     "cpf": "12345678909",
-     "alergia": "lactose",
-     "responsaveis": [
-       "responsavelId"
-    ]
+    "id": "criancaId",
+    "nomeCompleto": "Nome da Criança",
+    "dataNascimento": "2020-05-10",
+    "sexo": "masculino",
+    "cpf": "12345678909",
+    "alergia": "lactose",
+    "responsaveis": ["responsavelId"]
   }
   ```
 - **Códigos de Resposta**:
@@ -303,18 +306,18 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-     "id": "criancaId",
-     "nomeCompleto": "Nome da Criança",
-     "dataNascimento": "2020-05-10",
-     "sexo": "masculino",
-     "cpf": "123.345.567-89",
-     "alergia": "lactose",
-     "responsaveis": [
-       {
-         "id": "responsavelId",
-         "nome": "Nome do Responsável"
-       }
-      ]
+    "id": "criancaId",
+    "nomeCompleto": "Nome da Criança",
+    "dataNascimento": "2020-05-10",
+    "sexo": "masculino",
+    "cpf": "123.345.567-89",
+    "alergia": "lactose",
+    "responsaveis": [
+      {
+        "id": "responsavelId",
+        "nome": "Nome do Responsável"
+      }
+    ]
   }
   ```
 - **Códigos de Resposta**:
@@ -332,25 +335,25 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Método**: `POST`
 - **Objetivo**: Permitir que o profissional de saúde registre a aplicação de uma dose de vacina para uma criança.
 - **Parâmetro de Rota**:
-  id → identificador da criança 
+  id → identificador da criança
 - **Payload de Requisição**:
   ```json
   {
-     "vacina": "BCG",
-     "dataAplicacao": "2026-09-02",
-     "lote": "ABC123",
-     "dose": "Única"
+    "vacina": "BCG",
+    "dataAplicacao": "2026-09-02",
+    "lote": "ABC123",
+    "dose": "Única"
   }
   ```
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
-     "id": "vacinacaoId",
-     "criancaId": "criancaId",
-     "vacina": "BCG",
-     "dataAplicacao": "2026-09-02",
-     "lote": "ABC123",
-     "dose": "Única"
+    "id": "vacinacaoId",
+    "criancaId": "criancaId",
+    "vacina": "BCG",
+    "dataAplicacao": "2026-09-02",
+    "lote": "ABC123",
+    "dose": "Única"
   }
   ```
 - **Códigos de Resposta**:
@@ -370,24 +373,24 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Método**: `GET`
 - **Objetivo**: Permitir a consulta do histórico de vacinas aplicadas à criança.
 - **Parâmetro de Rota**:
-  id → identificador da criança 
+  id → identificador da criança
 - **Payload de Requisição**: Não possui.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   [
     {
-     "id": "vacinacaoId",
-     "vacina": "BCG",
-     "dataAplicacao": "2026-09-02",
-     "lote": "ABC123",
-     "dose": "Única"
+      "id": "vacinacaoId",
+      "vacina": "BCG",
+      "dataAplicacao": "2026-09-02",
+      "lote": "ABC123",
+      "dose": "Única"
     },
     {
-     "id": "vacinacaoId2",
-     "vacina": "Hepatite B",
-     "dataAplicacao": "2026-09-02",
-     "lote": "XYZ456",
-     "dose": "1ª dose"
+      "id": "vacinacaoId2",
+      "vacina": "Hepatite B",
+      "dataAplicacao": "2026-09-02",
+      "lote": "XYZ456",
+      "dose": "1ª dose"
     }
   ]
   ```
@@ -406,25 +409,25 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Método**: `POST`
 - **Objetivo**: Permitir que o profissional de saúde registre os dados de crescimento da criança durante uma consulta.
 - **Parâmetro de Rota**:
-  id → identificador da criança 
+  id → identificador da criança
 - **Payload de Requisição**:
   ```json
   {
-     "dataConsulta": "2026-09-02",
-     "peso": 18.5,
-     "altura": 110.2,
-     "perimetroCefalico": 51.0
+    "dataConsulta": "2026-09-02",
+    "peso": 18.5,
+    "altura": 110.2,
+    "perimetroCefalico": 51.0
   }
   ```
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
-     "id": "crescimentoId",
-     "criancaId": "criancaId",
-     "dataConsulta": "2026-09-02",
-     "peso": 18.5,
-     "altura": 110.2,
-     "perimetroCefalico": 51.0
+    "id": "crescimentoId",
+    "criancaId": "criancaId",
+    "dataConsulta": "2026-09-02",
+    "peso": 18.5,
+    "altura": 110.2,
+    "perimetroCefalico": 51.0
   }
   ```
 - **Códigos de Resposta**:
@@ -444,24 +447,24 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Método**: `GET`
 - **Objetivo**: Permitir a consulta do histórico de crescimento da criança, possibilitando acompanhar sua evolução ao longo do tempo.
 - **Parâmetro de Rota**:
-  id → identificador da criança 
+  id → identificador da criança
 - **Payload de Requisição**: Não possui.
 - **Resposta Sucesso (`200 OK`)**:
-   ```json
+  ```json
   [
     {
-     "id": "crescimentoId",
-     "dataConsulta": "2026-09-02",
-     "peso": 18.5,
-     "altura": 110.2,
-     "perimetroCefalico": 51.0
+      "id": "crescimentoId",
+      "dataConsulta": "2026-09-02",
+      "peso": 18.5,
+      "altura": 110.2,
+      "perimetroCefalico": 51.0
     },
     {
-     "id": "crescimentoId2",
-     "dataConsulta": "2026-06-02",
-     "peso": 17.8,
-     "altura": 108.5,
-     "perimetroCefalico": 50.5
+      "id": "crescimentoId2",
+      "dataConsulta": "2026-06-02",
+      "peso": 17.8,
+      "altura": 108.5,
+      "perimetroCefalico": 50.5
     }
   ]
   ```
@@ -480,25 +483,25 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Método**: `POST`
 - **Objetivo**: Permitir que o profissional de saúde registre a avaliação dos marcos do desenvolvimento neuropsicomotor da criança.
 - **Parâmetro de Rota**:
-  id → identificador da criança 
+  id → identificador da criança
 - **Payload de Requisição**:
   ```json
   {
-     "faixaEtaria": "2 anos",
-     "dataAvaliacao": "2026-09-02",
-     "marcosAtingidos": true,
-     "observacoes": "Desenvolvimento dentro do esperado."
+    "faixaEtaria": "2 anos",
+    "dataAvaliacao": "2026-09-02",
+    "marcosAtingidos": true,
+    "observacoes": "Desenvolvimento dentro do esperado."
   }
   ```
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
-     "id": "marcoId",
-     "criancaId": "criancaId",
-     "faixaEtaria": "2 anos",
-     "dataAvaliacao": "2026-09-02",
-     "marcosAtingidos": true,
-     "observacoes": "Desenvolvimento dentro do esperado."
+    "id": "marcoId",
+    "criancaId": "criancaId",
+    "faixaEtaria": "2 anos",
+    "dataAvaliacao": "2026-09-02",
+    "marcosAtingidos": true,
+    "observacoes": "Desenvolvimento dentro do esperado."
   }
   ```
 - **Códigos de Resposta**:
@@ -518,18 +521,18 @@ A pilha distribuída do projeto foi escolhida priorizando **reuso de código ent
 - **Método**: `GET`
 - **Objetivo**: Permitir que o responsável consulte as notificações relacionadas às crianças vinculadas à sua conta, como avisos de vacinação, consultas e possíveis encaminhamentos.
 - **Parâmetro de Rota**:
-  id → identificador da criança 
+  id → identificador da criança
 - **Payload de Requisição**: Não possui.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   [
-   {
-     "id": "notificacaoId",
-     "tipo": "Vacinação",
-     "mensagem": "A próxima dose da vacina está prevista para 15/09/2026.",
-     "data": "2026-09-02",
-     "lida": false
-   }
+    {
+      "id": "notificacaoId",
+      "tipo": "Vacinação",
+      "mensagem": "A próxima dose da vacina está prevista para 15/09/2026.",
+      "data": "2026-09-02",
+      "lida": false
+    }
   ]
   ```
 - **Códigos de Resposta**:
@@ -548,11 +551,11 @@ O profissional de saúde só pode visualizar ou registrar dados de uma criança 
 
 ### Status da autorização
 
-| Status | Significado | Como é definido |
-| :---: | :--- | :--- |
-| `pendente` | Solicitação criada, aguardando a resposta do responsável até `prazoResposta` | Gravado ao solicitar |
-| `aprovado` | Responsável permitiu o acesso, que vale até `dataExpiracao` | Gravado ao aprovar |
-| `negado` | Responsável recusou; nenhum acesso é liberado | Gravado ao negar |
+|   Status   | Significado                                                                                           | Como é definido                         |
+| :--------: | :---------------------------------------------------------------------------------------------------- | :-------------------------------------- |
+| `pendente` | Solicitação criada, aguardando a resposta do responsável até `prazoResposta`                          | Gravado ao solicitar                    |
+| `aprovado` | Responsável permitiu o acesso, que vale até `dataExpiracao`                                           | Gravado ao aprovar                      |
+|  `negado`  | Responsável recusou; nenhum acesso é liberado                                                         | Gravado ao negar                        |
 | `expirado` | Uma aprovação passou de `dataExpiracao` **ou** uma solicitação ficou sem resposta até `prazoResposta` | **Calculado na leitura**, não é gravado |
 
 Somente o estado `aprovado` (dentro do prazo) libera os dados da criança ao profissional.
@@ -565,7 +568,7 @@ Somente o estado `aprovado` (dentro do prazo) libera os dados da criança ao pro
 4. **Acesso sem autorização válida:** os Endpoints 3 a 8 respondem `403 Forbidden` quando o usuário é profissional e não há autorização válida, com um destes códigos de erro: `AUTORIZACAO_NAO_CONCEDIDA` (não existe solicitação aprovada: inexistente, pendente, sem resposta no prazo ou negada) ou `AUTORIZACAO_EXPIRADA` (a última aprovação passou de `dataExpiracao`).
 5. **Uma solicitação por vez:** não é possível solicitar se já existe uma solicitação `pendente` do mesmo profissional para a criança, ainda dentro do `prazoResposta` (`409`, `SOLICITACAO_PENDENTE`), nem se existe uma aprovação ainda válida (`409`, `ACESSO_JA_CONCEDIDO`).
 6. **Nova solicitação:** depois de `negado` ou `expirado` (aprovação vencida ou pedido sem resposta em 2 horas), o profissional pode solicitar novamente. Cada solicitação é um novo registro, e nenhum registro é apagado, o que mantém o histórico de quem acessou os dados de um menor (LGPD).
-7. **Notificação:** ao criar a solicitação, o sistema gera uma notificação para cada responsável da criança (coleção `notificacoes`, consultada no Endpoint 9, com `tipo` igual a `"AutorizacaoAcesso"`), informando o nome e a unidade do profissional, por exemplo: *"Rodrigo Figueiredo (UBS Centro) pediu acesso aos dados de Helena. Abra o aplicativo para aprovar ou negar. O pedido vale por 2 horas."* Se a gravação da notificação falhar, a solicitação continua valendo, pois ela aparece ao responsável no Endpoint 13.
+7. **Notificação:** ao criar a solicitação, o sistema gera uma notificação para cada responsável da criança (coleção `notificacoes`, consultada no Endpoint 9, com `tipo` igual a `"AutorizacaoAcesso"`), informando o nome e a unidade do profissional, por exemplo: _"Rodrigo Figueiredo (UBS Centro) pediu acesso aos dados de Helena. Abra o aplicativo para aprovar ou negar. O pedido vale por 2 horas."_ Se a gravação da notificação falhar, a solicitação continua valendo, pois ela aparece ao responsável no Endpoint 13.
 8. **Resposta definitiva:** apenas um responsável vinculado à criança responde; uma solicitação já respondida não pode ser alterada (`409`, `SOLICITACAO_JA_RESPONDIDA`) e uma solicitação que passou de `prazoResposta` não pode mais ser respondida (`409`, `SOLICITACAO_EXPIRADA`).
 9. **Identidade pelo token:** o `profissionalId` e o `responsavelId` são obtidos do JWT e nunca do corpo da requisição. O nome e a unidade do profissional também vêm do token (claims `nome`, `cnes` e `estabelecimento`) e são copiados para a solicitação.
 10. **Concorrência:** a verificação e a gravação das regras 5 e 8 acontecem em uma única operação atômica no MongoDB. Dois pedidos simultâneos do mesmo profissional geram um só registro e, se dois responsáveis respondem ao mesmo tempo, vale a primeira resposta (a segunda recebe `409`, `SOLICITACAO_JA_RESPONDIDA`).
@@ -576,26 +579,26 @@ Erros de regra de negócio seguem o formato já usado pela API:
 
 ```json
 {
-   "errorCode": "SOLICITACAO_PENDENTE",
-   "message": "Já existe uma solicitação pendente para esta criança."
+  "errorCode": "SOLICITACAO_PENDENTE",
+  "message": "Já existe uma solicitação pendente para esta criança."
 }
 ```
 
-| `errorCode` | HTTP | Quando ocorre |
-| :--- | :---: | :--- |
-| `CPF_INVALIDO` | `400` | CPF ausente, sem 11 dígitos ou com dígito verificador inválido (Endpoint 10) |
-| `STATUS_INVALIDO` | `400` | `status` diferente de `aprovado`/`negado` (Endpoint 14) ou filtro desconhecido (Endpoints 13 e 15) |
-| `ACESSO_NEGADO` | `403` | Usuário não é o profissional solicitante nem responsável da criança, ou consulta solicitações de outra conta |
-| `AUTORIZACAO_NAO_CONCEDIDA` | `403` | Profissional sem aprovação para a criança (Endpoints 3 a 8) |
-| `AUTORIZACAO_EXPIRADA` | `403` | A última aprovação do profissional passou de `dataExpiracao` (Endpoints 3 a 8) |
-| `CRIANCA_NAO_ENCONTRADA` | `404` | Criança inexistente (identificador ou CPF) |
-| `SOLICITACAO_NAO_ENCONTRADA` | `404` | Solicitação inexistente para a criança informada |
-| `RESPONSAVEL_NAO_ENCONTRADO` | `404` | Conta do responsável inexistente (Endpoint 13) |
-| `SOLICITACAO_PENDENTE` | `409` | Já existe solicitação pendente dentro do prazo (Endpoint 11) |
-| `ACESSO_JA_CONCEDIDO` | `409` | Já existe aprovação válida (Endpoint 11) |
-| `SOLICITACAO_JA_RESPONDIDA` | `409` | A solicitação já foi aprovada ou negada (Endpoint 14) |
-| `SOLICITACAO_EXPIRADA` | `409` | O responsável tentou responder depois de `prazoResposta` (Endpoint 14) |
-| `LIMITE_DE_BUSCAS_EXCEDIDO` | `429` | Mais buscas por CPF do que o limite por minuto (Endpoint 10) |
+| `errorCode`                  | HTTP  | Quando ocorre                                                                                                |
+| :--------------------------- | :---: | :----------------------------------------------------------------------------------------------------------- |
+| `CPF_INVALIDO`               | `400` | CPF ausente, sem 11 dígitos ou com dígito verificador inválido (Endpoint 10)                                 |
+| `STATUS_INVALIDO`            | `400` | `status` diferente de `aprovado`/`negado` (Endpoint 14) ou filtro desconhecido (Endpoints 13 e 15)           |
+| `ACESSO_NEGADO`              | `403` | Usuário não é o profissional solicitante nem responsável da criança, ou consulta solicitações de outra conta |
+| `AUTORIZACAO_NAO_CONCEDIDA`  | `403` | Profissional sem aprovação para a criança (Endpoints 3 a 8)                                                  |
+| `AUTORIZACAO_EXPIRADA`       | `403` | A última aprovação do profissional passou de `dataExpiracao` (Endpoints 3 a 8)                               |
+| `CRIANCA_NAO_ENCONTRADA`     | `404` | Criança inexistente (identificador ou CPF)                                                                   |
+| `SOLICITACAO_NAO_ENCONTRADA` | `404` | Solicitação inexistente para a criança informada                                                             |
+| `RESPONSAVEL_NAO_ENCONTRADO` | `404` | Conta do responsável inexistente (Endpoint 13)                                                               |
+| `SOLICITACAO_PENDENTE`       | `409` | Já existe solicitação pendente dentro do prazo (Endpoint 11)                                                 |
+| `ACESSO_JA_CONCEDIDO`        | `409` | Já existe aprovação válida (Endpoint 11)                                                                     |
+| `SOLICITACAO_JA_RESPONDIDA`  | `409` | A solicitação já foi aprovada ou negada (Endpoint 14)                                                        |
+| `SOLICITACAO_EXPIRADA`       | `409` | O responsável tentou responder depois de `prazoResposta` (Endpoint 14)                                       |
+| `LIMITE_DE_BUSCAS_EXCEDIDO`  | `429` | Mais buscas por CPF do que o limite por minuto (Endpoint 10)                                                 |
 
 ### Impacto no modelo de dados
 
@@ -611,26 +614,26 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
 - **Payload de Requisição**:
   ```json
   {
-     "cpf": "123.456.789-09"
+    "cpf": "123.456.789-09"
   }
   ```
   O CPF é aceito com ou sem máscara (pontos e traço).
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-     "id": "criancaId",
-     "nomeCompleto": "Nome da Criança",
-     "dataNascimento": "2020-05-10",
-     "responsaveis": [
-       {
-         "nome": "Nome do Responsável"
-       }
-     ],
-     "autorizacao": {
-       "id": "autorizacaoId",
-       "status": "aprovado",
-       "dataExpiracao": "2026-09-28T16:03:10Z"
-     }
+    "id": "criancaId",
+    "nomeCompleto": "Nome da Criança",
+    "dataNascimento": "2020-05-10",
+    "responsaveis": [
+      {
+        "nome": "Nome do Responsável"
+      }
+    ],
+    "autorizacao": {
+      "id": "autorizacaoId",
+      "status": "aprovado",
+      "dataExpiracao": "2026-09-28T16:03:10Z"
+    }
   }
   ```
   O campo `autorizacao` traz a solicitação mais recente **do profissional autenticado** para esta criança e vem `null` quando ele nunca solicitou. Com ele o painel decide o próximo passo: abrir o prontuário (`aprovado` dentro do prazo), aguardar (`pendente`) ou oferecer uma nova solicitação (`negado`, `expirado` ou `null`). CPF, sexo e alergia não são retornados.
@@ -659,14 +662,14 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
 - **Resposta Sucesso (`201 Created`)**:
   ```json
   {
-     "id": "autorizacaoId",
-     "criancaId": "criancaId",
-     "profissionalId": "profissionalId",
-     "status": "pendente",
-     "dataSolicitacao": "2026-09-28T14:00:00Z",
-     "prazoResposta": "2026-09-28T16:00:00Z",
-     "dataResposta": null,
-     "dataExpiracao": null
+    "id": "autorizacaoId",
+    "criancaId": "criancaId",
+    "profissionalId": "profissionalId",
+    "status": "pendente",
+    "dataSolicitacao": "2026-09-28T14:00:00Z",
+    "prazoResposta": "2026-09-28T16:00:00Z",
+    "dataResposta": null,
+    "dataExpiracao": null
   }
   ```
   O cabeçalho `Location` aponta para o Endpoint 12 desta solicitação, que o painel consulta enquanto aguarda a resposta.
@@ -694,14 +697,14 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-     "id": "autorizacaoId",
-     "criancaId": "criancaId",
-     "profissionalId": "profissionalId",
-     "status": "aprovado",
-     "dataSolicitacao": "2026-09-28T14:00:00Z",
-     "prazoResposta": "2026-09-28T16:00:00Z",
-     "dataResposta": "2026-09-28T14:03:10Z",
-     "dataExpiracao": "2026-09-28T16:03:10Z"
+    "id": "autorizacaoId",
+    "criancaId": "criancaId",
+    "profissionalId": "profissionalId",
+    "status": "aprovado",
+    "dataSolicitacao": "2026-09-28T14:00:00Z",
+    "prazoResposta": "2026-09-28T16:00:00Z",
+    "dataResposta": "2026-09-28T14:03:10Z",
+    "dataExpiracao": "2026-09-28T16:03:10Z"
   }
   ```
   O campo `status` assume `pendente`, `aprovado`, `negado` ou `expirado`.
@@ -729,19 +732,19 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
   ```json
   [
     {
-       "id": "autorizacaoId",
-       "criancaId": "criancaId",
-       "nomeCrianca": "Nome da Criança",
-       "profissional": {
-          "id": "profissionalId",
-          "nome": "Nome do Profissional",
-          "estabelecimento": "UBS Centro"
-       },
-       "status": "pendente",
-       "dataSolicitacao": "2026-09-28T14:00:00Z",
-       "prazoResposta": "2026-09-28T16:00:00Z",
-       "dataResposta": null,
-       "dataExpiracao": null
+      "id": "autorizacaoId",
+      "criancaId": "criancaId",
+      "nomeCrianca": "Nome da Criança",
+      "profissional": {
+        "id": "profissionalId",
+        "nome": "Nome do Profissional",
+        "estabelecimento": "UBS Centro"
+      },
+      "status": "pendente",
+      "dataSolicitacao": "2026-09-28T14:00:00Z",
+      "prazoResposta": "2026-09-28T16:00:00Z",
+      "dataResposta": null,
+      "dataExpiracao": null
     }
   ]
   ```
@@ -769,21 +772,21 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
 - **Payload de Requisição**:
   ```json
   {
-     "status": "aprovado"
+    "status": "aprovado"
   }
   ```
   O campo `status` aceita apenas `aprovado` ou `negado` (sem diferenciar maiúsculas). Os demais campos enviados são ignorados.
 - **Resposta Sucesso (`200 OK`)**:
   ```json
   {
-     "id": "autorizacaoId",
-     "criancaId": "criancaId",
-     "profissionalId": "profissionalId",
-     "status": "aprovado",
-     "dataSolicitacao": "2026-09-28T14:00:00Z",
-     "prazoResposta": "2026-09-28T16:00:00Z",
-     "dataResposta": "2026-09-28T14:03:10Z",
-     "dataExpiracao": "2026-09-28T16:03:10Z"
+    "id": "autorizacaoId",
+    "criancaId": "criancaId",
+    "profissionalId": "profissionalId",
+    "status": "aprovado",
+    "dataSolicitacao": "2026-09-28T14:00:00Z",
+    "prazoResposta": "2026-09-28T16:00:00Z",
+    "dataResposta": "2026-09-28T14:03:10Z",
+    "dataExpiracao": "2026-09-28T16:03:10Z"
   }
   ```
   Quando o `status` é `negado`, `dataExpiracao` retorna `null`.
@@ -814,14 +817,14 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
   ```json
   [
     {
-       "id": "autorizacaoId",
-       "criancaId": "criancaId",
-       "nomeCrianca": "Nome da Criança",
-       "status": "pendente",
-       "dataSolicitacao": "2026-09-28T14:00:00Z",
-       "prazoResposta": "2026-09-28T16:00:00Z",
-       "dataResposta": null,
-       "dataExpiracao": null
+      "id": "autorizacaoId",
+      "criancaId": "criancaId",
+      "nomeCrianca": "Nome da Criança",
+      "status": "pendente",
+      "dataSolicitacao": "2026-09-28T14:00:00Z",
+      "prazoResposta": "2026-09-28T16:00:00Z",
+      "dataResposta": null,
+      "dataExpiracao": null
     }
   ]
   ```
@@ -855,72 +858,70 @@ O fluxograma abaixo representa a navegação do profissional de saúde dentro do
 
 <img width="8191" height="1354" alt="fluxo web" src="https://github.com/user-attachments/assets/1a2a1c18-c81c-4d32-8d70-eea3fc4226fa" />
 
-
 **Fluxograma Completo disponível em:** https://mermaid.ai/d/73a2ef43-4389-46cf-b012-24ecf8cc9512
 
 ### 6.1. Relação de Telas do Sistema Web:
 
 - **Tela 1: Login do profissional de saúde**
-<img width="923" height="655" alt="image" src="https://github.com/user-attachments/assets/ce383f2c-dbc1-4e70-aa0e-aa4a6b529016" />
+  <img width="923" height="655" alt="image" src="https://github.com/user-attachments/assets/ce383f2c-dbc1-4e70-aa0e-aa4a6b529016" />
 
 - **Tela 2: Falha no login do profissional de saúde**
-<img width="923" height="655" alt="image" src="https://github.com/user-attachments/assets/589f8bba-18fd-4251-a302-90cb8413024f" />
+  <img width="923" height="655" alt="image" src="https://github.com/user-attachments/assets/589f8bba-18fd-4251-a302-90cb8413024f" />
 
 - **Tela 3: Home da do sistema do profissional de saúde**
-<img width="922" height="654" alt="image" src="https://github.com/user-attachments/assets/3cba80f2-0120-4a49-a63f-a43a764feefa" />
+  <img width="922" height="654" alt="image" src="https://github.com/user-attachments/assets/3cba80f2-0120-4a49-a63f-a43a764feefa" />
 
 - **Tela 4: Perfil do profissional de saúde**
-<img width="922" height="655" alt="image" src="https://github.com/user-attachments/assets/33a56b64-dce0-46a0-90cf-042d749b827a" />
+  <img width="922" height="655" alt="image" src="https://github.com/user-attachments/assets/33a56b64-dce0-46a0-90cf-042d749b827a" />
 
 - **Tela 5: Autorização do responsável da criança**
-<img width="925" height="654" alt="image" src="https://github.com/user-attachments/assets/18180f3c-efbd-4d4a-87f4-a64b78be7297" />
+  <img width="925" height="654" alt="image" src="https://github.com/user-attachments/assets/18180f3c-efbd-4d4a-87f4-a64b78be7297" />
 
 - **Tela 6: Autorização negada pelo responsável da criança**
-<img width="924" height="656" alt="image" src="https://github.com/user-attachments/assets/39c397c7-6e38-4703-991b-aa4710f752e6" />
+  <img width="924" height="656" alt="image" src="https://github.com/user-attachments/assets/39c397c7-6e38-4703-991b-aa4710f752e6" />
 
 - **Tela 7: Acesso do profissional de saúde ao prontuário autorizado pelo responsável da criança**
-<img width="922" height="752" alt="image" src="https://github.com/user-attachments/assets/2466ea0c-d0d5-48e7-9509-c90357360bff" />
+  <img width="922" height="752" alt="image" src="https://github.com/user-attachments/assets/2466ea0c-d0d5-48e7-9509-c90357360bff" />
 
 - **Tela 8: Registro de vacinação**
-<img width="618" height="738" alt="image" src="https://github.com/user-attachments/assets/fbbdc97a-a357-4f2e-8a7b-4a3db402c2c7" />
+  <img width="618" height="738" alt="image" src="https://github.com/user-attachments/assets/fbbdc97a-a357-4f2e-8a7b-4a3db402c2c7" />
 
 - **Tela 9: Registro de crescimento**
-<img width="615" height="805" alt="image" src="https://github.com/user-attachments/assets/16d6ca7c-f2b3-4955-b770-6307659942a9" />
+  <img width="615" height="805" alt="image" src="https://github.com/user-attachments/assets/16d6ca7c-f2b3-4955-b770-6307659942a9" />
 
 - **Tela 10: Marcos do desenvolvimento**
-<img width="617" height="441" alt="image" src="https://github.com/user-attachments/assets/20a82ac5-4b1a-4397-9472-ed8234ec043f" />
+  <img width="617" height="441" alt="image" src="https://github.com/user-attachments/assets/20a82ac5-4b1a-4397-9472-ed8234ec043f" />
 
 - **Tela 11: Histórico de saúde**
-<img width="617" height="687" alt="image" src="https://github.com/user-attachments/assets/3c734e0d-5142-4edf-879f-944436c53498" />
+  <img width="617" height="687" alt="image" src="https://github.com/user-attachments/assets/3c734e0d-5142-4edf-879f-944436c53498" />
 
 - **Tela 12: Alertas de campanha de vacinação**
-<img width="636" height="451" alt="image" src="https://github.com/user-attachments/assets/5a5d2829-2281-4078-90f7-7ec785abebf7" />
+  <img width="636" height="451" alt="image" src="https://github.com/user-attachments/assets/5a5d2829-2281-4078-90f7-7ec785abebf7" />
 
 Protótipo web completo no Figma: https://www.figma.com/design/FkAX4924u4wPcZiQU1MtWD/Prot%C3%B3tipo-Carteirinha-Digital-Infantil?node-id=129-1201&t=1c88XwzU06cCS9wr-1
 
 ### 6.2. Wireframes Web:
 
 - Login:
-Ao preencher os dados e clicar em "Entrar", o sistema consulta a API de autenticação. Se a senha estiver errada, a mensagem de erro aparece na tela imediatamente, sem a página piscar ou recarregar.
+  Ao preencher os dados e clicar em "Entrar", o sistema consulta a API de autenticação. Se a senha estiver errada, a mensagem de erro aparece na tela imediatamente, sem a página piscar ou recarregar.
 
 - Tela inicial:
-Assim que o profissional entra no sistema, a tela chama a API para buscar e exibir os números atualizados do dia, como "crianças atendidas hoje" e "autorizações pendentes".
+  Assim que o profissional entra no sistema, a tela chama a API para buscar e exibir os números atualizados do dia, como "crianças atendidas hoje" e "autorizações pendentes".
 
 - Buscar criança:
-Ao digitar o CPF e clicar em "buscar", a API é consultada e o card com os dados da criança (nome, idade, responsável) aparece na mesma hora na tela.
+  Ao digitar o CPF e clicar em "buscar", a API é consultada e o card com os dados da criança (nome, idade, responsável) aparece na mesma hora na tela.
 
 - Solicitar autorização:
-Se o acesso estiver bloqueado, o sistema usa uma API para enviar um aviso direto para o aplicativo do responsável. A tela fica aguardando e se destrava sozinha assim que o responsável aprovar pelo celular, sem o profissional precisar atualizar a página.
+  Se o acesso estiver bloqueado, o sistema usa uma API para enviar um aviso direto para o aplicativo do responsável. A tela fica aguardando e se destrava sozinha assim que o responsável aprovar pelo celular, sem o profissional precisar atualizar a página.
 
 - Salvar registros (Vacinas, Crescimento e Marcos):
-Em todas as telas de prontuário, ao preencher um formulário e clicar em "salvar registro", a API envia as informações para o banco de dados. O prontuário da criança é atualizado na hora com o novo dado. 
+  Em todas as telas de prontuário, ao preencher um formulário e clicar em "salvar registro", a API envia as informações para o banco de dados. O prontuário da criança é atualizado na hora com o novo dado.
 
 - Alertas de Campanha:
-Após configurar a mensagem de vacinação e clicar em "enviar alerta", a API faz o disparo das mensagens (App/SMS) nos bastidores, deixando a tela livre para o profissional continuar trabalhando.
+  Após configurar a mensagem de vacinação e clicar em "enviar alerta", a API faz o disparo das mensagens (App/SMS) nos bastidores, deixando a tela livre para o profissional continuar trabalhando.
 
 - Meu Perfil:
-Ao alterar dados de contato e clicar em "Salvar", a API atualiza o cadastro e as novas informações já mudam na tela instantaneamente.
-
+  Ao alterar dados de contato e clicar em "Salvar", a API atualiza o cadastro e as novas informações já mudam na tela instantaneamente.
 
 ---
 
@@ -943,83 +944,55 @@ O fluxograma abaixo representa a navegação do usuário responsável pela crian
 
 <img width="1275" height="451" alt="Captura de Tela 2026-09-01 às 17 39 51" src="https://github.com/user-attachments/assets/55a4498e-9e47-4625-a363-a9b08b54357f" />
 
-Fluxograma completo  disponível no Lucid: https://lucid.app/lucidchart/4952c34f-4c00-4d9f-87fc-1e153defd8cf/edit?page=0_0&invitationId=inv_c73649ea-46a8-4166-a7b2-881f89283781#
-
+Fluxograma completo disponível no Lucid: https://lucid.app/lucidchart/4952c34f-4c00-4d9f-87fc-1e153defd8cf/edit?page=0_0&invitationId=inv_c73649ea-46a8-4166-a7b2-881f89283781#
 
 ### 7.2. Wireframes Móveis:
-Tela de Cadastro do usuário responsável pela criança:
 
+Tela de Cadastro do usuário responsável pela criança:
 
 <img width="340" height="609" alt="Captura de Tela 2026-09-01 às 17 43 34" src="https://github.com/user-attachments/assets/f9b44faf-ef0b-4f6f-babf-c6a58763df7c" />
 
-
 Tela de Login:
-
 
 <img width="371" height="639" alt="Captura de Tela 2026-09-01 às 17 45 03" src="https://github.com/user-attachments/assets/c79d915d-b706-46e5-9b8d-4122a68dd535" />
 
-
 Tela para recuperar senha:
-
-
 
 <img width="354" height="615" alt="Captura de Tela 2026-09-01 às 19 44 47" src="https://github.com/user-attachments/assets/080ee554-73d8-464b-ac1c-d64cb6b19919" />
 
-
-
 Tela de início:
-
 
 <img width="347" height="637" alt="image" src="https://github.com/user-attachments/assets/cb32949c-3c5a-4a89-acb6-4a2bbb9b1e28" />
 
-
-
 Tela de cadastro da criança:
-
 
 <img width="330" height="610" alt="image" src="https://github.com/user-attachments/assets/800d3be8-9296-4501-b386-5e8d7c04277f" />
 
-
 Tela de anexos:
-
 
 <img width="372" height="647" alt="image" src="https://github.com/user-attachments/assets/3b03cec4-eb32-4452-a5a0-272f39771fee" />
 
-
-
 Tela de carteira de vacinas:
-
 
 <img width="314" height="580" alt="Captura de Tela 2026-09-01 às 17 47 37" src="https://github.com/user-attachments/assets/551340a3-af15-48cd-89ff-dbef8dd20851" />
 
-
 Tela de histórico de vacinação da criança:
-
 
 <img width="324" height="567" alt="Captura de Tela 2026-09-01 às 17 48 12" src="https://github.com/user-attachments/assets/3c756304-167b-4422-9c54-c9d93ce21fa7" />
 
-
 Tela de notificações do usuário:
-
 
 <img width="1096" height="677" alt="image" src="https://github.com/user-attachments/assets/a2e92cb8-2037-44e3-aa87-bb39d703a4a8" />
 
-
-
 Tela de perfil do usuário:
-
 
 <img width="326" height="567" alt="Captura de Tela 2026-09-01 às 17 49 19" src="https://github.com/user-attachments/assets/d2423747-b8b8-4b7d-95cb-56c121faa6d3" />
 
-
 Modal para editar dados do usuário:
-
 
 <img width="302" height="513" alt="Captura de Tela 2026-09-01 às 17 50 01" src="https://github.com/user-attachments/assets/8038bc69-c825-4e55-a78a-66ed32e8fdfd" />
 
-
 Protótipo completo no Figma: https://www.figma.com/design/FkAX4924u4wPcZiQU1MtWD/Protótipo-Carteirinha-Digital-Infantil?node-id=1-901&p=f&t=OKbaW3wiIk2UMy1y-0
-
 
 ---
 
