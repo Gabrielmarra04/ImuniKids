@@ -15,6 +15,7 @@ import '../../core/widgets/status_autorizacao_badge.dart';
 import '../acesso_crianca/acesso_crianca_screen.dart';
 import '../login/encerrar_sessao.dart';
 import '../anexos/anexos_screen.dart';
+import '../marcos_desenvolvimento/marcos_desenvolvimento_screen.dart';
 
 /// Painel inicial do profissional de saúde.
 class PainelScreen extends StatefulWidget {
@@ -61,6 +62,17 @@ class _PainelScreenState extends State<PainelScreen> {
       MaterialPageRoute<void>(
         builder: (_) =>
             AnexosScreen(criancaId: _criancaIdTeste, login: widget.login),
+      ),
+    );
+  }
+
+  void _abrirMarcosTeste(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MarcosDesenvolvimentoScreen(
+          criancaId: _criancaIdTeste,
+          login: widget.login,
+        ),
       ),
     );
   }
@@ -216,7 +228,7 @@ class _PainelScreenState extends State<PainelScreen> {
           // ACESSO TEMPORÁRIO PARA TESTES DA TASK DE ANEXOS.
           // Remover quando a tela de crianças estiver implementada.
           ImuniCard(
-            titulo: 'Teste de anexos',
+            titulo: 'Anexos',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
@@ -229,6 +241,25 @@ class _PainelScreenState extends State<PainelScreen> {
                   onPressed: () => _abrirAnexosTeste(context),
                   icon: const Icon(Icons.attach_file),
                   label: const Text('Acessar anexos (teste)'),
+                ),
+              ],
+            ),
+          ),
+
+          ImuniCard(
+            titulo: 'Marcos de desenvolvimento',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                const Text(
+                  'Acesso temporário às avaliações de desenvolvimento '
+                  'da criança Joaquina Gomes Dias.',
+                ),
+                FilledButton.icon(
+                  onPressed: () => _abrirMarcosTeste(context),
+                  icon: const Icon(Icons.child_care),
+                  label: const Text('Acessar marcos de desenvolvimento'),
                 ),
               ],
             ),
