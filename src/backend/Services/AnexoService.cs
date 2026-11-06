@@ -6,19 +6,23 @@ using MongoDB.Bson;
 
 namespace ImuniKids.Backend.Services;
 
+/// RF-112: anexos da crianca. 
 public sealed class AnexoService
 {
     private readonly ICriancaRepository _criancas;
     private readonly IAnexoArquivoService _arquivos;
+    private readonly TimeProvider _relogio;
 
     private const long TamanhoMaximoArquivo = 10 * 1024 * 1024;
 
     public AnexoService(
         ICriancaRepository criancas,
-        IAnexoArquivoService arquivos)
+        IAnexoArquivoService arquivos,
+        TimeProvider relogio)
     {
         _criancas = criancas;
         _arquivos = arquivos;
+        _relogio = relogio;
     }
 
     public async Task<ResultadoAnexo> EnviarAsync(
@@ -41,9 +45,11 @@ public sealed class AnexoService
             return ResultadoAnexo.CriancaNaoEncontrada();
         }
 
-        if (!TemAcesso(crianca, usuario))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoAnexo.SemAcesso();
+            return ResultadoAnexo.SemAcesso(acesso);
         }
 
         var arquivo = request.Arquivo;
@@ -141,9 +147,11 @@ public sealed class AnexoService
             return ResultadoAnexo.CriancaNaoEncontrada();
         }
 
-        if (!TemAcesso(crianca, usuario))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoAnexo.SemAcesso();
+            return ResultadoAnexo.SemAcesso(acesso);
         }
 
         var anexo = crianca.Anexos
@@ -166,9 +174,9 @@ public sealed class AnexoService
 
         return ResultadoAnexo.Ok(new BaixarAnexoResponse
         {
-             NomeArquivo = anexo.NomeArquivo,
-             TipoConteudo = anexo.TipoConteudo,
-             Conteudo = conteudo
+            NomeArquivo = anexo.NomeArquivo,
+            TipoConteudo = anexo.TipoConteudo,
+            Conteudo = conteudo
         });
     }
 
@@ -191,9 +199,11 @@ public sealed class AnexoService
             return ResultadoAnexo.CriancaNaoEncontrada();
         }
 
-        if (!TemAcesso(crianca, usuario))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoAnexo.SemAcesso();
+            return ResultadoAnexo.SemAcesso(acesso);
         }
 
         return ResultadoAnexo.Ok(
@@ -223,9 +233,11 @@ public sealed class AnexoService
             return ResultadoAnexo.CriancaNaoEncontrada();
         }
 
-        if (!TemAcesso(crianca, usuario))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoAnexo.SemAcesso();
+            return ResultadoAnexo.SemAcesso(acesso);
         }
 
         var anexo = crianca.Anexos
@@ -250,83 +262,68 @@ public sealed class AnexoService
             : ResultadoAnexo.AnexoNaoEncontrado();
     }
 
-    
+
     public async Task<ResultadoAnexo> RemoverAsync(
         string criancaId,
         string anexoId,
         UsuarioAutenticado usuario,
         CancellationToken cancellationToken)
     {
-    if (!ObjectId.TryParse(criancaId, out _))
-    {
-        return ResultadoAnexo.IdInvalido();
-    }
+        if (!ObjectId.TryParse(criancaId, out _))
+        {
+            return ResultadoAnexo.IdInvalido();
+        }
 
-    var crianca = await _criancas.ObterPorIdAsync(
-        criancaId,
-        cancellationToken);
-
-    if (crianca is null)
-    {
-        return ResultadoAnexo.CriancaNaoEncontrada();
-    }
-
-    if (!TemAcesso(crianca, usuario))
-    {
-        return ResultadoAnexo.SemAcesso();
-    }
-
-    var anexo = crianca.Anexos
-        .FirstOrDefault(a => a.Id == anexoId);
-
-    if (anexo is null)
-    {
-        return ResultadoAnexo.AnexoNaoEncontrado();
-    }
-
-    var removido = await _criancas.RemoverAnexoAsync(
-        criancaId,
-        anexoId,
-        cancellationToken);
-
-    if (!removido)
-    {
-        return ResultadoAnexo.AnexoNaoEncontrado();
-    }
-
-    if (!string.IsNullOrWhiteSpace(anexo.ArquivoGridFsId))
-    {
-        await _arquivos.ExcluirAsync(
-            anexo.ArquivoGridFsId,
+        var crianca = await _criancas.ObterPorIdAsync(
+            criancaId,
             cancellationToken);
+
+        if (crianca is null)
+        {
+            return ResultadoAnexo.CriancaNaoEncontrada();
+        }
+
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
+        {
+            return ResultadoAnexo.SemAcesso(acesso);
+        }
+
+        var anexo = crianca.Anexos
+            .FirstOrDefault(a => a.Id == anexoId);
+
+        if (anexo is null)
+        {
+            return ResultadoAnexo.AnexoNaoEncontrado();
+        }
+
+        var removido = await _criancas.RemoverAnexoAsync(
+            criancaId,
+            anexoId,
+            cancellationToken);
+
+        if (!removido)
+        {
+            return ResultadoAnexo.AnexoNaoEncontrado();
+        }
+
+        if (!string.IsNullOrWhiteSpace(anexo.ArquivoGridFsId))
+        {
+            await _arquivos.ExcluirAsync(
+                anexo.ArquivoGridFsId,
+                cancellationToken);
+        }
+
+        return ResultadoAnexo.Ok(null);
     }
 
-    return ResultadoAnexo.Ok(null);
-}
-
-
-    private static bool TemAcesso(
+    private StatusAcessoCrianca VerificarAcesso(
         Crianca crianca,
-        UsuarioAutenticado usuario)
-    {
-        if (usuario.EhResponsavel)
-        {
-            return crianca.Responsaveis.Contains(usuario.Id);
-        }
-
-        if (!usuario.EhProfissional)
-        {
-            return false;
-        }
-
-        var autorizacao = crianca.AutorizacoesAcesso
-            .Where(a => a.ProfissionalId == usuario.Id)
-            .OrderByDescending(a => a.DataSolicitacao)
-            .FirstOrDefault();
-
-        return autorizacao is not null &&
-               autorizacao.Status == StatusAutorizacao.Aprovado &&
-               autorizacao.DataExpiracao.HasValue &&
-               autorizacao.DataExpiracao.Value > DateTime.UtcNow;
-    }
+        UsuarioAutenticado usuario) =>
+        AcessoCriancaService.Avaliar(
+            crianca,
+            usuario.Id,
+            usuario.Tipo,
+            _relogio.GetUtcNow().UtcDateTime);
 }

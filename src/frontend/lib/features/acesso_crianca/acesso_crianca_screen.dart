@@ -13,11 +13,10 @@ import '../../core/session/app_session.dart';
 import '../../core/widgets/imuni_button.dart';
 import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/status_autorizacao_badge.dart';
+import '../crianca/dados_saude_crianca.dart';
 import '../login/encerrar_sessao.dart';
-import '../vacinacao/historico_vacinas_card.dart';
 
 /// Busca da criança por CPF e autorização de acesso aos dados dela (RF-111).
-/// se acesso aprovado, exibe o histórico de vacinas (RF-104).
 class AcessoCriancaScreen extends StatefulWidget {
   const AcessoCriancaScreen({
     super.key,
@@ -187,6 +186,10 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
   }
 
   void _aplicar(AutorizacaoAcesso autorizacao) {
+    final acabouDeLiberar =
+        _status == StatusAutorizacao.pendente &&
+        autorizacao.status == StatusAutorizacao.aprovado;
+
     setState(() {
       _autorizacaoId = autorizacao.id;
       _status = autorizacao.status;
@@ -194,6 +197,18 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
       _dataExpiracao = autorizacao.dataExpiracao;
     });
     _agendar();
+
+    if (acabouDeLiberar) {
+      showFToast(
+        context: context,
+        icon: const Icon(FLucideIcons.circleCheck),
+        title: const Text('Acesso liberado'),
+        description: Text(
+          'O responsável aprovou o pedido. Os dados de saúde de '
+          '${_crianca?.nomeCompleto ?? 'da criança'} já estão nesta tela.',
+        ),
+      );
+    }
   }
 
   void _agendar() {
@@ -302,10 +317,13 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
             _cardCrianca(crianca),
             _cardAcesso(),
             if (_status == StatusAutorizacao.aprovado)
-              HistoricoVacinasCard(
-                key: ValueKey('vacinas-${crianca.id}'),
+              DadosSaudeCrianca(
+                key: ValueKey('dados-${crianca.id}'),
+                login: widget.login,
                 criancaId: crianca.id,
-                api: _vacinacaoApi,
+                nomeCrianca: crianca.nomeCompleto,
+                acessoAte: _dataExpiracao,
+                vacinacaoApi: _vacinacaoApi,
                 aoSessaoExpirada: _sessaoEncerrada,
                 aoPerderAcesso: _buscar,
               ),

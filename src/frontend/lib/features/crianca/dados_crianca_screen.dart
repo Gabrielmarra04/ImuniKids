@@ -13,11 +13,8 @@ import '../../core/widgets/imuni_button.dart';
 import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/status_autorizacao_badge.dart';
 import '../acesso_crianca/acesso_crianca_screen.dart';
-import '../anexos/anexos_screen.dart';
-import '../crescimento/crescimento_screen.dart';
 import '../login/encerrar_sessao.dart';
-import '../marcos_desenvolvimento/marcos_desenvolvimento_screen.dart';
-import '../vacinacao/historico_vacinas_card.dart';
+import 'dados_saude_crianca.dart';
 
 /// Dados de saúde de uma criança cujo acesso o responsável liberou (RF-111).
 class DadosCriancaScreen extends StatefulWidget {
@@ -100,12 +97,6 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
     setState(() => _acessoEncerrado = _mensagemExpirado);
   }
 
-  Future<void> _abrir(Widget tela) async {
-    if (_acessoEncerrado != null) return;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => tela));
-  }
-
   Future<void> _sessaoExpirada() async {
     showFToast(
       context: context,
@@ -157,15 +148,16 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
                 ],
               ),
             )
-          else ...[
-            _atalhos(),
-            HistoricoVacinasCard(
+          else
+            DadosSaudeCrianca(
+              login: widget.login,
               criancaId: widget.criancaId,
-              api: _vacinacaoApi,
+              nomeCrianca: widget.nomeCrianca,
+              acessoAte: widget.acessoAte,
+              vacinacaoApi: _vacinacaoApi,
               aoSessaoExpirada: _sessaoExpirada,
               aoPerderAcesso: _encerrarAcesso,
             ),
-          ],
         ],
       ),
     );
@@ -187,7 +179,7 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
           ),
           Text(
             liberado
-                ? 'Acesso liberado pelo responsável${fim != null ? ' até ${_dataHora(fim)}' : ''}.'
+                ? 'Acesso liberado pelo responsável${fim != null ? ' até ${dataHoraAcesso(fim)}' : ''}.'
                 : 'O acesso liberado pelo responsável terminou.',
             style: const TextStyle(color: ImuniColors.textMuted),
           ),
@@ -195,142 +187,4 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
       ),
     );
   }
-
-  Widget _atalhos() {
-    final detalhe = widget.acessoAte == null
-        ? 'Acesso liberado'
-        : 'Acesso liberado até ${_dataHora(widget.acessoAte!)}';
-
-    return ImuniCard(
-      titulo: 'Dados de saúde',
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: [
-          _AtalhoDados(
-            icone: Icons.show_chart,
-            titulo: 'Crescimento',
-            descricao: 'Peso, altura, IMC e perímetro cefálico',
-            aoAbrir: () => _abrir(
-              CrescimentoScreen(
-                login: widget.login,
-                criancaId: widget.criancaId,
-                nomeCrianca: widget.nomeCrianca,
-                detalheCrianca: detalhe,
-                autorizado: true,
-              ),
-            ),
-          ),
-          _AtalhoDados(
-            icone: Icons.child_care,
-            titulo: 'Marcos de desenvolvimento',
-            descricao: 'Consultar e registrar avaliações',
-            aoAbrir: () => _abrir(
-              MarcosDesenvolvimentoScreen(
-                login: widget.login,
-                criancaId: widget.criancaId,
-                nomeCrianca: widget.nomeCrianca,
-              ),
-            ),
-          ),
-          _AtalhoDados(
-            icone: Icons.attach_file,
-            titulo: 'Anexos',
-            descricao: 'Exames, laudos e outros documentos',
-            aoAbrir: () => _abrir(
-              AnexosScreen(
-                login: widget.login,
-                criancaId: widget.criancaId,
-                nomeCrianca: widget.nomeCrianca,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AtalhoDados extends StatelessWidget {
-  const _AtalhoDados({
-    required this.icone,
-    required this.titulo,
-    required this.descricao,
-    required this.aoAbrir,
-  });
-
-  final IconData icone;
-  final String titulo;
-  final String descricao;
-  final VoidCallback aoAbrir;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: Material(
-        color: ImuniColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: const BorderSide(color: ImuniColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: aoAbrir,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              spacing: 12,
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: ImuniColors.primary,
-                  foregroundColor: ImuniColors.primaryForeground,
-                  child: Icon(icone, size: 20),
-                ),
-                Expanded(
-                  child: Column(
-                    spacing: 2,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        titulo,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: ImuniColors.primaryDark,
-                        ),
-                      ),
-                      Text(
-                        descricao,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: ImuniColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: ImuniColors.primary),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-String _doisDigitos(int valor) => valor.toString().padLeft(2, '0');
-
-String _dataHora(DateTime instante) {
-  final local = instante.toLocal();
-  final agora = DateTime.now();
-  final hora = '${_doisDigitos(local.hour)}:${_doisDigitos(local.minute)}';
-  final hoje =
-      local.year == agora.year &&
-      local.month == agora.month &&
-      local.day == agora.day;
-  return hoje
-      ? hora
-      : '${_doisDigitos(local.day)}/${_doisDigitos(local.month)} às $hora';
 }

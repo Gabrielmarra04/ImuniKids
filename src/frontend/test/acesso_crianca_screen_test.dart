@@ -22,7 +22,9 @@ const _vacinas =
 
 String _autorizacao(String status, {DateTime? dataExpiracao}) {
   final agora = DateTime.now().toUtc();
-  final expiracao = dataExpiracao == null ? 'null' : '"${dataExpiracao.toUtc().toIso8601String()}"';
+  final expiracao = dataExpiracao == null
+      ? 'null'
+      : '"${dataExpiracao.toUtc().toIso8601String()}"';
   return '{"id":"$_autorizacaoId","criancaId":"$_criancaId","profissionalId":"650000000000000000000003",'
       '"status":"$status","dataSolicitacao":"${agora.toIso8601String()}",'
       '"prazoResposta":"${agora.add(const Duration(hours: 2)).toIso8601String()}",'
@@ -56,62 +58,131 @@ Future<void> _abrir(WidgetTester tester, MockClient client) async {
 }
 
 /// Desmonta a tela para cancelar os timers de acompanhamento.
-Future<void> _fechar(WidgetTester tester) => tester.pumpWidget(const SizedBox());
+Future<void> _fechar(WidgetTester tester) =>
+    tester.pumpWidget(const SizedBox());
 
 void main() {
-  testWidgets('Sem solicitação: pede acesso, acompanha o pedido e mostra a aprovação', (tester) async {
-    var consultas = 0;
-    final client = MockClient((request) async {
-      final path = request.url.path;
-      if (path.endsWith('/crianca/busca')) return http.Response(_busca('null'), 200);
-      if (path.endsWith('/vacinacao')) return http.Response(_vacinas, 200);
-      if (request.method == 'POST' && path.endsWith('/autorizacao')) {
-        return http.Response(_autorizacao('pendente'), 201);
-      }
-      consultas++;
-      return http.Response(
-        _autorizacao('aprovado', dataExpiracao: DateTime.now().add(const Duration(hours: 2))),
-        200,
+  testWidgets(
+    'Sem solicitação: pede acesso, acompanha o pedido e mostra a aprovação',
+    (tester) async {
+      var consultas = 0;
+      final client = MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/crianca/busca'))
+          return http.Response(_busca('null'), 200);
+        if (path.endsWith('/vacinacao')) return http.Response(_vacinas, 200);
+        if (request.method == 'POST' && path.endsWith('/autorizacao')) {
+          return http.Response(_autorizacao('pendente'), 201);
+        }
+        consultas++;
+        return http.Response(
+          _autorizacao(
+            'aprovado',
+            dataExpiracao: DateTime.now().add(const Duration(hours: 2)),
+          ),
+          200,
+        );
+      });
+
+      await _abrir(tester, client);
+
+      expect(find.text('Helena Carvalho'), findsOneWidget);
+      expect(find.text('Responsável: Ana Carvalho'), findsOneWidget);
+      expect(find.text('Solicitar acesso'), findsOneWidget);
+
+      await tester.tap(find.text('Solicitar acesso'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Aguardando resposta'), findsOneWidget);
+      expect(
+        find.text('Aguardando a resposta do responsável…'),
+        findsOneWidget,
       );
-    });
+      expect(find.text('Solicitar acesso'), findsNothing);
+      expect(consultas, 0);
 
-    await _abrir(tester, client);
+      // O responsável aprova no aplicativo; a próxima consulta (5 s) traz o novo status.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
 
-    expect(find.text('Helena Carvalho'), findsOneWidget);
-    expect(find.text('Responsável: Ana Carvalho'), findsOneWidget);
-    expect(find.text('Solicitar acesso'), findsOneWidget);
+      expect(consultas, 1);
+      expect(find.text('Aprovado'), findsOneWidget);
+      expect(find.textContaining('Acesso liberado até'), findsOneWidget);
 
-    await tester.tap(find.text('Solicitar acesso'));
-    await tester.pump();
-    await tester.pump();
+      // RF-104: com o acesso aprovado, o histórico de vacinas aparece.
+      await tester.pump();
+      expect(find.text('Histórico de vacinas'), findsOneWidget);
+      expect(find.text('BCG'), findsOneWidget);
+      expect(find.text('28/09/2026'), findsOneWidget);
 
-    expect(find.text('Aguardando resposta'), findsOneWidget);
-    expect(find.text('Aguardando a resposta do responsável…'), findsOneWidget);
-    expect(find.text('Solicitar acesso'), findsNothing);
-    expect(consultas, 0);
+      // Aprovado: o acompanhamento para.
+      await tester.pump(const Duration(seconds: 15));
+      expect(consultas, 1);
 
-    // O responsável aprova no aplicativo; a próxima consulta (5 s) traz o novo status.
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump();
+      await _fechar(tester);
+    },
+  );
 
-    expect(consultas, 1);
-    expect(find.text('Aprovado'), findsOneWidget);
-    expect(find.textContaining('Acesso liberado até'), findsOneWidget);
+  testWidgets(
+    'Esperando a resposta: quando o responsável aprova, a própria tela mostra o status e os dados de saúde',
+    (tester) async {
+      var consultas = 0;
+      final client = MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/crianca/busca')) {
+          return http.Response(
+            _busca(
+              '{"id":"$_autorizacaoId","status":"pendente","dataExpiracao":null}',
+            ),
+            200,
+          );
+        }
+        if (path.endsWith('/vacinacao')) return http.Response(_vacinas, 200);
+        consultas++;
+        return consultas == 1
+            ? http.Response(_autorizacao('pendente'), 200)
+            : http.Response(
+                _autorizacao(
+                  'aprovado',
+                  dataExpiracao: DateTime.now().add(const Duration(hours: 8)),
+                ),
+                200,
+              );
+      });
 
-    // RF-104: com o acesso aprovado, o histórico de vacinas aparece.
-    await tester.pump();
-    expect(find.text('Histórico de vacinas'), findsOneWidget);
-    expect(find.text('BCG'), findsOneWidget);
-    expect(find.text('28/09/2026'), findsOneWidget);
+      await _abrir(tester, client);
 
-    // Aprovado: o acompanhamento para.
-    await tester.pump(const Duration(seconds: 15));
-    expect(consultas, 1);
+      expect(find.text('Aguardando resposta'), findsOneWidget);
+      expect(find.text('Dados de saúde'), findsNothing);
+      expect(find.text('Crescimento'), findsNothing);
 
-    await _fechar(tester);
-  });
+      // Sem sair da tela: a próxima consulta (5 s) traz a aprovação.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      await tester.pump();
 
-  testWidgets('Sem acesso aprovado o histórico de vacinas não é consultado', (tester) async {
+      expect(find.text('Aprovado'), findsOneWidget);
+      expect(find.textContaining('Acesso liberado até'), findsOneWidget);
+      expect(find.text('Acesso liberado'), findsOneWidget);
+      expect(find.text('Dados de saúde'), findsOneWidget);
+      expect(find.text('Crescimento'), findsOneWidget);
+      expect(find.text('Marcos de desenvolvimento'), findsOneWidget);
+      expect(find.text('Anexos'), findsOneWidget);
+      expect(find.text('Histórico de vacinas'), findsOneWidget);
+      expect(find.text('BCG'), findsOneWidget);
+
+      // Aprovado: o acompanhamento para.
+      await tester.pump(const Duration(seconds: 15));
+      expect(consultas, 2);
+
+      await _fechar(tester);
+    },
+  );
+
+  testWidgets('Sem acesso aprovado o histórico de vacinas não é consultado', (
+    tester,
+  ) async {
     var consultasVacinas = 0;
     final client = MockClient((request) async {
       if (request.url.path.endsWith('/vacinacao')) consultasVacinas++;
@@ -127,42 +198,52 @@ void main() {
     await _fechar(tester);
   });
 
-  testWidgets('Aprovação vencida no backend: esconde o histórico e oferece nova solicitação', (tester) async {
-    var buscas = 0;
-    final client = MockClient((request) async {
-      final path = request.url.path;
-      if (path.endsWith('/vacinacao')) {
+  testWidgets(
+    'Aprovação vencida no backend: esconde o histórico e oferece nova solicitação',
+    (tester) async {
+      var buscas = 0;
+      final client = MockClient((request) async {
+        final path = request.url.path;
+        if (path.endsWith('/vacinacao')) {
+          return http.Response(
+            '{"errorCode":"AUTORIZACAO_EXPIRADA","message":"A sua autorizacao expirou."}',
+            403,
+          );
+        }
+        buscas++;
+        // 1ª busca: ainda aprovado. 2ª (após o 403): já expirado.
+        final status = buscas == 1 ? 'aprovado' : 'expirado';
+        final fim = DateTime.now()
+            .toUtc()
+            .add(const Duration(hours: 1))
+            .toIso8601String();
         return http.Response(
-          '{"errorCode":"AUTORIZACAO_EXPIRADA","message":"A sua autorizacao expirou."}',
-          403,
+          _busca(
+            '{"id":"$_autorizacaoId","status":"$status","dataExpiracao":"$fim"}',
+          ),
+          200,
         );
-      }
-      buscas++;
-      // 1ª busca: ainda aprovado. 2ª (após o 403): já expirado.
-      final status = buscas == 1 ? 'aprovado' : 'expirado';
-      final fim = DateTime.now().toUtc().add(const Duration(hours: 1)).toIso8601String();
-      return http.Response(
-        _busca('{"id":"$_autorizacaoId","status":"$status","dataExpiracao":"$fim"}'),
-        200,
-      );
-    });
+      });
 
-    await _abrir(tester, client);
-    await tester.pump();
-    await tester.pump();
+      await _abrir(tester, client);
+      await tester.pump();
+      await tester.pump();
 
-    expect(buscas, 2);
-    expect(find.text('Expirado'), findsOneWidget);
-    expect(find.text('Histórico de vacinas'), findsNothing);
-    expect(find.text('Solicitar novamente'), findsOneWidget);
+      expect(buscas, 2);
+      expect(find.text('Expirado'), findsOneWidget);
+      expect(find.text('Histórico de vacinas'), findsNothing);
+      expect(find.text('Solicitar novamente'), findsOneWidget);
 
-    await _fechar(tester);
-  });
+      await _fechar(tester);
+    },
+  );
 
   testWidgets('Pedido negado oferece uma nova solicitação', (tester) async {
     final client = MockClient(
       (request) async => http.Response(
-        _busca('{"id":"$_autorizacaoId","status":"negado","dataExpiracao":null}'),
+        _busca(
+          '{"id":"$_autorizacaoId","status":"negado","dataExpiracao":null}',
+        ),
         200,
       ),
     );
@@ -170,13 +251,20 @@ void main() {
     await _abrir(tester, client);
 
     expect(find.text('Negado'), findsOneWidget);
-    expect(find.text('O responsável negou o acesso. Você pode fazer uma nova solicitação.'), findsOneWidget);
+    expect(
+      find.text(
+        'O responsável negou o acesso. Você pode fazer uma nova solicitação.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Solicitar novamente'), findsOneWidget);
 
     await _fechar(tester);
   });
 
-  testWidgets('CPF sem criança cadastrada mostra o aviso da busca', (tester) async {
+  testWidgets('CPF sem criança cadastrada mostra o aviso da busca', (
+    tester,
+  ) async {
     final client = MockClient(
       (request) async => http.Response(
         '{"errorCode":"CRIANCA_NAO_ENCONTRADA","message":"Crianca nao encontrada."}',
@@ -186,7 +274,10 @@ void main() {
 
     await _abrir(tester, client);
 
-    expect(find.text('Nenhuma criança cadastrada com este CPF.'), findsOneWidget);
+    expect(
+      find.text('Nenhuma criança cadastrada com este CPF.'),
+      findsOneWidget,
+    );
     expect(find.text('Solicitar acesso'), findsNothing);
 
     await _fechar(tester);

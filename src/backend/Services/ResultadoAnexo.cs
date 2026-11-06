@@ -17,6 +17,8 @@ public sealed class ResultadoAnexo
     public StatusAnexo Status { get; private set; }
     public object? Dados { get; private set; }
 
+    public StatusAcessoCrianca MotivoSemAcesso { get; private set; } = StatusAcessoCrianca.SemPermissao;
+
     public static ResultadoAnexo Ok(object? dados) => new()
     {
         Status = StatusAnexo.Ok,
@@ -38,10 +40,12 @@ public sealed class ResultadoAnexo
         Status = StatusAnexo.AnexoNaoEncontrado
     };
 
-    public static ResultadoAnexo SemAcesso() => new()
-    {
-        Status = StatusAnexo.SemAcesso
-    };
+    public static ResultadoAnexo SemAcesso(
+        StatusAcessoCrianca motivo = StatusAcessoCrianca.SemPermissao) => new()
+        {
+            Status = StatusAnexo.SemAcesso,
+            MotivoSemAcesso = motivo
+        };
 
     public static ResultadoAnexo ArquivoInvalido() => new()
     {

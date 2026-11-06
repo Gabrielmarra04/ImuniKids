@@ -34,7 +34,7 @@ public sealed class AnexoController : ControllerBase
             StatusAnexo.Ok => Ok(resultado.Dados),
             StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
             StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
-            StatusAnexo.SemAcesso => Forbid(),
+            StatusAnexo.SemAcesso => RespostasAcessoCrianca.Negar(this, resultado.MotivoSemAcesso),
             _ => StatusCode(500)
         };
     }
@@ -61,7 +61,7 @@ public sealed class AnexoController : ControllerBase
 
             StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
             StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
-            StatusAnexo.SemAcesso => Forbid(),
+            StatusAnexo.SemAcesso => RespostasAcessoCrianca.Negar(this, resultado.MotivoSemAcesso),
             StatusAnexo.ArquivoInvalido => BadRequest("Formato ou tipo de arquivo inválido."),
             StatusAnexo.ArquivoMuitoGrande => StatusCode(413, "O arquivo excede o limite de 10 MB."),
             StatusAnexo.ArquivoVazio => BadRequest("O arquivo está vazio."),
@@ -87,7 +87,7 @@ public sealed class AnexoController : ControllerBase
             StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
             StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
             StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo não encontrado."),
-            StatusAnexo.SemAcesso => Forbid(),
+            StatusAnexo.SemAcesso => RespostasAcessoCrianca.Negar(this, resultado.MotivoSemAcesso),
             _ => StatusCode(500)
         };
     }
@@ -124,7 +124,7 @@ public sealed class AnexoController : ControllerBase
             StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
             StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
             StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo não encontrado."),
-            StatusAnexo.SemAcesso => Forbid(),
+            StatusAnexo.SemAcesso => RespostasAcessoCrianca.Negar(this, resultado.MotivoSemAcesso),
             _ => StatusCode(500)
         };
     }
@@ -147,7 +147,7 @@ public sealed class AnexoController : ControllerBase
             StatusAnexo.IdInvalido => BadRequest("ID da criança inválido."),
             StatusAnexo.CriancaNaoEncontrada => NotFound("Criança não encontrada."),
             StatusAnexo.AnexoNaoEncontrado => NotFound("Anexo não encontrado."),
-            StatusAnexo.SemAcesso => Forbid(),
+            StatusAnexo.SemAcesso => RespostasAcessoCrianca.Negar(this, resultado.MotivoSemAcesso),
             _ => StatusCode(500)
         };
     }

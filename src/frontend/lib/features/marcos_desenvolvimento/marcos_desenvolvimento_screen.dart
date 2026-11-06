@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/acesso_negado.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/config/brand_colors.dart';
 import '../../core/models/profissional_models.dart';
@@ -8,6 +9,7 @@ import '../../core/widgets/imuni_card.dart';
 import 'marcos_desenvolvimento_api.dart';
 import 'marcos_desenvolvimento_models.dart';
 
+/// Marcos de desenvolvimento da criança (RF-109).
 class MarcosDesenvolvimentoScreen extends StatefulWidget {
   const MarcosDesenvolvimentoScreen({
     super.key,
@@ -45,6 +47,10 @@ class _MarcosDesenvolvimentoScreenState
   String? _erro;
 
   String? _marcoEditandoId;
+
+  bool _acessoConfirmado = false;
+
+  String? _semAcesso;
 
   @override
   void initState() {
@@ -86,10 +92,17 @@ class _MarcosDesenvolvimentoScreenState
 
       setState(() {
         _avaliacoes = resultado;
+        _acessoConfirmado = true;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _erro = e.message);
+      setState(() {
+        if (e.ehAcessoNegado) {
+          _semAcesso = e.mensagemAcessoNegado;
+        } else {
+          _erro = e.message;
+        }
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() => _erro = 'Não foi possível carregar as avaliações.');
@@ -103,6 +116,14 @@ class _MarcosDesenvolvimentoScreenState
   void _mostrarMensagem(String mensagem) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(mensagem)));
+  }
+
+  void _tratarErro(ApiException e) {
+    if (e.ehAcessoNegado) {
+      setState(() => _semAcesso = e.mensagemAcessoNegado);
+      return;
+    }
+    _mostrarMensagem(e.message);
   }
 
   void _adicionarMarco() {
@@ -235,7 +256,7 @@ class _MarcosDesenvolvimentoScreenState
       await _carregarAvaliacoes();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível salvar a avaliação.');
@@ -281,7 +302,7 @@ class _MarcosDesenvolvimentoScreenState
       await _carregarAvaliacoes();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível excluir a avaliação.');
@@ -308,10 +329,30 @@ class _MarcosDesenvolvimentoScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 20,
-              children: [_formulario(), _historico()],
+              children: _semAcesso != null
+                  ? [_semAcessoCard(_semAcesso!)]
+                  : [if (_acessoConfirmado) _formulario(), _historico()],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _semAcessoCard(String mensagem) {
+    return ImuniCard(
+      titulo: 'Acesso não liberado',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Text(mensagem),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Voltar'),
+          ),
+        ],
       ),
     );
   }

@@ -17,6 +17,12 @@ public sealed class MarcoDesenvolvimentoController : ControllerBase
         _service = service;
     }
 
+    private IActionResult NegarAcesso(ResultadoMarcoDesenvolvimento resultado, string mensagem) =>
+        resultado.MotivoSemAcesso is StatusAcessoCrianca.AutorizacaoNaoConcedida
+            or StatusAcessoCrianca.AutorizacaoExpirada
+            ? RespostasAcessoCrianca.Negar(this, resultado.MotivoSemAcesso)
+            : StatusCode(StatusCodes.Status403Forbidden, new ErroResponse("ACESSO_NEGADO", mensagem));
+
     [HttpGet]
     public async Task<IActionResult> Listar(
         string criancaId,
@@ -50,11 +56,7 @@ public sealed class MarcoDesenvolvimentoController : ControllerBase
                 message = "Nenhuma crianca foi encontrada para o identificador informado."
             }),
 
-            _ => StatusCode(StatusCodes.Status403Forbidden, new
-            {
-                errorCode = "ACESSO_NEGADO",
-                message = "Voce nao possui permissao para acessar os dados desta crianca."
-            })
+            _ => NegarAcesso(resultado, "Voce nao possui permissao para acessar os dados desta crianca.")
         };
     }
 
@@ -93,11 +95,7 @@ public sealed class MarcoDesenvolvimentoController : ControllerBase
                 message = "Nenhuma crianca foi encontrada para o identificador informado."
             }),
 
-            _ => StatusCode(StatusCodes.Status403Forbidden, new
-            {
-                errorCode = "ACESSO_NEGADO",
-                message = "Apenas profissionais autorizados podem registrar avaliacao."
-            })
+            _ => NegarAcesso(resultado, "Apenas profissionais autorizados podem registrar avaliacao.")
         };
     }
 
@@ -144,11 +142,7 @@ public sealed class MarcoDesenvolvimentoController : ControllerBase
                 message = "A avaliacao de marcos nao foi encontrada."
             }),
 
-            _ => StatusCode(StatusCodes.Status403Forbidden, new
-            {
-                errorCode = "ACESSO_NEGADO",
-                message = "Apenas profissionais autorizados podem alterar a avaliacao."
-            })
+            _ => NegarAcesso(resultado, "Apenas profissionais autorizados podem alterar a avaliacao.")
         };
     }
 
@@ -193,11 +187,7 @@ public sealed class MarcoDesenvolvimentoController : ControllerBase
                 message = "A avaliacao de marcos nao foi encontrada."
             }),
 
-            _ => StatusCode(StatusCodes.Status403Forbidden, new
-            {
-                errorCode = "ACESSO_NEGADO",
-                message = "Apenas profissionais autorizados podem excluir a avaliacao."
-            })
+            _ => NegarAcesso(resultado, "Apenas profissionais autorizados podem excluir a avaliacao.")
         };
     }
 }

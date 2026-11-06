@@ -14,13 +14,18 @@ public class AnexoServiceTests
     private const string ResponsavelId = "650000000000000000000001";
     private const string OutroResponsavelId = "650000000000000000000002";
 
+    private const string ProfissionalId = "650000000000000000000011";
+
+    private static readonly DateTime Agora = new(2026, 11, 6, 12, 0, 0, DateTimeKind.Utc);
+
+    private readonly RelogioFake _relogio = new(new DateTimeOffset(Agora));
     private readonly AnexoRepositoryFake _repositorio = new();
     private readonly AnexoArquivoServiceFake _arquivos = new();
     private readonly AnexoService _servico;
 
     public AnexoServiceTests()
     {
-        _servico = new AnexoService(_repositorio, _arquivos);
+        _servico = new AnexoService(_repositorio, _arquivos, _relogio);
     }
 
     private static UsuarioAutenticado Responsavel(string id = ResponsavelId) =>
@@ -258,5 +263,66 @@ public class AnexoServiceTests
             CriancaId, anexo.Id, Responsavel(), CancellationToken.None);
 
         Assert.Equal(StatusAnexo.AnexoNaoEncontrado, download.Status);
+    }
+
+    private static UsuarioAutenticado Profissional() =>
+        new(ProfissionalId, UsuarioAutenticado.TipoProfissional);
+
+    private Crianca CriancaComSolicitacao(string status, DateTime? dataExpiracao = null)
+    {
+        var crianca = CriancaComResponsavel();
+        crianca.AutorizacoesAcesso.Add(new AutorizacaoAcesso
+        {
+            ProfissionalId = ProfissionalId,
+            Status = status,
+            DataSolicitacao = Agora.AddMinutes(-30),
+            PrazoResposta = Agora.AddMinutes(90),
+            DataExpiracao = dataExpiracao
+        });
+        return crianca;
+    }
+
+    [Fact]
+    public async Task Profissional_com_acesso_liberado_pelo_responsavel_lista_e_envia_anexos()
+    {
+        _repositorio.Adicionar(CriancaComSolicitacao(StatusAutorizacao.Aprovado, Agora.AddHours(8)));
+
+        var envio = await _servico.EnviarAsync(
+            CriancaId, NovoArquivo(), Profissional(), CancellationToken.None);
+        var lista = await _servico.ListarAsync(
+            CriancaId, Profissional(), CancellationToken.None);
+
+        Assert.Equal(StatusAnexo.Ok, envio.Status);
+        Assert.Equal(ProfissionalId, Assert.IsType<Anexo>(envio.Dados).EnviadoPor);
+        Assert.Equal(StatusAnexo.Ok, lista.Status);
+        Assert.Single(Assert.IsType<List<Anexo>>(lista.Dados));
+    }
+
+    [Fact]
+    public async Task Profissional_sem_nenhuma_solicitacao_recebe_autorizacao_nao_concedida()
+    {
+        _repositorio.Adicionar(CriancaComResponsavel());
+
+        var resultado = await _servico.ListarAsync(
+            CriancaId, Profissional(), CancellationToken.None);
+
+        Assert.Equal(StatusAnexo.SemAcesso, resultado.Status);
+        Assert.Equal(StatusAcessoCrianca.AutorizacaoNaoConcedida, resultado.MotivoSemAcesso);
+    }
+
+    [Fact]
+    public async Task Profissional_perde_acesso_aos_anexos_quando_a_liberacao_vence()
+    {
+        _repositorio.Adicionar(CriancaComSolicitacao(StatusAutorizacao.Aprovado, Agora.AddHours(1)));
+
+        var antes = await _servico.ListarAsync(
+            CriancaId, Profissional(), CancellationToken.None);
+        _relogio.Avancar(TimeSpan.FromHours(2));
+        var depois = await _servico.ListarAsync(
+            CriancaId, Profissional(), CancellationToken.None);
+
+        Assert.Equal(StatusAnexo.Ok, antes.Status);
+        Assert.Equal(StatusAnexo.SemAcesso, depois.Status);
+        Assert.Equal(StatusAcessoCrianca.AutorizacaoExpirada, depois.MotivoSemAcesso);
     }
 }

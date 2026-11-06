@@ -5,13 +5,17 @@ using MongoDB.Bson;
 
 namespace ImuniKids.Backend.Services;
 
+
+/// RF-109: marcos de desenvolvimento da crianca.
 public sealed class MarcoDesenvolvimentoService
 {
     private readonly ICriancaRepository _criancas;
+    private readonly TimeProvider _relogio;
 
-    public MarcoDesenvolvimentoService(ICriancaRepository criancas)
+    public MarcoDesenvolvimentoService(ICriancaRepository criancas, TimeProvider relogio)
     {
         _criancas = criancas;
+        _relogio = relogio;
     }
 
     public async Task<ResultadoMarcoDesenvolvimento> ListarAsync(
@@ -31,9 +35,11 @@ public sealed class MarcoDesenvolvimentoService
             return ResultadoMarcoDesenvolvimento.CriancaNaoEncontrada();
         }
 
-        if (!TemAcesso(crianca, usuario))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoMarcoDesenvolvimento.SemAcesso();
+            return ResultadoMarcoDesenvolvimento.SemAcesso(acesso);
         }
 
         return ResultadoMarcoDesenvolvimento.Ok(
@@ -65,9 +71,11 @@ public sealed class MarcoDesenvolvimentoService
             return ResultadoMarcoDesenvolvimento.CriancaNaoEncontrada();
         }
 
-        if (!ProfissionalTemAcesso(crianca, usuario.Id))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoMarcoDesenvolvimento.SemAcesso();
+            return ResultadoMarcoDesenvolvimento.SemAcesso(acesso);
         }
 
         var marco = new MarcoDesenvolvimento
@@ -115,9 +123,11 @@ public sealed class MarcoDesenvolvimentoService
             return ResultadoMarcoDesenvolvimento.CriancaNaoEncontrada();
         }
 
-        if (!ProfissionalTemAcesso(crianca, usuario.Id))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoMarcoDesenvolvimento.SemAcesso();
+            return ResultadoMarcoDesenvolvimento.SemAcesso(acesso);
         }
 
         var marco = crianca.MarcosDesenvolvimento
@@ -186,9 +196,11 @@ public sealed class MarcoDesenvolvimentoService
             return ResultadoMarcoDesenvolvimento.CriancaNaoEncontrada();
         }
 
-        if (!ProfissionalTemAcesso(crianca, usuario.Id))
+        var acesso = VerificarAcesso(crianca, usuario);
+
+        if (acesso != StatusAcessoCrianca.Permitido)
         {
-            return ResultadoMarcoDesenvolvimento.SemAcesso();
+            return ResultadoMarcoDesenvolvimento.SemAcesso(acesso);
         }
 
         var removido = await _criancas.RemoverMarcoDesenvolvimentoAsync(
@@ -201,31 +213,12 @@ public sealed class MarcoDesenvolvimentoService
             : ResultadoMarcoDesenvolvimento.MarcoNaoEncontrado();
     }
 
-    private static bool TemAcesso(Crianca crianca, UsuarioAutenticado usuario)
-    {
-        if (usuario.EhResponsavel)
-        {
-            return crianca.Responsaveis.Contains(usuario.Id);
-        }
-
-        return usuario.EhProfissional &&
-               ProfissionalTemAcesso(crianca, usuario.Id);
-    }
-
-    private static bool ProfissionalTemAcesso(
-        Crianca crianca,
-        string profissionalId)
-    {
-        var autorizacao = crianca.AutorizacoesAcesso
-            .Where(a => a.ProfissionalId == profissionalId)
-            .OrderByDescending(a => a.DataSolicitacao)
-            .FirstOrDefault();
-
-        return autorizacao is not null &&
-               autorizacao.Status == StatusAutorizacao.Aprovado &&
-               autorizacao.DataExpiracao.HasValue &&
-               autorizacao.DataExpiracao.Value > DateTime.UtcNow;
-    }
+    private StatusAcessoCrianca VerificarAcesso(Crianca crianca, UsuarioAutenticado usuario) =>
+        AcessoCriancaService.Avaliar(
+            crianca,
+            usuario.Id,
+            usuario.Tipo,
+            _relogio.GetUtcNow().UtcDateTime);
 }
 
 public enum StatusMarcoDesenvolvimento
@@ -241,6 +234,8 @@ public sealed class ResultadoMarcoDesenvolvimento
 {
     public StatusMarcoDesenvolvimento Status { get; private set; }
     public object? Dados { get; private set; }
+
+    public StatusAcessoCrianca MotivoSemAcesso { get; private set; } = StatusAcessoCrianca.SemPermissao;
 
     public static ResultadoMarcoDesenvolvimento Ok(object? dados) => new()
     {
@@ -263,8 +258,10 @@ public sealed class ResultadoMarcoDesenvolvimento
         Status = StatusMarcoDesenvolvimento.MarcoNaoEncontrado
     };
 
-    public static ResultadoMarcoDesenvolvimento SemAcesso() => new()
-    {
-        Status = StatusMarcoDesenvolvimento.SemAcesso
-    };
+    public static ResultadoMarcoDesenvolvimento SemAcesso(
+        StatusAcessoCrianca motivo = StatusAcessoCrianca.SemPermissao) => new()
+        {
+            Status = StatusMarcoDesenvolvimento.SemAcesso,
+            MotivoSemAcesso = motivo
+        };
 }

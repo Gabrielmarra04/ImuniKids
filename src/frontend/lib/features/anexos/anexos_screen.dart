@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/acesso_negado.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/config/brand_colors.dart';
 import '../../core/models/profissional_models.dart';
@@ -13,6 +14,7 @@ import 'anexos_models.dart';
 import 'anexos_web_helper_stub.dart'
     if (dart.library.js_interop) 'anexos_web_helper.dart';
 
+/// Anexos da criança (RF-112).
 class AnexosScreen extends StatefulWidget {
   const AnexosScreen({
     super.key,
@@ -43,6 +45,10 @@ class _AnexosScreenState extends State<AnexosScreen> {
   bool _enviando = false;
   String? _erro;
   String? _anexoExcluindoId;
+
+  bool _acessoConfirmado = false;
+
+  String? _semAcesso;
 
   @override
   void initState() {
@@ -154,7 +160,7 @@ class _AnexosScreenState extends State<AnexosScreen> {
       await _carregarAnexos();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível enviar o documento.');
@@ -172,6 +178,14 @@ class _AnexosScreenState extends State<AnexosScreen> {
         .showSnackBar(SnackBar(content: Text(mensagem)));
   }
 
+  void _tratarErro(ApiException e) {
+    if (e.ehAcessoNegado) {
+      setState(() => _semAcesso = e.mensagemAcessoNegado);
+      return;
+    }
+    _mostrarMensagem(e.message);
+  }
+
   Future<void> _carregarAnexos() async {
     setState(() {
       _carregando = true;
@@ -186,12 +200,17 @@ class _AnexosScreenState extends State<AnexosScreen> {
       setState(() {
         _anexos = resultado;
         _carregando = false;
+        _acessoConfirmado = true;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
 
       setState(() {
-        _erro = e.message;
+        if (e.ehAcessoNegado) {
+          _semAcesso = e.mensagemAcessoNegado;
+        } else {
+          _erro = e.message;
+        }
         _carregando = false;
       });
     } catch (_) {
@@ -220,7 +239,7 @@ class _AnexosScreenState extends State<AnexosScreen> {
       }
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível visualizar o documento.');
@@ -245,7 +264,7 @@ class _AnexosScreenState extends State<AnexosScreen> {
       _mostrarMensagem('Download iniciado.');
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível baixar o documento.');
@@ -302,7 +321,7 @@ class _AnexosScreenState extends State<AnexosScreen> {
       await _carregarAnexos();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível atualizar a descrição.');
@@ -355,7 +374,7 @@ class _AnexosScreenState extends State<AnexosScreen> {
       await _carregarAnexos();
     } on ApiException catch (e) {
       if (!mounted) return;
-      _mostrarMensagem(e.message);
+      _tratarErro(e);
     } catch (_) {
       if (!mounted) return;
       _mostrarMensagem('Não foi possível excluir o documento.');
@@ -433,19 +452,43 @@ class _AnexosScreenState extends State<AnexosScreen> {
             padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ImuniCard(
-                  titulo: 'Documentos e imagens',
-                  child: Text('Gerencie os documentos associados à criança.'),
-                ),
-                const SizedBox(height: 20),
-                _construirAreaUpload(),
-                const SizedBox(height: 24),
-                _construirListaAnexos(),
-              ],
+              children: _semAcesso != null
+                  ? [_construirSemAcesso(_semAcesso!)]
+                  : [
+                      const ImuniCard(
+                        titulo: 'Documentos e imagens',
+                        child: Text(
+                          'Gerencie os documentos associados à criança.',
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      if (_acessoConfirmado) ...[
+                        _construirAreaUpload(),
+                        const SizedBox(height: 24),
+                      ],
+                      _construirListaAnexos(),
+                    ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _construirSemAcesso(String mensagem) {
+    return ImuniCard(
+      titulo: 'Acesso não liberado',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Text(mensagem),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.arrow_back),
+            label: const Text('Voltar'),
+          ),
+        ],
       ),
     );
   }
