@@ -137,13 +137,18 @@ flowchart LR
 ```
 
 - **Página 1: Login do profissional**: Tela inicial do portal. Campos: **CNS** (15 dígitos; ao completar dispara `POST /api/v1/auth/profissional/consulta-cns` e exibe o nome do profissional), **Estabelecimento de saúde** (`FSelect` de CNES preenchido com os vínculos ativos retornados) e **Senha** (só habilita após escolher o CNES). Na submissão o formulário é validado e chama `POST /api/v1/auth/profissional/login` com CNS + CNES + senha; em caso de sucesso a sessão é persistida (`shared_preferences`) e o usuário segue para o painel, e em caso de erro a mensagem/`errorCode` do backend é exibida em um _toast_. O link **Primeiro acesso** abre a página 2.
+<img width="1380" height="823" alt="pagina001" src="https://github.com/user-attachments/assets/626d80f9-1f79-4669-b32f-a2c36c913181" />
+
 - **Página 2: Meu primeiro acesso**: Cadastro do profissional em `POST /api/v1/auth/profissional/primeiro-acesso`. Campos: **CNS** (validado no DATASUS via `consulta-cns` antes de liberar o restante), **Senha** (mínimo de 6 caracteres, mesmo limite do backend) e **Confirmar senha**. Não há campo de CNES: a conta é do CNS e vale para todos os estabelecimentos em que o profissional atua — o vínculo ativo retornado pela consulta é enviado apenas porque o backend confere o par CNS × CNES antes de gravar. Na submissão valida-se senha/confirmação e a conta é criada (201); o retorno leva de volta ao login com o CNS preenchido e um _toast_ de sucesso, enquanto `409 CONTA_JA_EXISTE` orienta a usar o login.
+<img width="1044" height="623" alt="pagina02" src="https://github.com/user-attachments/assets/bc025c6d-6f04-4d2e-b565-db54be0860cf" />
+
 - **Página 3: Busca da criança e autorização de acesso (RF-111)**: o profissional digita o CPF da criança no campo de busca do cabeçalho e tecla Enter. O CPF é aceito com ou sem máscara e só é enviado com 11 dígitos. A tela chama `POST /api/v1/crianca/busca` (o CPF vai no corpo, não na URL) e mostra um cartão com o nome, a data de nascimento, a idade e os responsáveis. Logo abaixo, o cartão **Acesso aos dados de saúde** muda conforme a última solicitação do profissional:
   - **sem solicitação, negado ou expirado:** botão **Solicitar acesso** (ou **Solicitar novamente**), que chama `POST /api/v1/crianca/{criancaId}/autorizacao`;
   - **pendente:** selo "Aguardando resposta" e o horário-limite para o responsável responder. A tela consulta `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` a cada 5 segundos e se atualiza sozinha quando o responsável aprova ou nega pelo aplicativo, sem recarregar a página;
   - **aprovado:** selo verde com o horário até quando o acesso vale e, abaixo, o cartão **Dados de saúde** com os atalhos para Crescimento, Marcos de desenvolvimento e Anexos (Páginas 7 a 9), seguido do cartão **Histórico de vacinas** (Página 5). Quando esse horário passa, a tela consulta de novo e passa para "Expirado".
 
   Os erros da API aparecem na própria tela ou em um _toast_: CPF inválido, criança não encontrada, limite de 30 buscas por minuto (`429`) e pedido já pendente ou acesso já liberado (`409`, que dispara uma nova busca para mostrar a situação atual). Um `401` (sessão vencida) apaga a sessão e volta ao login.
+<img width="1901" height="902" alt="pagina03" src="https://github.com/user-attachments/assets/bda1929a-1c61-44ab-9964-8a33bd10a3fa" />
 
 - **Página 4: Painel inicial com a situação dos acessos (RF-111)**: abaixo da saudação, o cartão **Solicitações de acesso** chama `GET /api/v1/profissional/autorizacao` e lista uma linha por criança já solicitada, com o nome, um selo de status e o detalhe do horário:
 
@@ -155,6 +160,9 @@ flowchart LR
   | `expirado` | "Expirado" (cinza)                     | Quando o acesso terminou, ou que o responsável não respondeu no prazo |
 
   Botões no topo do cartão mostram quantas solicitações há em cada status ("Todas", "Aguardando resposta", "Aprovado", "Negado" e "Expirado") e filtram a lista. A lista mostra 5 solicitações por vez; acima disso aparecem os controles de página ("6–10 de 12", "Página 2 de 3", anterior e próxima), e trocar o filtro volta para a primeira página. A paginação é feita no navegador, porque as contagens por status precisam da lista inteira, que já é curta (uma linha por criança). Enquanto houver pedido pendente, a lista é consultada a cada 5 segundos; quando uma aprovação vence, a tela consulta de novo e a linha passa para "Expirado". Ao voltar da tela de busca, a lista é recarregada. Sem solicitações, o cartão explica como começar. A linha de uma criança com status **Aprovado** é clicável (com a dica "Abrir os dados de saúde de …") e abre a Página 6; nos outros status a linha não é clicável.
+<img width="1899" height="789" alt="pagina04" src="https://github.com/user-attachments/assets/e036cbec-a295-4a47-9535-138ad22e69a3" />
+<img width="1883" height="724" alt="image" src="https://github.com/user-attachments/assets/eb45ba03-ea4c-483a-a997-ab6859fc7102" />
+
 
 - **Página 5: Histórico de vacinas da criança (RF-104)**: na tela da criança (Página 3), assim que o acesso está **aprovado**, aparece o cartão **Histórico de vacinas**, que chama `GET /api/v1/crianca/{criancaId}/vacinacao`. Cada linha mostra a data de aplicação, o nome da vacina, a dose, o lote e quem aplicou ("não informado" quando a dose foi registrada sem profissional). A ordem é a do backend: da dose mais recente para a mais antiga. O cartão tem quatro estados:
 
