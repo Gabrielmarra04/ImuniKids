@@ -174,8 +174,12 @@ flowchart LR
   | Erro             | Mensagem do erro e o botão **Tentar novamente**                 |
 
   O histórico só existe na tela enquanto o acesso está aprovado: o cartão não é montado nos status pendente, negado ou expirado, e some sozinho quando a aprovação vence, levando junto os dados de saúde (LGPD). Se o backend responder `403 AUTORIZACAO_EXPIRADA` ou `AUTORIZACAO_NAO_CONCEDIDA` (por exemplo, a aprovação venceu no servidor antes do horário local), o cartão mostra o aviso e a tela refaz a busca, passando o cartão de acesso para "Expirado" com o botão **Solicitar novamente**. Um `401` encerra a sessão e volta ao login.
+<img width="1866" height="850" alt="image" src="https://github.com/user-attachments/assets/594f7326-4639-4c79-b734-251beb0bfaea" />
+<img width="1875" height="738" alt="image" src="https://github.com/user-attachments/assets/78df4687-695b-4629-8b30-138f8535eb07" />
 
 - **Página 6: Dados da criança (a partir do painel)**: aberta pelo clique na linha de uma criança aprovada na Página 4 (`lib/features/crianca/dados_crianca_screen.dart`). Mostra o nome da criança, o selo "Aprovado" com o horário-limite da liberação, o cartão **Dados de saúde** com os três atalhos e o **Histórico de vacinas** — o mesmo conteúdo da Página 3 aprovada (widget `DadosSaudeCrianca`, compartilhado pelas duas telas). A tela agenda um _timer_ para o fim da liberação: quando ele dispara, ou quando a API responde `403`, os dados somem e entra o cartão **Acesso encerrado**, que orienta a buscar a criança e pedir de novo. Se a liberação já estava vencida ao abrir, a tela abre bloqueada e não chama a API. O botão **Voltar ao painel** recarrega a lista de solicitações.
+<img width="1873" height="873" alt="image" src="https://github.com/user-attachments/assets/990abede-8794-49fb-9604-52ec82126acf" />
+
 
 - **Página 7: Evolução do crescimento (RF-108)**: `lib/features/crescimento/crescimento_screen.dart`, que chama `GET /api/v1/crianca/{criancaId}/crescimento` e ordena as medições pela data da consulta. A tela tem:
   - **cabeçalho** com o nome da criança, o selo "Autorizado" e até quando o acesso vale;
@@ -186,6 +190,8 @@ flowchart LR
   Sem medições, aparece "Nenhuma medição de crescimento registrada para esta criança." Os erros viram mensagens próprias: `403 AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA`, `404` (criança não encontrada), `401` (sessão expirada) e falha de rede, sempre com **Tentar novamente**.
 
 - **Página 8: Marcos de desenvolvimento (RF-109)**: `lib/features/marcos_desenvolvimento/marcos_desenvolvimento_screen.dart`. O formulário **Registrar avaliação** tem os campos **Faixa etária**, **Data da avaliação** (calendário que não aceita data futura), a lista **Marcos avaliados** (cada marco com descrição e a caixa **Marco atingido**; **Adicionar marco** e o ícone de remover) e **Observações** (opcional). Antes de enviar, a tela exige faixa etária, pelo menos um marco e descrição em todos eles. Na submissão chama `POST /api/v1/crianca/{criancaId}/marcos-desenvolvimento`. O cartão **Histórico de avaliações** lista as avaliações (`GET` na mesma rota) com o selo "Atingido" ou "Não atingido" em cada marco; **Editar** carrega a avaliação no formulário (que vira **Salvar alterações**, enviando `PATCH .../{marcoId}`) e **Excluir** pede confirmação antes do `DELETE .../{marcoId}`. Um `403` troca a tela pelo cartão **Acesso não liberado**.
+<img width="1896" height="818" alt="image" src="https://github.com/user-attachments/assets/518951a9-68ec-41ff-b37e-7abd3a70bc14" />
+<img width="1892" height="941" alt="image" src="https://github.com/user-attachments/assets/afcebd83-4ea8-4452-8b59-26f8efc923cf" />
 
 - **Página 9: Anexos da criança (RF-112)**: `lib/features/anexos/anexos_screen.dart`. O cartão **Adicionar documentos** abre o seletor de arquivos (`file_picker`) com PDF, JPG e PNG; a tela recusa arquivo acima de 10 MB ou com outra extensão antes de enviar. A **Descrição do documento** é opcional. **Enviar documento** faz `POST /api/v1/crianca/{criancaId}/anexos` em `multipart/form-data` (o backend grava o arquivo no MongoDB GridFS). Em **Documentos anexados**, cada item mostra o nome do arquivo, a descrição, o tamanho, a data de envio e quem enviou, com quatro ações:
 
@@ -197,20 +203,13 @@ flowchart LR
   | Excluir          | `DELETE .../anexos/{anexoId}`           | Diálogo de confirmação antes de apagar                         |
 
   Como nas outras telas de dados, um `403` mostra **Acesso não liberado** e um `401` pede novo login.
+<img width="1883" height="812" alt="image" src="https://github.com/user-attachments/assets/ff47edb7-a103-4e17-956e-f1bcb0ca7ec4" />
+<img width="1874" height="920" alt="image" src="https://github.com/user-attachments/assets/12b9e52e-d9cc-4c94-aa45-d5ab1c159c86" />
+<img width="1829" height="923" alt="image" src="https://github.com/user-attachments/assets/a6a01de8-6279-4262-8ab0-4dbce965f428" />
 
-**Calendário vacinal e registro de vacina (camada de serviço):** já estão prontos, com testes, o calendário nacional de vacinação da criança (`lib/core/config/calendario_vacinal.dart`), o cálculo da situação de cada dose — aplicada, atrasada ou pendente — e da **próxima dose** a partir da data de nascimento e do histórico (`lib/features/vacinacao/situacao_calendario.dart`), e o método `VacinacaoApi.registrar` (`POST /api/v1/crianca/{criancaId}/vacinacao`, RF-103). Essas peças ainda não estão ligadas a uma tela: o próximo passo é exibir a próxima dose no cartão de vacinas e um formulário de registro de dose.
 
-**Telas do sistema rodando:**
 
-**Login do profissional de saúde**
-
-<img width="900" alt="Tela de login do profissional de saúde" src="img/login-preview.png" />
-
-**Primeiro acesso do profissional de saúde**
-
-<img width="900" alt="Tela de primeiro acesso (cadastro) do profissional de saúde" src="img/primeiro-acesso-preview.png" />
-
-**Painel do profissional (layout base em tela larga e estreita)**: 
+- **Página 10: Calendário vacinal e registro de vacina (camada de serviço)**: já estão prontos, com testes, o calendário nacional de vacinação da criança (`lib/core/config/calendario_vacinal.dart`), o cálculo da situação de cada dose — aplicada, atrasada ou pendente — e da **próxima dose** a partir da data de nascimento e do histórico (`lib/features/vacinacao/situacao_calendario.dart`), e o método `VacinacaoApi.registrar` (`POST /api/v1/crianca/{criancaId}/vacinacao`, RF-103). 
 
 ## 2.2. Rotas e Estado de Autenticação
 
