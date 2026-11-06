@@ -13,10 +13,8 @@ import '../../core/widgets/imuni_button.dart';
 import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/status_autorizacao_badge.dart';
 import '../acesso_crianca/acesso_crianca_screen.dart';
+import '../crianca/dados_crianca_screen.dart';
 import '../login/encerrar_sessao.dart';
-import '../anexos/anexos_screen.dart';
-import '../crescimento/crescimento_screen.dart';
-import '../marcos_desenvolvimento/marcos_desenvolvimento_screen.dart';
 
 /// Painel inicial do profissional de saúde.
 class PainelScreen extends StatefulWidget {
@@ -53,30 +51,6 @@ class _PainelScreenState extends State<PainelScreen> {
   Timer? _acompanhamento;
 
   Timer? _fimDoAcesso;
-
-  // ACESSO TEMPORÁRIO PARA TESTES DA TASK DE ANEXOS.
-  // Remover quando a tela de crianças estiver implementada.
-  static const String _criancaIdTeste = '6ac913a1895a3dcecb69c6d3';
-
-  void _abrirAnexosTeste(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            AnexosScreen(criancaId: _criancaIdTeste, login: widget.login),
-      ),
-    );
-  }
-
-  void _abrirMarcosTeste(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MarcosDesenvolvimentoScreen(
-          criancaId: _criancaIdTeste,
-          login: widget.login,
-        ),
-      ),
-    );
-  }
 
   @override
   void initState() {
@@ -181,6 +155,16 @@ class _PainelScreenState extends State<PainelScreen> {
     if (mounted) await _carregar();
   }
 
+  Future<void> _abrirDados(SolicitacaoDoProfissional solicitacao) async {
+    if (solicitacao.status != StatusAutorizacao.aprovado) return;
+    await DadosCriancaScreen.abrir(
+      context,
+      login: widget.login,
+      solicitacao: solicitacao,
+    );
+    if (mounted) await _carregar();
+  }
+
   Future<void> _sair() async {
     _pararTimers();
     await encerrarSessao(Navigator.of(context));
@@ -226,48 +210,6 @@ class _PainelScreenState extends State<PainelScreen> {
             titulo: 'Solicitações de acesso',
             child: _solicitacoesDeAcesso(),
           ),
-          // ACESSO TEMPORÁRIO PARA TESTES DA TASK DE ANEXOS.
-          // Remover quando a tela de crianças estiver implementada.
-          ImuniCard(
-            titulo: 'Anexos',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                const Text(
-                  'Acesso temporário aos documentos da criança '
-                  'Joaquina Gomes Dias.',
-                ),
-                FilledButton.icon(
-                  onPressed: () => _abrirAnexosTeste(context),
-                  icon: const Icon(Icons.attach_file),
-                  label: const Text('Acessar anexos (teste)'),
-                ),
-              ],
-            ),
-          ),
-
-          ImuniCard(
-            titulo: 'Marcos de desenvolvimento',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
-              children: [
-                const Text(
-                  'Acesso temporário às avaliações de desenvolvimento '
-                  'da criança Joaquina Gomes Dias.',
-                ),
-                FilledButton.icon(
-                  onPressed: () => _abrirMarcosTeste(context),
-                  icon: const Icon(Icons.child_care),
-                  label: const Text('Acessar marcos de desenvolvimento'),
-                ),
-              ],
-            ),
-          ),
-
-          AbrirCrescimentoCard(login: widget.login),
-
           const ImuniCard(
             titulo: 'Em construção',
             child: Text(
@@ -394,37 +336,76 @@ class _PainelScreenState extends State<PainelScreen> {
     }),
   );
 
-  Widget _linha(SolicitacaoDoProfissional solicitacao) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Column(
-            spacing: 2,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                solicitacao.nomeCrianca,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: ImuniColors.primaryDark,
-                ),
-              ),
-              Text(
-                _detalhe(solicitacao),
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: ImuniColors.textMuted,
-                ),
-              ),
-            ],
+  Widget _linha(SolicitacaoDoProfissional solicitacao) {
+    final liberado = solicitacao.status == StatusAutorizacao.aprovado;
+
+    final conteudo = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      child: Row(
+        spacing: 12,
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: liberado
+                ? ImuniColors.primary
+                : ImuniColors.background,
+            foregroundColor: liberado
+                ? ImuniColors.primaryForeground
+                : ImuniColors.textMuted,
+            child: Icon(
+              liberado ? Icons.folder_shared : Icons.lock_outline,
+              size: 18,
+            ),
           ),
+          Expanded(
+            child: Column(
+              spacing: 2,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  solicitacao.nomeCrianca,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: liberado
+                        ? ImuniColors.primary
+                        : ImuniColors.primaryDark,
+                    decoration: liberado ? TextDecoration.underline : null,
+                    decorationColor: ImuniColors.primary,
+                  ),
+                ),
+                Text(
+                  _detalhe(solicitacao),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: ImuniColors.textMuted,
+                  ),
+                ),
+                if (liberado) const _SeloVerDados(),
+              ],
+            ),
+          ),
+          StatusAutorizacaoBadge(status: solicitacao.status),
+          if (liberado)
+            const Icon(Icons.chevron_right, color: ImuniColors.primary),
+        ],
+      ),
+    );
+
+    if (!liberado) return conteudo;
+
+    return Tooltip(
+      message: 'Abrir os dados de saúde de ${solicitacao.nomeCrianca}',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          hoverColor: ImuniColors.primary.withValues(alpha: 0.06),
+          onTap: () => _abrirDados(solicitacao),
+          child: conteudo,
         ),
-        StatusAutorizacaoBadge(status: solicitacao.status),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   String _detalhe(SolicitacaoDoProfissional s) => switch (s.status) {
     StatusAutorizacao.pendente =>
@@ -438,6 +419,38 @@ class _PainelScreenState extends State<PainelScreen> {
           ? 'O acesso terminou ${_quando(s.dataExpiracao!)}.'
           : 'Sem resposta do responsável até ${_dataHora(s.prazoResposta)}.',
   };
+}
+
+/// Selo das linhas com acesso aprovado, chamando para o clique.
+class _SeloVerDados extends StatelessWidget {
+  const _SeloVerDados();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: ImuniColors.primary.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          Icon(Icons.open_in_new, size: 14, color: ImuniColors.primary),
+          Text(
+            'Ver dados de saúde',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: ImuniColors.primary,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 String _doisDigitos(int valor) => valor.toString().padLeft(2, '0');

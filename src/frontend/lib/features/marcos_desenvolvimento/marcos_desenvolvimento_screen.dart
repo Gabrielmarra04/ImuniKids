@@ -13,10 +13,12 @@ class MarcosDesenvolvimentoScreen extends StatefulWidget {
     super.key,
     required this.criancaId,
     required this.login,
+    this.nomeCrianca,
   });
 
   final String criancaId;
   final LoginResponse login;
+  final String? nomeCrianca;
 
   @override
   State<MarcosDesenvolvimentoScreen> createState() =>
@@ -290,7 +292,11 @@ class _MarcosDesenvolvimentoScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Marcos de desenvolvimento'),
+        title: Text(
+          widget.nomeCrianca == null
+              ? 'Marcos de desenvolvimento'
+              : 'Marcos de desenvolvimento — ${widget.nomeCrianca}',
+        ),
         backgroundColor: ImuniColors.primary,
         foregroundColor: Colors.white,
       ),

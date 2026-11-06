@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:imunikids_web/core/api/autorizacao_api.dart';
 import 'package:imunikids_web/core/models/profissional_models.dart';
+import 'package:imunikids_web/features/crianca/dados_crianca_screen.dart';
 import 'package:imunikids_web/features/painel/painel_screen.dart';
 
 String _item(String nome, String status, {DateTime? dataExpiracao}) {
@@ -142,6 +143,51 @@ void main() {
     // Sem pendentes, a lista não é mais consultada a cada 5 s.
     await tester.pump(const Duration(seconds: 15));
     expect(consultas, 2);
+
+    await _fechar(tester);
+  });
+
+  testWidgets('Com acesso aprovado, o nome da criança chama para o clique e abre os dados de saúde', (tester) async {
+    final duasHoras = DateTime.now().add(const Duration(hours: 2));
+    final client = MockClient(
+      (request) async => http.Response(
+        '[${_item('Pedro', 'aprovado', dataExpiracao: duasHoras)},${_item('Laura', 'negado')}]',
+        200,
+      ),
+    );
+
+    await _abrir(tester, client);
+
+    expect(find.text('Ver dados de saúde'), findsOneWidget);
+    expect(find.byTooltip('Abrir os dados de saúde de Pedro'), findsOneWidget);
+    expect(find.byTooltip('Abrir os dados de saúde de Laura'), findsNothing);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+
+    await tester.tap(find.text('Pedro'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(DadosCriancaScreen), findsOneWidget);
+    expect(find.text('Dados de saúde'), findsOneWidget);
+    expect(find.text('Marcos de desenvolvimento'), findsOneWidget);
+
+    await _fechar(tester);
+  });
+
+  testWidgets('Sem acesso aprovado, o nome da criança não abre os dados', (tester) async {
+    final client = MockClient(
+      (request) async => http.Response('[${_item('Helena', 'pendente')},${_item('Davi', 'expirado')}]', 200),
+    );
+
+    await _abrir(tester, client);
+
+    expect(find.text('Ver dados de saúde'), findsNothing);
+
+    await tester.tap(find.text('Helena'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(DadosCriancaScreen), findsNothing);
 
     await _fechar(tester);
   });

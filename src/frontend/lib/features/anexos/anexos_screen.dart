@@ -10,13 +10,20 @@ import '../../core/session/app_session.dart';
 import '../../core/widgets/imuni_card.dart';
 import 'anexos_api.dart';
 import 'anexos_models.dart';
-import 'anexos_web_helper.dart';
+import 'anexos_web_helper_stub.dart'
+    if (dart.library.js_interop) 'anexos_web_helper.dart';
 
 class AnexosScreen extends StatefulWidget {
-  const AnexosScreen({super.key, required this.criancaId, required this.login});
+  const AnexosScreen({
+    super.key,
+    required this.criancaId,
+    required this.login,
+    this.nomeCrianca,
+  });
 
   final String criancaId;
   final LoginResponse login;
+  final String? nomeCrianca;
 
   @override
   State<AnexosScreen> createState() => _AnexosScreenState();
@@ -412,9 +419,11 @@ class _AnexosScreenState extends State<AnexosScreen> {
       appBar: AppBar(
         backgroundColor: ImuniColors.card,
         foregroundColor: ImuniColors.primaryDark,
-        title: const Text(
-          'Anexos da criança',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          widget.nomeCrianca == null
+              ? 'Anexos da criança'
+              : 'Anexos — ${widget.nomeCrianca}',
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Center(
