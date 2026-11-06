@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:imunikids_web/core/api/autorizacao_api.dart';
+import 'package:imunikids_web/core/api/crianca_api.dart';
 import 'package:imunikids_web/core/api/vacinacao_api.dart';
 import 'package:imunikids_web/core/models/profissional_models.dart';
 import 'package:imunikids_web/features/acesso_crianca/acesso_crianca_screen.dart';
@@ -31,7 +32,15 @@ String _autorizacao(String status, {DateTime? dataExpiracao}) {
       '"dataResposta":null,"dataExpiracao":$expiracao}';
 }
 
+const _detalhe =
+    '{"id":"$_criancaId","nomeCompleto":"Helena Carvalho","cpf":"12345678909",'
+    '"dataNascimento":"2024-05-10","sexo":"feminino","alergia":"Amendoim",'
+    '"responsaveis":[{"nome":"Ana Carvalho"}]}';
+
 Future<void> _abrir(WidgetTester tester, MockClient client) async {
+  final criancaClient = MockClient(
+    (request) async => http.Response(_detalhe, 200),
+  );
   await tester.pumpWidget(
     MaterialApp(
       supportedLocales: FLocalizations.supportedLocales,
@@ -50,6 +59,7 @@ Future<void> _abrir(WidgetTester tester, MockClient client) async {
         cpf: '12345678909',
         api: AutorizacaoApi(token: 'jwt-teste', client: client),
         vacinacaoApi: VacinacaoApi(token: 'jwt-teste', client: client),
+        criancaApi: CriancaApi(token: 'jwt-teste', client: criancaClient),
       ),
     ),
   );
@@ -89,6 +99,8 @@ void main() {
       expect(find.text('Helena Carvalho'), findsOneWidget);
       expect(find.text('Responsável: Ana Carvalho'), findsOneWidget);
       expect(find.text('Solicitar acesso'), findsOneWidget);
+      expect(find.text('123.456.789-09'), findsNothing);
+      expect(find.textContaining('Alergias', findRichText: true), findsNothing);
 
       await tester.tap(find.text('Solicitar acesso'));
       await tester.pump();
@@ -115,6 +127,14 @@ void main() {
       expect(find.text('Histórico de vacinas'), findsOneWidget);
       expect(find.text('BCG'), findsOneWidget);
       expect(find.text('28/09/2026'), findsOneWidget);
+
+      expect(find.text('Ana Carvalho'), findsOneWidget);
+      expect(find.text('123.456.789-09'), findsOneWidget);
+      expect(find.text('Feminino'), findsOneWidget);
+      expect(
+        find.text('Alergias: Amendoim', findRichText: true),
+        findsOneWidget,
+      );
 
       // Aprovado: o acompanhamento para.
       await tester.pump(const Duration(seconds: 15));

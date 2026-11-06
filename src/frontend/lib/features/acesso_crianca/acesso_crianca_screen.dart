@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/autorizacao_api.dart';
+import '../../core/api/crianca_api.dart';
 import '../../core/api/vacinacao_api.dart';
 import '../../core/layout/layout_base.dart';
 import '../../core/models/autorizacao_models.dart';
@@ -14,6 +15,7 @@ import '../../core/widgets/imuni_button.dart';
 import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/status_autorizacao_badge.dart';
 import '../crianca/dados_saude_crianca.dart';
+import '../crianca/identificacao_crianca.dart';
 import '../login/encerrar_sessao.dart';
 
 /// Busca da criança por CPF e autorização de acesso aos dados dela (RF-111).
@@ -24,6 +26,7 @@ class AcessoCriancaScreen extends StatefulWidget {
     required this.cpf,
     this.api,
     this.vacinacaoApi,
+    this.criancaApi,
     this.intervaloConsulta = const Duration(seconds: 5),
   });
 
@@ -33,6 +36,7 @@ class AcessoCriancaScreen extends StatefulWidget {
 
   final AutorizacaoApi? api;
   final VacinacaoApi? vacinacaoApi;
+  final CriancaApi? criancaApi;
   final Duration intervaloConsulta;
 
   static Future<void> abrir(
@@ -66,6 +70,7 @@ class AcessoCriancaScreen extends StatefulWidget {
 class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
   late final AutorizacaoApi _api;
   late final VacinacaoApi _vacinacaoApi;
+  late final CriancaApi _criancaApi;
 
   bool _buscando = true;
   String? _erroBusca;
@@ -89,6 +94,7 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
     _api = widget.api ?? AutorizacaoApi(token: widget.login.token);
     _vacinacaoApi =
         widget.vacinacaoApi ?? VacinacaoApi(token: widget.login.token);
+    _criancaApi = widget.criancaApi ?? CriancaApi(token: widget.login.token);
     _buscar();
   }
 
@@ -97,6 +103,7 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
     _pararTimers();
     _api.close();
     _vacinacaoApi.close();
+    _criancaApi.close();
     super.dispose();
   }
 
@@ -334,6 +341,18 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
   }
 
   Widget _cardCrianca(CriancaEncontrada crianca) {
+    // Com o acesso liberado, a identificação completa (CPF, sexo, alergias) vem do backend.
+    if (_status == StatusAutorizacao.aprovado) {
+      return ImuniCard(
+        titulo: crianca.nomeCompleto,
+        child: IdentificacaoCrianca(
+          key: ValueKey('identificacao-${crianca.id}'),
+          criancaId: crianca.id,
+          api: _criancaApi,
+        ),
+      );
+    }
+
     final responsaveis = crianca.responsaveis;
     return ImuniCard(
       titulo: crianca.nomeCompleto,
@@ -342,7 +361,7 @@ class _AcessoCriancaScreenState extends State<AcessoCriancaScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Nascimento: ${_data(crianca.dataNascimento)} (${_idade(crianca.dataNascimento)})',
+            'Nascimento: ${dataCurta(crianca.dataNascimento)} (${idadeCrianca(crianca.dataNascimento)})',
           ),
           if (responsaveis.isNotEmpty)
             Text(
@@ -420,23 +439,4 @@ String _doisDigitos(int valor) => valor.toString().padLeft(2, '0');
 String _hora(DateTime instante) {
   final local = instante.toLocal();
   return '${_doisDigitos(local.hour)}:${_doisDigitos(local.minute)}';
-}
-
-String _data(DateTime data) =>
-    '${_doisDigitos(data.day)}/${_doisDigitos(data.month)}/${data.year}';
-
-String _idade(DateTime nascimento) {
-  final hoje = DateTime.now();
-  var meses =
-      (hoje.year - nascimento.year) * 12 + hoje.month - nascimento.month;
-  if (hoje.day < nascimento.day) meses--;
-  if (meses < 1) return 'menos de 1 mês';
-
-  String contar(int n, String singular, String plural) =>
-      '$n ${n == 1 ? singular : plural}';
-  final anos = meses ~/ 12;
-  final resto = meses % 12;
-  if (anos == 0) return contar(resto, 'mês', 'meses');
-  if (resto == 0) return contar(anos, 'ano', 'anos');
-  return '${contar(anos, 'ano', 'anos')} e ${contar(resto, 'mês', 'meses')}';
 }

@@ -293,6 +293,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
 | `GET` | `/api/v1/auth/responsavel/recuperar-senha` | Recuperação de senha pelo responsavel da criança - RF-118 | Não | Thais Lellis |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
+| `GET` | `/api/v1/crianca/{criancaId}` | Identificação da criança (CPF, nascimento, sexo, alergias e responsáveis) exibida junto aos dados de saúde (RF-111) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
 | `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/busca` | Busca da criança pelo CPF, só com dados de identificação (RF-111, Endpoint 10) | Sim (`profissional`) | Gabriel Yuri |
@@ -670,6 +671,30 @@ Exemplo (`403 Forbidden` - autorização expirada):
   "message": "A sua autorizacao de acesso a esta crianca expirou. Solicite um novo acesso ao responsavel."
 }
 ```
+
+#### Endpoint: `/api/v1/crianca/{criancaId}` (Identificação da Criança - RF-111)
+
+- **Verbo**: `GET`
+- **Perfil autorizado**: o mesmo do histórico de vacinação: responsável vinculado à criança; profissional de saúde somente com autorização de acesso aprovada e dentro do prazo (RF-111). Antes da liberação, o profissional vê apenas o que a busca por CPF devolve (nome, nascimento e responsáveis).
+- **Uso**: cartão com o nome da criança na tela de dados de saúde do painel web.
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>`
+- **Payload de Entrada**: não possui.
+- **Payload de Resposta de Sucesso (`200 OK`)**: enviada com `Cache-Control: no-store`. `alergia` vem `null` quando não há alergia registrada; `cpf` vem só com dígitos.
+
+```json
+{
+  "id": "criancaId",
+  "nomeCompleto": "Helena Carvalho",
+  "cpf": "12345678909",
+  "dataNascimento": "2024-05-10",
+  "sexo": "feminino",
+  "alergia": "Lactose",
+  "responsaveis": [{ "nome": "Ana Carvalho" }]
+}
+```
+
+- **Respostas de erro**: as mesmas do histórico de vacinação (`401` `TOKEN_*`, `403` `ACESSO_NEGADO` / `AUTORIZACAO_NAO_CONCEDIDA` / `AUTORIZACAO_EXPIRADA`, `404` `CRIANCA_NAO_ENCONTRADA`).
 
 #### Endpoint: `/api/v1/crianca/{criancaId}/crescimento` (Histórico de Crescimento - RF-108)
 - **Verbo**: `GET`

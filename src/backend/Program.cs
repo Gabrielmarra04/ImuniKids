@@ -96,6 +96,7 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
 builder.Services.AddScoped<CriancaService>();
+builder.Services.AddScoped<IdentificacaoCriancaService>();
 
 builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
 builder.Services.AddScoped<NotificacaoService>();

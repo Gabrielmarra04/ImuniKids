@@ -1,3 +1,4 @@
+using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Models;
 using ImuniKids.Backend.Security;
@@ -8,18 +9,21 @@ using Microsoft.AspNetCore.Mvc;
 namespace ImuniKids.Backend.Controllers;
 
 [ApiController]
-[Authorize(Roles = TiposUsuario.Responsavel)]
+[Authorize]
 [Route("api/v1/crianca")]
 public sealed class CriancaController : ControllerBase
 {
     private readonly CriancaService _criancaService;
+    private readonly IdentificacaoCriancaService _identificacaoService;
 
-    public CriancaController(CriancaService criancaService)
+    public CriancaController(CriancaService criancaService, IdentificacaoCriancaService identificacaoService)
     {
         _criancaService = criancaService;
+        _identificacaoService = identificacaoService;
     }
 
     [HttpPost("cadastro")]
+    [Authorize(Roles = TiposUsuario.Responsavel)]
     [ProducesResponseType(typeof(CriancaResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -54,5 +58,27 @@ public sealed class CriancaController : ControllerBase
                 message = "Informe o nome, a data de nascimento, o sexo e o CPF da crianca."
             })
         };
+    }
+
+    [HttpGet("{criancaId}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(typeof(CriancaDetalheResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Obter(string criancaId, CancellationToken cancellationToken)
+    {
+        var usuarioId = User.ObterUsuarioId();
+        var tipoUsuario = User.ObterTipoUsuario();
+        if (usuarioId is null || tipoUsuario is null)
+        {
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
+        }
+
+        var resultado = await _identificacaoService.ObterAsync(criancaId, usuarioId, tipoUsuario, cancellationToken);
+
+        return resultado.Status == StatusAcessoCrianca.Permitido
+            ? Ok(resultado.Crianca)
+            : RespostasAcessoCrianca.Negar(this, resultado.Status);
     }
 }

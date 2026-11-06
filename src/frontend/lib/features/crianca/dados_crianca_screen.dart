@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api/crianca_api.dart';
 import '../../core/api/vacinacao_api.dart';
 import '../../core/config/brand_colors.dart';
 import '../../core/layout/layout_base.dart';
@@ -15,6 +16,7 @@ import '../../core/widgets/status_autorizacao_badge.dart';
 import '../acesso_crianca/acesso_crianca_screen.dart';
 import '../login/encerrar_sessao.dart';
 import 'dados_saude_crianca.dart';
+import 'identificacao_crianca.dart';
 
 /// Dados de saúde de uma criança cujo acesso o responsável liberou (RF-111).
 class DadosCriancaScreen extends StatefulWidget {
@@ -25,6 +27,7 @@ class DadosCriancaScreen extends StatefulWidget {
     required this.nomeCrianca,
     this.acessoAte,
     this.vacinacaoApi,
+    this.criancaApi,
   });
 
   final LoginResponse login;
@@ -34,6 +37,8 @@ class DadosCriancaScreen extends StatefulWidget {
   final DateTime? acessoAte;
 
   final VacinacaoApi? vacinacaoApi;
+
+  final CriancaApi? criancaApi;
 
   static Future<void> abrir(
     BuildContext context, {
@@ -56,6 +61,7 @@ class DadosCriancaScreen extends StatefulWidget {
 
 class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
   late final VacinacaoApi _vacinacaoApi;
+  late final CriancaApi _criancaApi;
 
   String? _acessoEncerrado;
 
@@ -66,6 +72,7 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
     super.initState();
     _vacinacaoApi =
         widget.vacinacaoApi ?? VacinacaoApi(token: widget.login.token);
+    _criancaApi = widget.criancaApi ?? CriancaApi(token: widget.login.token);
     _agendarFimDoAcesso();
   }
 
@@ -73,6 +80,7 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
   void dispose() {
     _fimDoAcesso?.cancel();
     _vacinacaoApi.close();
+    _criancaApi.close();
     super.dispose();
   }
 
@@ -167,21 +175,30 @@ class _DadosCriancaScreenState extends State<DadosCriancaScreen> {
     final fim = widget.acessoAte;
     return ImuniCard(
       titulo: widget.nomeCrianca,
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      child: Column(
+        spacing: 16,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          StatusAutorizacaoBadge(
-            status: liberado
-                ? StatusAutorizacao.aprovado
-                : StatusAutorizacao.expirado,
-          ),
-          Text(
-            liberado
-                ? 'Acesso liberado pelo responsável${fim != null ? ' até ${dataHoraAcesso(fim)}' : ''}.'
-                : 'O acesso liberado pelo responsável terminou.',
-            style: const TextStyle(color: ImuniColors.textMuted),
+          // Só com o acesso liberado: CPF e alergias são dados do menor.
+          if (liberado)
+            IdentificacaoCrianca(criancaId: widget.criancaId, api: _criancaApi),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatusAutorizacaoBadge(
+                status: liberado
+                    ? StatusAutorizacao.aprovado
+                    : StatusAutorizacao.expirado,
+              ),
+              Text(
+                liberado
+                    ? 'Acesso liberado pelo responsável${fim != null ? ' até ${dataHoraAcesso(fim)}' : ''}.'
+                    : 'O acesso liberado pelo responsável terminou.',
+                style: const TextStyle(color: ImuniColors.textMuted),
+              ),
+            ],
           ),
         ],
       ),

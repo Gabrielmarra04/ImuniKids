@@ -44,6 +44,9 @@ class ApiConfig {
     String autorizacaoId,
   ) => '${autorizacaoPath(criancaId)}/${Uri.encodeComponent(autorizacaoId)}';
 
+  static String criancaPath(String criancaId) =>
+      '/api/v1/crianca/${Uri.encodeComponent(criancaId)}';
+
   static String vacinacaoPath(String criancaId) =>
       '/api/v1/crianca/${Uri.encodeComponent(criancaId)}/vacinacao';
 }
