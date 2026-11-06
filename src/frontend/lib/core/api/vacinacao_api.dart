@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 import '../models/vacinacao_models.dart';
+import 'api_client.dart'; 
 import 'api_exception.dart';
 
 /// Consulta do histórico de vacinas da criança (RF-104).
@@ -47,5 +48,27 @@ class VacinacaoApi {
     );
   }
 
+  // RF-103: registra a aplicação de uma dose
+  Future<Vacinacao> registrar(
+    String criancaId, {
+    required String vacina,
+    required DateTime dataAplicacao,
+    required String lote,
+    required String dose,
+  }) async {
+    final api = ApiClient(token: _token, client: _client, baseUrl: _baseUrl);
+    final corpo = await api.post(ApiConfig.vacinacaoPath(criancaId), {
+      'vacina': vacina,
+      'dataAplicacao': _data(dataAplicacao),
+      'lote': lote,
+      'dose': dose,
+    });
+    return Vacinacao.fromJson(corpo as Map<String, dynamic>);
+  }
+
   void close() => _client.close();
 }
+
+// data no formato AAAA-MM-DD
+String _data(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

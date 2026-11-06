@@ -4,6 +4,7 @@ import 'package:http/testing.dart';
 
 import 'package:imunikids_web/core/api/api_exception.dart';
 import 'package:imunikids_web/core/api/vacinacao_api.dart';
+import 'dart:convert';
 
 const _criancaId = '650000000000000000000001';
 
@@ -92,6 +93,93 @@ void main() {
           isA<ApiException>()
               .having((e) => e.statusCode, 'statusCode', 401)
               .having((e) => e.errorCode, 'errorCode', 'TOKEN_EXPIRADO'),
+        ),
+      );
+    });
+  });
+
+    group('VacinacaoApi.registrar (RF-103)', () {
+    test('POST na rota da criança com token e corpo certos', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.toString(),
+          'http://localhost:5050/api/v1/crianca/$_criancaId/vacinacao',
+        );
+        expect(request.headers['Authorization'], 'Bearer jwt-teste');
+        expect(jsonDecode(request.body), {
+          'vacina': 'BCG',
+          'dataAplicacao': '2026-09-02',
+          'lote': 'ABC123',
+          'dose': 'Dose única',
+        });
+        return http.Response(
+          '{"id":"v1","vacina":"BCG","dataAplicacao":"2026-09-02","lote":"ABC123",'
+          '"dose":"Dose única","profissional":{"id":"p1","nome":"Marina Silva"}}',
+          201,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final vacinacao = await _api(client).registrar(
+        _criancaId,
+        vacina: 'BCG',
+        dataAplicacao: DateTime(2026, 9, 2),
+        lote: 'ABC123',
+        dose: 'Dose única',
+      );
+
+      expect(vacinacao.id, 'v1');
+      expect(vacinacao.vacina, 'BCG');
+      expect(vacinacao.profissionalNome, 'Marina Silva');
+    });
+
+    test('403 lança ApiException ACESSO_NEGADO', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          '{"errorCode":"ACESSO_NEGADO","message":"Sem acesso."}',
+          403,
+          headers: {'content-type': 'application/json'},
+        ),
+      );
+
+      expect(
+        _api(client).registrar(
+          _criancaId,
+          vacina: 'BCG',
+          dataAplicacao: DateTime(2026, 9, 2),
+          lote: 'ABC123',
+          dose: 'Dose única',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 403)
+              .having((e) => e.errorCode, 'errorCode', 'ACESSO_NEGADO'),
+        ),
+      );
+    });
+
+    test('404 lança ApiException CRIANCA_NAO_ENCONTRADA', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          '{"errorCode":"CRIANCA_NAO_ENCONTRADA","message":"Não encontrada."}',
+          404,
+          headers: {'content-type': 'application/json'},
+        ),
+      );
+
+      expect(
+        _api(client).registrar(
+          _criancaId,
+          vacina: 'BCG',
+          dataAplicacao: DateTime(2026, 9, 2),
+          lote: 'ABC123',
+          dose: 'Dose única',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 404)
+              .having((e) => e.errorCode, 'errorCode', 'CRIANCA_NAO_ENCONTRADA'),
         ),
       );
     });
