@@ -33,10 +33,10 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | :----------------: | :-------: | :---------------: | :-------------------------------------------------------------------- | :---------------------- | :-------------: | :---------------: | :-------------------------------------------------------------------------- | :---------: |
 |      **H37b**      |  `T3.1`   |     `ATV3.1`      | Configuração do Projeto Web (Create React App, Vite, etc.)            | Melquizedeque S. Lobo   |    `zdekdev`    |   `✔️ Entregue`   | [Instalação/README](../src/frontend/README.md)                              |     [ ]     |
 |      **H37b**      |  `T3.2`   |     `ATV3.1`      | Estilização Global, Layout Base Responsivo e Temas (CSS)              | [Luiz Felipe]           | `felipeliquer`  |   `✔️ Entregue`   | [Seção 1.2](#12-estilização-global-e-layout-base)                           |     [ ]     |
-|      **H37b**      |  `T3.3`   |     `ATV3.1`      | Desenvolvimento das Telas Chaves (Home, Cadastro, Dashboards)         | Melquizedeque S. Lobo   |    `zdekdev`    | `📝 Em Progresso` | [Seção 2.1](#21-telas-implementadas)                                        |     [ ]     |
-|      **H35b**      |  `T3.4`   |     `ATV3.1`      | Consumo Assíncrono da API backend (Services HTTP / Axios)             | [Luiz Felipe]           | `felipeliquer`  | `📝 Em Progresso` | [Seção 3.2](#32-servicos-de-chamada-a-api)                                  |     [ ]     |
+|      **H37b**      |  `T3.3`   |     `ATV3.1`      | Desenvolvimento das Telas Chaves (Home, Cadastro, Dashboards)         | Todos                   |    `Todos`      |   `✔️ Entregue`     | [Seção 2.1](#21-telas-implementadas)                                        |     [ ]     |
+|      **H35b**      |  `T3.4`   |     `ATV3.1`      | Consumo Assíncrono da API backend (Services HTTP / Axios)             | Todos                   |    `Todos`      | `📝 Em Progresso` | [Seção 3.2](#32-servicos-de-chamada-a-api)                                  |     [ ]     |
 |      **H37b**      |  `T3.5`   |     `ATV3.1`      | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas)      | Melquizedeque S. Lobo   |    `zdekdev`    |   `✔️ Entregue`   | [Seção 2.2](#22-rotas-e-estado-de-autenticacao)                             |     [ ]     |
-|      **H37c**      |  `T3.6`   |     `ATV3.2`      | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | [Melquizedeque S. Lobo] |    `zdekdev`    | `📝 Em Progresso` | [Seção 4.1](#41-arquivos-de-testes)                                         |     [ ]     |
+|      **H37c**      |  `T3.6`   |     `ATV3.2`      | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | Todos                   |    `Todos`      | `📝 Em Progresso` | [Seção 4.1](#41-arquivos-de-testes)                                         |     [ ]     |
 |      **H35c**      |  `T3.7`   |     `ATV3.1`      | Configuração de Build, Otimização (Assets, Caching) e Docker          | [Nome do Aluno 1]       |   `username1`   | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web)                           |     [ ]     |
 |      **H37c**      |  `T3.8`   |     `ATV3.2`      | Proposta de Implantação e Pipeline de CI/CD Web                       | [Nome do Aluno 5]       |   `username5`   | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) |     [ ]     |
 
@@ -44,7 +44,27 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 1. Escopo e Diretrizes da Interface Web
 
-[Insira aqui uma breve introdução descrevendo o escopo técnico do produto Web que foi entregue. Qual framework visual principal foi adotado (ex: React com Vite, Angular, Vue), como a interface se conecta na topologia da sua rede distribuída e como as premissas de UX/UI foram priorizadas.]
+O front-end web do ImuniKids é o **portal do profissional de saúde** (UBS/CNES). Pelo portal, o profissional entra com o CNS, localiza a criança pelo CPF, pede ao responsável a liberação dos dados de saúde e, enquanto a liberação vale, consulta o histórico de vacinas, a evolução do crescimento, os marcos de desenvolvimento e os anexos da criança. O responsável usa o aplicativo mobile (Etapa 4); o profissional usa só a web.
+
+**Escopo entregue:**
+
+| Requisito | O que o portal faz                                                                 |
+| :-------- | :--------------------------------------------------------------------------------- |
+| Login     | Login por CNS + estabelecimento (CNES) + senha e cadastro de primeiro acesso       |
+| RF-111    | Busca da criança por CPF, pedido de acesso ao responsável e acompanhamento no painel |
+| RF-104    | Histórico de vacinas aplicadas                                                     |
+| RF-108    | Evolução do crescimento (peso, altura, IMC e perímetro cefálico) com gráfico e tabela |
+| RF-109    | Consulta, registro, edição e exclusão de avaliações de marcos de desenvolvimento   |
+| RF-112    | Envio, visualização, download, edição e exclusão de anexos (PDF, JPG e PNG)        |
+
+**Tecnologia:** **Flutter Web** (Dart, SDK 3.13 / Flutter 3.47) com a biblioteca de componentes **Forui** — a mesma do aplicativo mobile, para os dois clientes terem a mesma linguagem visual. A comunicação com o backend usa o pacote `http`.
+
+**Premissas de UX/UI:**
+
+- **Uso no balcão da UBS:** a busca por CPF fica no cabeçalho de todas as telas, para o profissional chegar à criança em um passo.
+- **Retorno imediato:** cada cartão tem estados de carregando, vazio, erro com **Tentar novamente** e sucesso; mensagens curtas aparecem em _toast_.
+- **Status por cor e texto:** selos verde (ok), laranja (alerta), verde-petróleo (pendente) e cinza (expirado), sempre com o texto escrito, para não depender só da cor.
+- **Privacidade (LGPD):** os dados de saúde só aparecem enquanto a liberação do responsável vale. Quando ela vence, a tela esconde os dados sozinha, sem esperar o próximo clique.
 
 ## 1.1. Identidade Visual da Interface Web
 
@@ -100,16 +120,28 @@ Abaixo detalhe como as interfaces visuais foram implementadas nos diretórios de
 
 ## 2.1. Telas Implementadas
 
-Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais planejados.
+O portal tem nove telas. O fluxo começa no login, passa pelo painel e pela busca da criança, e só chega aos dados de saúde depois que o responsável libera o acesso:
 
-[Explique o funcionamento da tela, indicando os campos de controle e o que ocorre quando há a submissão de dados.]
+```mermaid
+flowchart LR
+    L[1. Login] -->|Primeiro acesso| PA[2. Primeiro acesso]
+    PA -->|conta criada| L
+    L -->|sessão válida| P[4. Painel]
+    P -->|CPF no cabeçalho| B[3. Busca e autorização]
+    B -->|acesso aprovado| H[5. Histórico de vacinas<br/>+ atalhos]
+    P -->|clique na criança aprovada| D[6. Dados da criança]
+    D --> H
+    H --> C[7. Crescimento]
+    H --> M[8. Marcos de desenvolvimento]
+    H --> A[9. Anexos]
+```
 
 - **Página 1: Login do profissional**: Tela inicial do portal. Campos: **CNS** (15 dígitos; ao completar dispara `POST /api/v1/auth/profissional/consulta-cns` e exibe o nome do profissional), **Estabelecimento de saúde** (`FSelect` de CNES preenchido com os vínculos ativos retornados) e **Senha** (só habilita após escolher o CNES). Na submissão o formulário é validado e chama `POST /api/v1/auth/profissional/login` com CNS + CNES + senha; em caso de sucesso a sessão é persistida (`shared_preferences`) e o usuário segue para o painel, e em caso de erro a mensagem/`errorCode` do backend é exibida em um _toast_. O link **Primeiro acesso** abre a página 2.
 - **Página 2: Meu primeiro acesso**: Cadastro do profissional em `POST /api/v1/auth/profissional/primeiro-acesso`. Campos: **CNS** (validado no DATASUS via `consulta-cns` antes de liberar o restante), **Senha** (mínimo de 6 caracteres, mesmo limite do backend) e **Confirmar senha**. Não há campo de CNES: a conta é do CNS e vale para todos os estabelecimentos em que o profissional atua — o vínculo ativo retornado pela consulta é enviado apenas porque o backend confere o par CNS × CNES antes de gravar. Na submissão valida-se senha/confirmação e a conta é criada (201); o retorno leva de volta ao login com o CNS preenchido e um _toast_ de sucesso, enquanto `409 CONTA_JA_EXISTE` orienta a usar o login.
 - **Página 3: Busca da criança e autorização de acesso (RF-111)**: o profissional digita o CPF da criança no campo de busca do cabeçalho e tecla Enter. O CPF é aceito com ou sem máscara e só é enviado com 11 dígitos. A tela chama `POST /api/v1/crianca/busca` (o CPF vai no corpo, não na URL) e mostra um cartão com o nome, a data de nascimento, a idade e os responsáveis. Logo abaixo, o cartão **Acesso aos dados de saúde** muda conforme a última solicitação do profissional:
   - **sem solicitação, negado ou expirado:** botão **Solicitar acesso** (ou **Solicitar novamente**), que chama `POST /api/v1/crianca/{criancaId}/autorizacao`;
   - **pendente:** selo "Aguardando resposta" e o horário-limite para o responsável responder. A tela consulta `GET /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` a cada 5 segundos e se atualiza sozinha quando o responsável aprova ou nega pelo aplicativo, sem recarregar a página;
-  - **aprovado:** selo verde com o horário até quando o acesso vale, e abaixo o cartão **Histórico de vacinas** (Página 5). Quando esse horário passa, a tela consulta de novo e passa para "Expirado".
+  - **aprovado:** selo verde com o horário até quando o acesso vale e, abaixo, o cartão **Dados de saúde** com os atalhos para Crescimento, Marcos de desenvolvimento e Anexos (Páginas 7 a 9), seguido do cartão **Histórico de vacinas** (Página 5). Quando esse horário passa, a tela consulta de novo e passa para "Expirado".
 
   Os erros da API aparecem na própria tela ou em um _toast_: CPF inválido, criança não encontrada, limite de 30 buscas por minuto (`429`) e pedido já pendente ou acesso já liberado (`409`, que dispara uma nova busca para mostrar a situação atual). Um `401` (sessão vencida) apaga a sessão e volta ao login.
 
@@ -122,20 +154,45 @@ Descreva as telas desenvolvidas e como elas interagem com os fluxos operacionais
   | `negado`   | "Negado" (laranja)                     | Quando o responsável negou                                            |
   | `expirado` | "Expirado" (cinza)                     | Quando o acesso terminou, ou que o responsável não respondeu no prazo |
 
-  Botões no topo do cartão mostram quantas solicitações há em cada status ("Todas", "Aguardando resposta", "Aprovado", "Negado" e "Expirado") e filtram a lista. A lista mostra 5 solicitações por vez; acima disso aparecem os controles de página ("6–10 de 12", "Página 2 de 3", anterior e próxima), e trocar o filtro volta para a primeira página. A paginação é feita no navegador, porque as contagens por status precisam da lista inteira, que já é curta (uma linha por criança). Enquanto houver pedido pendente, a lista é consultada a cada 5 segundos; quando uma aprovação vence, a tela consulta de novo e a linha passa para "Expirado". Ao voltar da tela de busca, a lista é recarregada. Sem solicitações, o cartão explica como começar.
+  Botões no topo do cartão mostram quantas solicitações há em cada status ("Todas", "Aguardando resposta", "Aprovado", "Negado" e "Expirado") e filtram a lista. A lista mostra 5 solicitações por vez; acima disso aparecem os controles de página ("6–10 de 12", "Página 2 de 3", anterior e próxima), e trocar o filtro volta para a primeira página. A paginação é feita no navegador, porque as contagens por status precisam da lista inteira, que já é curta (uma linha por criança). Enquanto houver pedido pendente, a lista é consultada a cada 5 segundos; quando uma aprovação vence, a tela consulta de novo e a linha passa para "Expirado". Ao voltar da tela de busca, a lista é recarregada. Sem solicitações, o cartão explica como começar. A linha de uma criança com status **Aprovado** é clicável (com a dica "Abrir os dados de saúde de …") e abre a Página 6; nos outros status a linha não é clicável.
 
 - **Página 5: Histórico de vacinas da criança (RF-104)**: na tela da criança (Página 3), assim que o acesso está **aprovado**, aparece o cartão **Histórico de vacinas**, que chama `GET /api/v1/crianca/{criancaId}/vacinacao`. Cada linha mostra a data de aplicação, o nome da vacina, a dose, o lote e quem aplicou ("não informado" quando a dose foi registrada sem profissional). A ordem é a do backend: da dose mais recente para a mais antiga. O cartão tem quatro estados:
 
   | Estado           | O que aparece                                                   |
   | :--------------- | :-------------------------------------------------------------- |
   | Carregando       | "Carregando o histórico de vacinas…" com indicador de progresso |
-  | Com doses        | Total de doses aplicadas e uma linha por dose                   |
+  | Com doses        | Total de vacinas aplicadas e uma linha por dose                 |
   | Sem doses (`[]`) | "Nenhuma vacina registrada para esta criança até o momento."    |
   | Erro             | Mensagem do erro e o botão **Tentar novamente**                 |
 
   O histórico só existe na tela enquanto o acesso está aprovado: o cartão não é montado nos status pendente, negado ou expirado, e some sozinho quando a aprovação vence, levando junto os dados de saúde (LGPD). Se o backend responder `403 AUTORIZACAO_EXPIRADA` ou `AUTORIZACAO_NAO_CONCEDIDA` (por exemplo, a aprovação venceu no servidor antes do horário local), o cartão mostra o aviso e a tela refaz a busca, passando o cartão de acesso para "Expirado" com o botão **Solicitar novamente**. Um `401` encerra a sessão e volta ao login.
 
-_Insira ou anexe Screenshots funcionais do sistema rodando:_
+- **Página 6: Dados da criança (a partir do painel)**: aberta pelo clique na linha de uma criança aprovada na Página 4 (`lib/features/crianca/dados_crianca_screen.dart`). Mostra o nome da criança, o selo "Aprovado" com o horário-limite da liberação, o cartão **Dados de saúde** com os três atalhos e o **Histórico de vacinas** — o mesmo conteúdo da Página 3 aprovada (widget `DadosSaudeCrianca`, compartilhado pelas duas telas). A tela agenda um _timer_ para o fim da liberação: quando ele dispara, ou quando a API responde `403`, os dados somem e entra o cartão **Acesso encerrado**, que orienta a buscar a criança e pedir de novo. Se a liberação já estava vencida ao abrir, a tela abre bloqueada e não chama a API. O botão **Voltar ao painel** recarrega a lista de solicitações.
+
+- **Página 7: Evolução do crescimento (RF-108)**: `lib/features/crescimento/crescimento_screen.dart`, que chama `GET /api/v1/crianca/{criancaId}/crescimento` e ordena as medições pela data da consulta. A tela tem:
+  - **cabeçalho** com o nome da criança, o selo "Autorizado" e até quando o acesso vale;
+  - **gráfico de linha** (desenhado com `CustomPainter` em `grafico_linha.dart`, sem biblioteca externa) da idade em meses × valor; os botões **Peso**, **Altura**, **IMC** e **Perímetro cefálico** trocam o indicador e o título do gráfico;
+  - **Última medição**: data, idade, peso, altura, IMC e perímetro cefálico;
+  - **Histórico de medições**: tabela com todas as consultas.
+
+  Sem medições, aparece "Nenhuma medição de crescimento registrada para esta criança." Os erros viram mensagens próprias: `403 AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA`, `404` (criança não encontrada), `401` (sessão expirada) e falha de rede, sempre com **Tentar novamente**.
+
+- **Página 8: Marcos de desenvolvimento (RF-109)**: `lib/features/marcos_desenvolvimento/marcos_desenvolvimento_screen.dart`. O formulário **Registrar avaliação** tem os campos **Faixa etária**, **Data da avaliação** (calendário que não aceita data futura), a lista **Marcos avaliados** (cada marco com descrição e a caixa **Marco atingido**; **Adicionar marco** e o ícone de remover) e **Observações** (opcional). Antes de enviar, a tela exige faixa etária, pelo menos um marco e descrição em todos eles. Na submissão chama `POST /api/v1/crianca/{criancaId}/marcos-desenvolvimento`. O cartão **Histórico de avaliações** lista as avaliações (`GET` na mesma rota) com o selo "Atingido" ou "Não atingido" em cada marco; **Editar** carrega a avaliação no formulário (que vira **Salvar alterações**, enviando `PATCH .../{marcoId}`) e **Excluir** pede confirmação antes do `DELETE .../{marcoId}`. Um `403` troca a tela pelo cartão **Acesso não liberado**.
+
+- **Página 9: Anexos da criança (RF-112)**: `lib/features/anexos/anexos_screen.dart`. O cartão **Adicionar documentos** abre o seletor de arquivos (`file_picker`) com PDF, JPG e PNG; a tela recusa arquivo acima de 10 MB ou com outra extensão antes de enviar. A **Descrição do documento** é opcional. **Enviar documento** faz `POST /api/v1/crianca/{criancaId}/anexos` em `multipart/form-data` (o backend grava o arquivo no MongoDB GridFS). Em **Documentos anexados**, cada item mostra o nome do arquivo, a descrição, o tamanho, a data de envio e quem enviou, com quatro ações:
+
+  | Ação             | Rota                                    | O que acontece no navegador                                    |
+  | :--------------- | :-------------------------------------- | :------------------------------------------------------------- |
+  | Visualizar       | `GET .../anexos/{anexoId}/download`     | Abre o arquivo em uma nova aba (URL `blob:` criada em memória) |
+  | Baixar           | `GET .../anexos/{anexoId}/download`     | Salva o arquivo com o nome original                            |
+  | Editar descrição | `PATCH .../anexos/{anexoId}`            | Diálogo com o campo de descrição                               |
+  | Excluir          | `DELETE .../anexos/{anexoId}`           | Diálogo de confirmação antes de apagar                         |
+
+  Como nas outras telas de dados, um `403` mostra **Acesso não liberado** e um `401` pede novo login.
+
+**Calendário vacinal e registro de vacina (camada de serviço):** já estão prontos, com testes, o calendário nacional de vacinação da criança (`lib/core/config/calendario_vacinal.dart`), o cálculo da situação de cada dose — aplicada, atrasada ou pendente — e da **próxima dose** a partir da data de nascimento e do histórico (`lib/features/vacinacao/situacao_calendario.dart`), e o método `VacinacaoApi.registrar` (`POST /api/v1/crianca/{criancaId}/vacinacao`, RF-103). Essas peças ainda não estão ligadas a uma tela: o próximo passo é exibir a próxima dose no cartão de vacinas e um formulário de registro de dose.
+
+**Telas do sistema rodando:**
 
 **Login do profissional de saúde**
 
@@ -145,9 +202,7 @@ _Insira ou anexe Screenshots funcionais do sistema rodando:_
 
 <img width="900" alt="Tela de primeiro acesso (cadastro) do profissional de saúde" src="img/primeiro-acesso-preview.png" />
 
-```
-[Insira aqui imagens das telas navegáveis na Web para evidência física]
-```
+**Painel do profissional (layout base em tela larga e estreita)**: 
 
 ## 2.2. Rotas e Estado de Autenticação
 
@@ -155,7 +210,22 @@ Quando o profissional entra, o portal guarda no navegador um "comprovante" de ac
 
 Antes de mostrar qualquer tela, o sistema lê esse registro e confere a validade: sessão válida abre direto o painel; sessão ausente, vencida ou corrompida abre o login (e o registro inválido é apagado). Como o painel só é montado depois dessa checagem, não existe caminho para a área privada de quem não está logado — é esse controle que faz o papel de guarda de rota (Route Guard).
 
-Ao sair, o botão de logout apaga o registro do navegador e devolve o usuário ao login. O portal é uma página única: a troca entre login e painel acontece dentro da própria aplicação, sem endereços separados como `/login` ou `/painel`.
+Ao sair, o botão de logout apaga o registro do navegador e devolve o usuário ao login. O portal é uma página única: a troca entre as telas acontece dentro da própria aplicação, sem endereços separados como `/login` ou `/painel`.
+
+**Navegação entre telas:** o painel é a base da pilha de navegação do Flutter (`Navigator`). As telas de busca, dados da criança, crescimento, marcos e anexos são empilhadas com `MaterialPageRoute` e o botão **Voltar** as desempilha; ao voltar, o painel recarrega a lista de solicitações. Todas as telas internas recebem a sessão (`LoginResponse`) por parâmetro e usam o mesmo `LayoutBase`, então a busca por CPF e o menu de perfil funcionam em qualquer uma delas.
+
+**Encerramento da sessão:** a função `encerrarSessao` (`lib/features/login/encerrar_sessao.dart`) apaga a sessão e troca a pilha inteira pelo login (`pushAndRemoveUntil`), de modo que o botão Voltar do navegador não devolve o usuário a uma tela interna. Ela é chamada pelo botão **Sair** e quando a API responde `401` (token vencido ou inválido) no painel, na busca da criança, na tela de dados da criança e no histórico de vacinas. Nas telas de crescimento, marcos e anexos, o `401` (ou uma sessão já vencida ao abrir a tela, conferida por `AppSession.valida`) mostra a mensagem "Sua sessão expirou" na própria tela, e o usuário volta ao painel para ser levado ao login. O `ApiClient` já oferece o _callback_ `aoSessaoExpirada` para padronizar esse tratamento nas telas novas.
+
+| Situação                                  | O que o portal faz                                                          |
+| :---------------------------------------- | :-------------------------------------------------------------------------- |
+| Abre o portal com sessão válida           | Vai direto para o painel                                                    |
+| Abre o portal sem sessão ou com ela vencida | Mostra o login e apaga o registro inválido                                |
+| API responde `401` no painel, na busca ou nos dados da criança | _Toast_ "Sua sessão expirou. Entre novamente." e volta ao login |
+| API responde `401` em crescimento, marcos ou anexos | Mensagem de sessão expirada na própria tela                       |
+| API responde `403` em dados de saúde      | Esconde os dados e mostra "Acesso não liberado" ou "Acesso encerrado"       |
+| Liberação do responsável vence com a tela aberta | Um _timer_ local esconde os dados no horário exato, sem esperar a API |
+
+O **controle de quem vê o quê** é do backend: o portal só esconde a interface, mas cada rota de dados de saúde confere no servidor o JWT e a liberação do responsável. Mesmo que alguém altere o código no navegador, a API devolve `403`.
 
 ---
 
@@ -164,6 +234,8 @@ Ao sair, o botão de logout apaga o registro do navegador e devolve o usuário a
 _(Esta seção atende diretamente à rubrica **H35b**)_
 
 ## 3.1. Arquitetura de Comunicação Cliente-Servidor
+
+O portal web é um dos dois clientes da API REST do ImuniKids (o outro é o aplicativo mobile do responsável). Ele roda inteiro no navegador e só conversa com a API por HTTP/JSON:
 
 ```mermaid
 sequenceDiagram
@@ -189,7 +261,16 @@ A URL base e os caminhos das rotas ficam em `lib/core/config/api_config.dart`. C
 | :------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
 | `ProfissionalApi` (`profissional_api.dart`) | `consulta-cns`, `login` e `primeiro-acesso` do profissional                                                                                                       | Não                                                                                                         |
 | `AutorizacaoApi` (`autorizacao_api.dart`)   | `POST /crianca/busca`, `POST /crianca/{criancaId}/autorizacao`, `GET /crianca/{criancaId}/autorizacao/{autorizacaoId}` e `GET /profissional/autorizacao` (RF-111) | `Authorization: Bearer <token>` com o JWT da sessão                                                         |
-| `VacinacaoApi` (`vacinacao_api.dart`)       | `GET /crianca/{criancaId}/vacinacao` (RF-104), convertido em `List<Vacinacao>` (`core/models/vacinacao_models.dart`)                                              | `Authorization: Bearer <token>`; o backend só responde `200` com o acesso RF-111 aprovado e dentro do prazo |
+| `VacinacaoApi` (`vacinacao_api.dart`)       | `GET /crianca/{criancaId}/vacinacao` (RF-104), convertido em `List<Vacinacao>` (`core/models/vacinacao_models.dart`); `POST` na mesma rota para registrar uma dose (RF-103, método `registrar`) | `Authorization: Bearer <token>`; o backend só responde `200` com o acesso RF-111 aprovado e dentro do prazo |
+| `CrescimentoApi` (`crescimento_api.dart`)   | `GET /crianca/{criancaId}/crescimento` (RF-108), convertido em `List<CrescimentoItem>` e ordenado pela data da consulta                                            | `Authorization: Bearer <token>` + liberação RF-111                                                          |
+| `MarcosDesenvolvimentoApi` (`features/marcos_desenvolvimento/marcos_desenvolvimento_api.dart`) | `GET` e `POST /crianca/{criancaId}/marcos-desenvolvimento`; `PATCH` e `DELETE .../{marcoId}` (RF-109)                              | `Authorization: Bearer <token>` + liberação RF-111                                                          |
+| `AnexosApi` (`features/anexos/anexos_api.dart`) | `GET` e `POST` (`multipart/form-data`) `/crianca/{criancaId}/anexos`; `GET .../{anexoId}/download` (bytes do arquivo); `PATCH` e `DELETE .../{anexoId}` (RF-112) | `Authorization: Bearer <token>` + liberação RF-111                                                          |
+
+**Cliente HTTP comum (`ApiClient`, `lib/core/api/api_client.dart`):** reúne o que todos os serviços repetem — monta a URL a partir do `ApiConfig.baseUrl`, coloca o `Authorization: Bearer` quando há token, envia o corpo em JSON, aplica _timeout_ de 30 s, devolve `null` em `204`, chama `aoSessaoExpirada` em `401` com token e converte o erro do backend em `ApiException(statusCode, errorCode, message)`. É usado pelo `registrar` da vacinação e é a base para migrar os serviços mais antigos.
+
+**Tratamento padronizado do `403`:** a extensão `AcessoNegado` (`lib/core/api/acesso_negado.dart`) transforma `AUTORIZACAO_EXPIRADA` e `AUTORIZACAO_NAO_CONCEDIDA` na mesma mensagem em todas as telas de dados de saúde.
+
+**Assíncrono e estado local:** cada chamada é um `Future` com `async/await`. A tela guarda os estados `_carregando`, `_erro` e os dados em um `StatefulWidget` e chama `setState` quando a resposta chega, o que liga o indicador de progresso, a mensagem de erro ou o conteúdo. Os _timers_ (`Timer.periodic` de 5 s para o _polling_ e `Timer` para o fim da liberação) são cancelados no `dispose`, para não haver chamada depois que a tela fecha.
 
 O fluxo do RF-104, depois que o acesso foi aprovado:
 
@@ -243,14 +324,34 @@ sequenceDiagram
 
 _(Esta seção atende diretamente à rubrica **H37c**)_
 
-[Descreva como a qualidade da interface e a resiliência a bugs foram validadas no projeto Web. Indique que ferramentas foram aplicadas para rodar os testes localmente.]
+A qualidade do portal foi validada em três frentes, todas executadas localmente:
+
+1. **Testes automatizados** com o `flutter_test`, que roda os widgets em memória (sem navegador) e permite tocar em botões, digitar e avançar o relógio. O backend é substituído por um `MockClient` do `package:http/testing`, que devolve respostas JSON fixas para cada rota. Assim os testes não dependem de rede, do MongoDB nem do DATASUS, e conferem também o que o portal **envia** (método, rota, cabeçalho `Authorization` e corpo).
+2. **Análise estática** com `flutter analyze`, usando as regras do `flutter_lints` (`analysis_options.yaml`).
+3. **Roteiro manual** no navegador com os dados de teste do seed (profissional, responsável e criança), descrito no [README do frontend](../src/frontend/README.md#2-roteiro-manual-fluxo-feliz), cobrindo o fluxo feliz e os cenários de erro (CNS inválido, senha incorreta, DATASUS fora do ar, CNS sem vínculos).
+
+Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucesso, além dos códigos de erro do backend (`400`, `401`, `403`, `404`, `409`, `429`). Nas telas com _polling_ ou prazo (autorização e dados da criança), o teste avança o relógio com `tester.pump(Duration(seconds: 5))` para conferir que a tela muda sozinha.
 
 ## 4.1. Arquivos de Testes
 
-- **Ferramenta de Asserção de Interface**: `flutter_test` (widget tests) e `MockClient` do `package:http/testing` para simular o backend sem rede.
-- **Comando de Execução**: `flutter test` (executado em `src/frontend/`).
+- **Ferramenta de Asserção de Interface**: `flutter_test` (widget tests) e `MockClient` do `package:http/testing` para simular o backend sem rede; `shared_preferences_platform_interface` para simular o `localStorage`.
+- **Comando de Execução**: `flutter test` (executado em `src/frontend/`). Análise estática: `flutter analyze`.
 
-Arquivos: [test/widget_test.dart](../src/frontend/test/widget_test.dart), [test/profissional_api_test.dart](../src/frontend/test/profissional_api_test.dart), [test/app_session_test.dart](../src/frontend/test/app_session_test.dart), [test/autorizacao_api_test.dart](../src/frontend/test/autorizacao_api_test.dart), [test/acesso_crianca_screen_test.dart](../src/frontend/test/acesso_crianca_screen_test.dart), [test/painel_screen_test.dart](../src/frontend/test/painel_screen_test.dart), [test/vacinacao_api_test.dart](../src/frontend/test/vacinacao_api_test.dart) e [test/historico_vacinas_card_test.dart](../src/frontend/test/historico_vacinas_card_test.dart).
+| Arquivo                                                                                   | Testes |
+| :---------------------------------------------------------------------------------------- | :----: |
+| [test/widget_test.dart](../src/frontend/test/widget_test.dart)                             |   2    |
+| [test/profissional_api_test.dart](../src/frontend/test/profissional_api_test.dart)         |   5    |
+| [test/app_session_test.dart](../src/frontend/test/app_session_test.dart)                   |   4    |
+| [test/api_client_test.dart](../src/frontend/test/api_client_test.dart)                     |   8    |
+| [test/autorizacao_api_test.dart](../src/frontend/test/autorizacao_api_test.dart)           |   9    |
+| [test/acesso_crianca_screen_test.dart](../src/frontend/test/acesso_crianca_screen_test.dart) |   6    |
+| [test/painel_screen_test.dart](../src/frontend/test/painel_screen_test.dart)               |   6    |
+| [test/dados_crianca_screen_test.dart](../src/frontend/test/dados_crianca_screen_test.dart) |   4    |
+| [test/vacinacao_api_test.dart](../src/frontend/test/vacinacao_api_test.dart)               |   8    |
+| [test/historico_vacinas_card_test.dart](../src/frontend/test/historico_vacinas_card_test.dart) |   5    |
+| [test/situacao_calendario_test.dart](../src/frontend/test/situacao_calendario_test.dart)   |   6    |
+| [test/crescimento_screen_test.dart](../src/frontend/test/crescimento_screen_test.dart)     |   6    |
+| **Total**                                                                                  | **69** |
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -268,8 +369,14 @@ Arquivos: [test/widget_test.dart](../src/frontend/test/widget_test.dart), [test/
 | **API — situação dos acessos (RF-111)**      | Unitário                     | `GET /profissional/autorizacao` com `Authorization: Bearer` lê os quatro status; lista vazia quando não há pedidos                                                                                                                                                                                                                                                                                                      |    ✔️ Passou    |
 | **Painel — solicitações de acesso (RF-111)** | Unitário (widget)            | Lista uma linha por criança com os selos "Aguardando resposta", "Aprovado", "Negado" e "Expirado"; o filtro "Negado (1)" deixa só a criança negada; com 7 solicitações mostra 5 por página, a próxima página traz as outras 2, trocar o filtro volta à página 1 e com até 5 itens não há paginação; pedido pendente vira "Aprovado" na consulta seguinte (5 s) e o acompanhamento para; sem pedidos mostra como começar |    ✔️ Passou    |
 | **API — histórico de vacinas (RF-104)**      | Unitário                     | `GET /crianca/{criancaId}/vacinacao` com `Authorization: Bearer`; desserializa data, dose, lote e profissional (inclusive `profissional: null` e `nome: null`); `[]` vira lista vazia; 403 `AUTORIZACAO_EXPIRADA` e 401 `TOKEN_EXPIRADO` lançam `ApiException`                                                                                                                                                          |    ✔️ Passou    |
-| **Cartão Histórico de vacinas (RF-104)**     | Unitário (widget)            | Lista as doses da mais recente para a mais antiga com data, dose, lote e quem aplicou ("não informado" sem profissional); lista vazia mostra o aviso; 403 de autorização mostra o aviso e avisa a tela; 401 encerra a sessão; falha de rede oferece "Tentar novamente" e recarrega                                                                                                                                      |    ✔️ Passou    |
+| **Cartão Histórico de vacinas (RF-104)**     | Unitário (widget)            | Lista as doses da mais recente para a mais antiga com data, dose, lote e quem aplicou ("não informado" sem profissional); lista vazia mostra o aviso; 403 de autorização mostra o aviso e avisa a tela; 401 encerra a sessão; falha de rede oferece "Tentar novamente" e recarrega                                                                                                                                      | ⚠️ 4 de 5 (ver nota) |
 | **Tela de acesso + histórico (RF-104)**      | Unitário (widget)            | Ao virar "Aprovado" o cartão mostra as vacinas; sem acesso aprovado a rota de vacinação não é chamada; 403 `AUTORIZACAO_EXPIRADA` refaz a busca, esconde o histórico e mostra "Expirado" com "Solicitar novamente"                                                                                                                                                                                                      |    ✔️ Passou    |
+| **Cliente HTTP comum (`ApiClient`)**         | Unitário                     | Coloca o `Authorization: Bearer` só quando há token; envia o corpo em JSON; `204` devolve nulo; `401` com token chama `aoSessaoExpirada` e sem token (login) não chama; `403` vira `ApiException` com `errorCode` e mensagem; `200` que não é JSON vira "Resposta inesperada do servidor."                                                                                                                         |    ✔️ Passou    |
+| **API — registro de vacina (RF-103)**        | Unitário                     | `POST /crianca/{criancaId}/vacinacao` com token e corpo (`vacina`, `dataAplicacao` em `AAAA-MM-DD`, `lote`, `dose`); 403 `ACESSO_NEGADO` e 404 `CRIANCA_NAO_ENCONTRADA` lançam `ApiException`                                                                                                                                                                                                                      |    ✔️ Passou    |
+| **Calendário vacinal e próxima dose**        | Unitário                     | `somarMeses` não estoura o fim do mês e passa de ano; marca cada dose como aplicada, atrasada ou pendente; a próxima dose é a primeira não aplicada; compara nomes sem acento e sem diferença de maiúscula; sem histórico, a próxima é a primeira do calendário                                                                                                                                                       |    ✔️ Passou    |
+| **Tela de dados da criança (painel → dados)** | Unitário (widget)           | Com acesso liberado mostra as vacinas e os atalhos de Crescimento, Marcos e Anexos; quando a liberação vence com a tela aberta, os dados ficam bloqueados; liberação já vencida abre bloqueada e não chama a API; `403` da API bloqueia os dados                                                                                                                                                                     |    ✔️ Passou    |
+| **Tela de crescimento (RF-108)**             | Unitário (widget)            | Envia o token e mostra cabeçalho, última medição e histórico; trocar o indicador muda o título do gráfico; sem medições mostra o aviso; `403` sem autorização mostra a mensagem do responsável; `404` criança não encontrada; falha de conexão mostra o aviso e "Tentar novamente" recarrega                                                                                                                       |    ✔️ Passou    |
+
 
 **Resultado: 39 testes, todos passando** (`flutter test` → `All tests passed!`).
 
@@ -299,8 +406,18 @@ Abaixo, apresente a proposta teórica de como o build de produção seria gerido
 
 # 6. Referências Acadêmicas e de Engenharia
 
-[Registre as fontes técnicas, documentação de frameworks (React, Angular) ou livros sobre usabilidade que inspiraram a solução.]
-
 1. **NIELSEN, Jakob**. _Projetando Websites_: Usabilidade Desenvolvido por Jakob Nielsen. Rio de Janeiro: Campus, 2000.
 2. **KRUG, Steve**. _Não me faça pensar_: Uma abordagem de bom senso à usabilidade na Web. Rio de Janeiro: Alta Books, 2014.
-3. [Adicione referências de documentação oficial de frameworks e CSS utilizados].
+3. **FLUTTER**. _Flutter documentation — Web support_. Google. Disponível em: <https://docs.flutter.dev/platform-integration/web>.
+4. **FLUTTER**. _Testing Flutter apps_ (unit, widget e integration tests). Disponível em: <https://docs.flutter.dev/testing/overview>.
+5. **FLUTTER**. _Build and release a web app_. Disponível em: <https://docs.flutter.dev/deployment/web>.
+6. **FORUI**. _Forui — Minimalistic UI library for Flutter_. Disponível em: <https://forui.dev/docs>.
+7. **DART**. Pacotes `http` (<https://pub.dev/packages/http>), `shared_preferences` (<https://pub.dev/packages/shared_preferences>) e `file_picker` (<https://pub.dev/packages/file_picker>).
+8. **MICROSOFT**. _Static files in ASP.NET Core_ e _Enable Cross-Origin Requests (CORS) in ASP.NET Core_. Disponível em: <https://learn.microsoft.com/aspnet/core/fundamentals/static-files> e <https://learn.microsoft.com/aspnet/core/security/cors>.
+9. **DOCKER**. _Multi-stage builds_. Disponível em: <https://docs.docker.com/build/building/multi-stage/>.
+10. **GITHUB**. _GitHub Actions documentation_. Disponível em: <https://docs.github.com/actions>.
+11. **MICROSOFT**. _Azure Container Apps documentation_. Disponível em: <https://learn.microsoft.com/azure/container-apps/>.
+12. **BRASIL. Ministério da Saúde**. _Calendário Nacional de Vacinação — Criança_. Disponível em: <https://www.gov.br/saude/pt-br/vacinacao/calendario>.
+13. **BRASIL. Ministério da Saúde**. _Caderneta da Criança_ (curvas de crescimento e marcos do desenvolvimento). Brasília: Ministério da Saúde.
+14. **BRASIL**. Lei nº 13.709, de 14 de agosto de 2018 — Lei Geral de Proteção de Dados Pessoais (LGPD).
+15. **JONES, M.; BRADLEY, J.; SAKIMURA, N.** _RFC 7519 — JSON Web Token (JWT)_. IETF, 2015.
