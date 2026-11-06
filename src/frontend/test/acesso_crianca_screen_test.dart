@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:imunikids_web/core/api/autorizacao_api.dart';
+import 'package:imunikids_web/core/api/vacinacao_api.dart';
 import 'package:imunikids_web/core/models/profissional_models.dart';
 import 'package:imunikids_web/features/acesso_crianca/acesso_crianca_screen.dart';
 
@@ -14,6 +15,10 @@ const _autorizacaoId = '650000000000000000000002';
 String _busca(String autorizacao) =>
     '{"id":"$_criancaId","nomeCompleto":"Helena Carvalho","dataNascimento":"2024-05-10",'
     '"responsaveis":[{"nome":"Ana Carvalho"}],"autorizacao":$autorizacao}';
+
+const _vacinas =
+    '[{"id":"650000000000000000000010","vacina":"BCG","dataAplicacao":"2026-09-28",'
+    '"lote":"ABC123","dose":"Unica","profissional":{"id":"650000000000000000000003","nome":"Rodrigo Figueiredo"}}]';
 
 String _autorizacao(String status, {DateTime? dataExpiracao}) {
   final agora = DateTime.now().toUtc();
@@ -42,6 +47,7 @@ Future<void> _abrir(WidgetTester tester, MockClient client) async {
         ),
         cpf: '12345678909',
         api: AutorizacaoApi(token: 'jwt-teste', client: client),
+        vacinacaoApi: VacinacaoApi(token: 'jwt-teste', client: client),
       ),
     ),
   );
@@ -58,6 +64,7 @@ void main() {
     final client = MockClient((request) async {
       final path = request.url.path;
       if (path.endsWith('/crianca/busca')) return http.Response(_busca('null'), 200);
+      if (path.endsWith('/vacinacao')) return http.Response(_vacinas, 200);
       if (request.method == 'POST' && path.endsWith('/autorizacao')) {
         return http.Response(_autorizacao('pendente'), 201);
       }
@@ -90,11 +97,64 @@ void main() {
     expect(consultas, 1);
     expect(find.text('Aprovado'), findsOneWidget);
     expect(find.textContaining('Acesso liberado até'), findsOneWidget);
-    expect(find.text('Prontuário'), findsOneWidget);
+
+    // RF-104: com o acesso aprovado, o histórico de vacinas aparece.
+    await tester.pump();
+    expect(find.text('Histórico de vacinas'), findsOneWidget);
+    expect(find.text('BCG'), findsOneWidget);
+    expect(find.text('28/09/2026'), findsOneWidget);
 
     // Aprovado: o acompanhamento para.
     await tester.pump(const Duration(seconds: 15));
     expect(consultas, 1);
+
+    await _fechar(tester);
+  });
+
+  testWidgets('Sem acesso aprovado o histórico de vacinas não é consultado', (tester) async {
+    var consultasVacinas = 0;
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/vacinacao')) consultasVacinas++;
+      return http.Response(_busca('null'), 200);
+    });
+
+    await _abrir(tester, client);
+
+    expect(find.text('Solicitar acesso'), findsOneWidget);
+    expect(find.text('Histórico de vacinas'), findsNothing);
+    expect(consultasVacinas, 0);
+
+    await _fechar(tester);
+  });
+
+  testWidgets('Aprovação vencida no backend: esconde o histórico e oferece nova solicitação', (tester) async {
+    var buscas = 0;
+    final client = MockClient((request) async {
+      final path = request.url.path;
+      if (path.endsWith('/vacinacao')) {
+        return http.Response(
+          '{"errorCode":"AUTORIZACAO_EXPIRADA","message":"A sua autorizacao expirou."}',
+          403,
+        );
+      }
+      buscas++;
+      // 1ª busca: ainda aprovado. 2ª (após o 403): já expirado.
+      final status = buscas == 1 ? 'aprovado' : 'expirado';
+      final fim = DateTime.now().toUtc().add(const Duration(hours: 1)).toIso8601String();
+      return http.Response(
+        _busca('{"id":"$_autorizacaoId","status":"$status","dataExpiracao":"$fim"}'),
+        200,
+      );
+    });
+
+    await _abrir(tester, client);
+    await tester.pump();
+    await tester.pump();
+
+    expect(buscas, 2);
+    expect(find.text('Expirado'), findsOneWidget);
+    expect(find.text('Histórico de vacinas'), findsNothing);
+    expect(find.text('Solicitar novamente'), findsOneWidget);
 
     await _fechar(tester);
   });
