@@ -8,6 +8,7 @@ import '../anexos/anexos_screen.dart';
 import '../crescimento/crescimento_screen.dart';
 import '../marcos_desenvolvimento/marcos_desenvolvimento_screen.dart';
 import '../vacinacao/historico_vacinas_card.dart';
+import '../vacinacao/registro_vacinacao_screen.dart';
 
 /// Dados de saúde de uma criança com acesso liberado pelo responsável:
 class DadosSaudeCrianca extends StatelessWidget {
@@ -86,6 +87,20 @@ class DadosSaudeCrianca extends StatelessWidget {
                 aoAbrir: () => _abrir(
                   context,
                   AnexosScreen(
+                    login: login,
+                    criancaId: criancaId,
+                    nomeCrianca: nomeCrianca,
+                  ),
+                ),
+              ),
+              // atalho de registro de vacinação (RF-103)
+              _AtalhoDados(
+                icone: Icons.vaccines,
+                titulo: 'Registrar vacinação',
+                descricao: 'Aplicar dose e atualizar o calendário vacinal',
+                aoAbrir: () => _abrir(
+                  context,
+                  RegistroVacinacaoScreen(
                     login: login,
                     criancaId: criancaId,
                     nomeCrianca: nomeCrianca,
