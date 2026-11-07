@@ -15,6 +15,7 @@ import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/status_badge.dart';
 import '../login/login_screen.dart';
 import 'grafico_linha.dart';
+import 'registrar_crescimento_card.dart';
 
 /// Evolução do crescimento da criança em gráficos
 
@@ -55,7 +56,10 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
   }
 
   void _carregar() {
-    _futuro = _api.listar(criancaId: widget.criancaId, token: widget.login.token);
+    _futuro = _api.listar(
+      criancaId: widget.criancaId,
+      token: widget.login.token,
+    );
   }
 
   Future<void> _sair() async {
@@ -106,13 +110,16 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-                       child: TextButton.icon(
+            child: TextButton.icon(
               onPressed: () => Navigator.of(context).maybePop(),
               icon: const Icon(Icons.arrow_back, size: 18),
               label: const Text('Voltar'),
               style: TextButton.styleFrom(
                 foregroundColor: ImuniColors.primary,
-                textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -121,6 +128,13 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
             detalhe: widget.detalheCrianca ?? 'ID ${widget.criancaId}',
             autorizado: widget.autorizado,
           ),
+          if (widget.login.tipoUsuario == 'profissional')
+            RegistrarCrescimentoCard(
+              api: _api,
+              token: widget.login.token,
+              criancaId: widget.criancaId,
+              aoRegistrar: () => setState(_carregar),
+            ),
           FutureBuilder<List<CrescimentoItem>>(
             future: _futuro,
             builder: (context, snapshot) {
@@ -128,7 +142,10 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
                 return const ImuniCard(
                   titulo: 'Crescimento',
                   child: Center(
-                    child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(),
+                    ),
                   ),
                 );
               }
@@ -152,7 +169,9 @@ class _CrescimentoScreenState extends State<CrescimentoScreen> {
               if (itens.isEmpty) {
                 return const ImuniCard(
                   titulo: 'Crescimento',
-                  child: Text('Nenhuma medição de crescimento registrada para esta criança.'),
+                  child: Text(
+                    'Nenhuma medição de crescimento registrada para esta criança.',
+                  ),
                 );
               }
               return _Conteudo(itens: itens);
@@ -170,7 +189,11 @@ String _data(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
 String _iniciais(String nome) {
-  final partes = nome.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  final partes = nome
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
   if (partes.isEmpty) return '?';
   if (partes.length == 1) return partes.first[0].toUpperCase();
   return (partes.first[0] + partes.last[0]).toUpperCase();
@@ -178,7 +201,11 @@ String _iniciais(String nome) {
 
 /// Cabeçalho da criança: iniciais, nome, detalhe e selo de autorização.
 class _CabecalhoCrianca extends StatelessWidget {
-  const _CabecalhoCrianca({required this.nome, required this.detalhe, this.autorizado});
+  const _CabecalhoCrianca({
+    required this.nome,
+    required this.detalhe,
+    this.autorizado,
+  });
 
   final String nome;
   final String detalhe;
@@ -194,7 +221,10 @@ class _CabecalhoCrianca extends StatelessWidget {
           backgroundColor: ImuniColors.border,
           child: Text(
             _iniciais(nome),
-            style: const TextStyle(fontWeight: FontWeight.w800, color: ImuniColors.primaryDark),
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              color: ImuniColors.primaryDark,
+            ),
           ),
         ),
         Expanded(
@@ -215,10 +245,14 @@ class _CabecalhoCrianca extends StatelessWidget {
                       color: ImuniColors.primaryDark,
                     ),
                   ),
-                  if (autorizado == true) StatusBadge(texto: 'Autorizado', status: ImuniStatus.ok),
+                  if (autorizado == true)
+                    StatusBadge(texto: 'Autorizado', status: ImuniStatus.ok),
                 ],
               ),
-              Text(detalhe, style: const TextStyle(color: ImuniColors.textMuted)),
+              Text(
+                detalhe,
+                style: const TextStyle(color: ImuniColors.textMuted),
+              ),
             ],
           ),
         ),
@@ -228,7 +262,12 @@ class _CabecalhoCrianca extends StatelessWidget {
 }
 
 class _Indicador {
-  const _Indicador({required this.nome, required this.titulo, required this.cor, required this.valor});
+  const _Indicador({
+    required this.nome,
+    required this.titulo,
+    required this.cor,
+    required this.valor,
+  });
 
   final String nome;
   final String titulo;
@@ -310,7 +349,9 @@ class _ConteudoState extends State<_Conteudo> {
                       checkmarkColor: ImuniColors.primaryForeground,
                       labelStyle: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: i == _selecionado ? ImuniColors.primaryForeground : ImuniColors.primaryDark,
+                        color: i == _selecionado
+                            ? ImuniColors.primaryForeground
+                            : ImuniColors.primaryDark,
                       ),
                       onSelected: (_) => setState(() => _selecionado = i),
                     ),
@@ -329,11 +370,17 @@ class _ConteudoState extends State<_Conteudo> {
                   Container(
                     width: 10,
                     height: 10,
-                    decoration: BoxDecoration(color: indicador.cor, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: indicador.cor,
+                      shape: BoxShape.circle,
+                    ),
                   ),
                   const Text(
                     'Medições da criança',
-                    style: TextStyle(fontSize: 12, color: ImuniColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: ImuniColors.textMuted,
+                    ),
                   ),
                 ],
               ),
@@ -366,7 +413,10 @@ class _ConteudoState extends State<_Conteudo> {
                 DataColumn(label: Text('Peso (kg)'), numeric: true),
                 DataColumn(label: Text('Altura (cm)'), numeric: true),
                 DataColumn(label: Text('IMC'), numeric: true),
-                DataColumn(label: Text('Perímetro cefálico (cm)'), numeric: true),
+                DataColumn(
+                  label: Text('Perímetro cefálico (cm)'),
+                  numeric: true,
+                ),
               ],
               rows: [
                 // Mais recente primeiro na tabela.

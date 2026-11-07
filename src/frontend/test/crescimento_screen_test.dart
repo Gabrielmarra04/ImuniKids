@@ -1,22 +1,30 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:imunikids_web/core/api/crescimento_api.dart';
 import 'package:imunikids_web/core/models/profissional_models.dart';
 import 'package:imunikids_web/features/crescimento/crescimento_screen.dart';
+import 'package:imunikids_web/features/crescimento/registrar_crescimento_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _json = {'content-type': 'application/json; charset=utf-8'};
 
-LoginResponse _login() => LoginResponse(
+final _tema = FThemeData(
+  colors: FTheme.neutral.light.desktop.colors,
+  typography: FTheme.neutral.light.desktop.typography,
+  touch: false,
+);
+
+LoginResponse _login(String tipo) => LoginResponse(
   token: 'token-teste',
-  tipoUsuario: 'profissional',
+  tipoUsuario: tipo,
   expiraEm: DateTime.now().add(const Duration(hours: 1)),
 );
 
-
+// Do mais recente ao mais antigo, como o backend responde.
 String _corpo() => jsonEncode([
   {
     'id': '2',
@@ -38,15 +46,18 @@ String _corpo() => jsonEncode([
   },
 ]);
 
-Future<void> _abre(WidgetTester tester, MockClient client) async {
-  tester.view.physicalSize = const Size(1400, 2000);
+Future<void> _abre(WidgetTester tester, MockClient client, {String tipo = 'profissional'}) async {
+  tester.view.physicalSize = const Size(1400, 2400);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
     MaterialApp(
+      supportedLocales: FLocalizations.supportedLocales,
+      localizationsDelegates: const [...FLocalizations.localizationsDelegates],
+      builder: (context, child) => FTheme(data: _tema, child: child!),
       home: CrescimentoScreen(
-        login: _login(),
+        login: _login(tipo),
         criancaId: 'abc123',
         nomeCrianca: 'Sophia Ramos Andrade',
         autorizado: true,
@@ -160,5 +171,64 @@ void main() {
 
     expect(chamadas, 2);
     expect(find.text('Última medição'), findsOneWidget);
+  });
+
+  testWidgets('profissional vê o formulário de registro, mesmo sem medições', (tester) async {
+    final client = MockClient((_) async => http.Response('[]', 200, headers: _json));
+    await _abre(tester, client);
+
+    expect(find.text('Registrar novas medidas'), findsOneWidget);
+    expect(find.text('Registrar medidas'), findsOneWidget);
+  });
+
+  testWidgets('responsável não vê o formulário de registro', (tester) async {
+    final client = MockClient((_) async => http.Response(_corpo(), 200, headers: _json));
+    await _abre(tester, client, tipo: 'responsavel');
+
+    expect(find.text('Registrar novas medidas'), findsNothing);
+    expect(find.text('Última medição'), findsOneWidget);
+  });
+
+  testWidgets('registrar uma medida envia o POST e recarrega o histórico', (tester) async {
+    var consultas = 0;
+    http.Request? postEnviado;
+    final client = MockClient((request) async {
+      if (request.method == 'POST') {
+        postEnviado = request;
+        return http.Response(
+          jsonEncode({
+            'id': '3',
+            'dataConsulta': '2026-09-02',
+            'idadeMeses': 27,
+            'peso': 12.4,
+            'altura': 87.5,
+            'perimetroCefalico': 47.4,
+            'imc': 16.2,
+          }),
+          201,
+          headers: _json,
+        );
+      }
+      consultas++;
+      return http.Response(_corpo(), 200, headers: _json);
+    });
+    await _abre(tester, client);
+    expect(consultas, 1);
+
+    final campos = find.descendant(
+      of: find.byType(RegistrarCrescimentoCard),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(campos.at(0), '12,4');
+    await tester.enterText(campos.at(1), '87,5');
+    await tester.enterText(campos.at(2), '47,4');
+    await tester.ensureVisible(find.text('Registrar medidas'));
+    await tester.tap(find.text('Registrar medidas'));
+    await tester.pumpAndSettle();
+
+    expect(postEnviado, isNotNull);
+    expect(postEnviado!.url.path, '/api/v1/crianca/abc123/crescimento');
+    expect(consultas, 2);
+    expect(find.text('Medidas registradas com sucesso.'), findsOneWidget);
   });
 }
