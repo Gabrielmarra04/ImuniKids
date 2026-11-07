@@ -49,7 +49,7 @@ void main() {
     await _abrir(tester, client);
 
     expect(find.text('Histórico de vacinas'), findsOneWidget);
-    expect(find.textContaining('2 doses aplicadas'), findsOneWidget);
+    expect(find.textContaining('2 vacinas aplicadas'), findsOneWidget);
     expect(find.text('28/09/2026'), findsOneWidget);
     expect(find.text('02/09/2026'), findsOneWidget);
     expect(find.text('Dose: 1a dose'), findsOneWidget);
