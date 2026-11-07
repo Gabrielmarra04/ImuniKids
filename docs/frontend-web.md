@@ -187,10 +187,14 @@ flowchart LR
   - **gráfico de linha** (desenhado com `CustomPainter` em `grafico_linha.dart`, sem biblioteca externa) da idade em meses × valor; os botões **Peso**, **Altura**, **IMC** e **Perímetro cefálico** trocam o indicador e o título do gráfico;
   - **Última medição**: data, idade, peso, altura, IMC e perímetro cefálico;
   - **Histórico de medições**: tabela com todas as consultas.
+  <img width="1512" height="804" alt="preview-2" src="https://github.com/user-attachments/assets/9c1a97e5-4e90-44d9-ac6b-721d19338be1" />
+
 
   Sem medições, aparece "Nenhuma medição de crescimento registrada para esta criança." Os erros viram mensagens próprias: `403 AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA`, `404` (criança não encontrada), `401` (sessão expirada) e falha de rede, sempre com **Tentar novamente**.
 
   **Registro de medidas (RF-107):** para o profissional, a tela mostra acima do gráfico o cartão **Registrar novas medidas**, com os campos **Data da consulta** (calendário que não aceita data futura), **Peso (kg)**, **Altura (cm)** e **Perímetro cefálico (cm)**. Os números aceitam vírgula ou ponto. Antes de enviar, a tela confere os mesmos limites do backend (peso de 0,3 a 200 kg, altura de 20 a 220 cm e perímetro de 15 a 70 cm). **Registrar medidas** chama `POST /api/v1/crianca/{criancaId}/crescimento` e, se der certo, mostra "Medidas registradas com sucesso.", limpa o formulário e recarrega o gráfico e o histórico. Os erros viram mensagens na própria tela: `403` (liberação do responsável não concedida ou expirada, ou usuário que não é profissional), `404` (criança não encontrada), `400` (data fora do período válido) e falha de rede. O cartão fica escondido para o responsável.
+<img width="1512" height="804" alt="preview-2" src="https://github.com/user-attachments/assets/1a6339dd-d3fd-406c-9e83-01fb0c0a8245" />
+
   
 - **Página 8: Marcos de desenvolvimento (RF-109)**: `lib/features/marcos_desenvolvimento/marcos_desenvolvimento_screen.dart`. O formulário **Registrar avaliação** tem os campos **Faixa etária**, **Data da avaliação** (calendário que não aceita data futura), a lista **Marcos avaliados** (cada marco com descrição e a caixa **Marco atingido**; **Adicionar marco** e o ícone de remover) e **Observações** (opcional). Antes de enviar, a tela exige faixa etária, pelo menos um marco e descrição em todos eles. Na submissão chama `POST /api/v1/crianca/{criancaId}/marcos-desenvolvimento`. O cartão **Histórico de avaliações** lista as avaliações (`GET` na mesma rota) com o selo "Atingido" ou "Não atingido" em cada marco; **Editar** carrega a avaliação no formulário (que vira **Salvar alterações**, enviando `PATCH .../{marcoId}`) e **Excluir** pede confirmação antes do `DELETE .../{marcoId}`. Um `403` troca a tela pelo cartão **Acesso não liberado**.
 <img width="1896" height="818" alt="image" src="https://github.com/user-attachments/assets/518951a9-68ec-41ff-b37e-7abd3a70bc14" />
