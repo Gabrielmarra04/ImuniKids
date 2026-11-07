@@ -54,6 +54,7 @@ O front-end web do ImuniKids é o **portal do profissional de saúde** (UBS/CNES
 | RF-111    | Busca da criança por CPF, pedido de acesso ao responsável e acompanhamento no painel |
 | RF-104    | Histórico de vacinas aplicadas                                                     |
 | RF-108    | Evolução do crescimento (peso, altura, IMC e perímetro cefálico) com gráfico e tabela |
+| RF-107    | Registro de peso, altura e perímetro cefálico em cada consulta, pelo profissional  |
 | RF-109    | Consulta, registro, edição e exclusão de avaliações de marcos de desenvolvimento   |
 | RF-112    | Envio, visualização, download, edição e exclusão de anexos (PDF, JPG e PNG)        |
 
@@ -189,6 +190,8 @@ flowchart LR
 
   Sem medições, aparece "Nenhuma medição de crescimento registrada para esta criança." Os erros viram mensagens próprias: `403 AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA`, `404` (criança não encontrada), `401` (sessão expirada) e falha de rede, sempre com **Tentar novamente**.
 
+  **Registro de medidas (RF-107):** para o profissional, a tela mostra acima do gráfico o cartão **Registrar novas medidas**, com os campos **Data da consulta** (calendário que não aceita data futura), **Peso (kg)**, **Altura (cm)** e **Perímetro cefálico (cm)**. Os números aceitam vírgula ou ponto. Antes de enviar, a tela confere os mesmos limites do backend (peso de 0,3 a 200 kg, altura de 20 a 220 cm e perímetro de 15 a 70 cm). **Registrar medidas** chama `POST /api/v1/crianca/{criancaId}/crescimento` e, se der certo, mostra "Medidas registradas com sucesso.", limpa o formulário e recarrega o gráfico e o histórico. Os erros viram mensagens na própria tela: `403` (liberação do responsável não concedida ou expirada, ou usuário que não é profissional), `404` (criança não encontrada), `400` (data fora do período válido) e falha de rede. O cartão fica escondido para o responsável.
+  
 - **Página 8: Marcos de desenvolvimento (RF-109)**: `lib/features/marcos_desenvolvimento/marcos_desenvolvimento_screen.dart`. O formulário **Registrar avaliação** tem os campos **Faixa etária**, **Data da avaliação** (calendário que não aceita data futura), a lista **Marcos avaliados** (cada marco com descrição e a caixa **Marco atingido**; **Adicionar marco** e o ícone de remover) e **Observações** (opcional). Antes de enviar, a tela exige faixa etária, pelo menos um marco e descrição em todos eles. Na submissão chama `POST /api/v1/crianca/{criancaId}/marcos-desenvolvimento`. O cartão **Histórico de avaliações** lista as avaliações (`GET` na mesma rota) com o selo "Atingido" ou "Não atingido" em cada marco; **Editar** carrega a avaliação no formulário (que vira **Salvar alterações**, enviando `PATCH .../{marcoId}`) e **Excluir** pede confirmação antes do `DELETE .../{marcoId}`. Um `403` troca a tela pelo cartão **Acesso não liberado**.
 <img width="1896" height="818" alt="image" src="https://github.com/user-attachments/assets/518951a9-68ec-41ff-b37e-7abd3a70bc14" />
 <img width="1892" height="941" alt="image" src="https://github.com/user-attachments/assets/afcebd83-4ea8-4452-8b59-26f8efc923cf" />
@@ -357,8 +360,9 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/vacinacao_api_test.dart](../src/frontend/test/vacinacao_api_test.dart)               |   8    |
 | [test/historico_vacinas_card_test.dart](../src/frontend/test/historico_vacinas_card_test.dart) |   5    |
 | [test/situacao_calendario_test.dart](../src/frontend/test/situacao_calendario_test.dart)   |   6    |
-| [test/crescimento_screen_test.dart](../src/frontend/test/crescimento_screen_test.dart)     |   6    |
-| **Total**                                                                                  | **69** |
+| [test/crescimento_screen_test.dart](../src/frontend/test/crescimento_screen_test.dart)     |   9    |
+| [test/registrar_crescimento_card_test.dart](../src/frontend/test/registrar_crescimento_card_test.dart) |   10   |
+| **Total**                                                                                  | **82** |
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -382,8 +386,8 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | **API — registro de vacina (RF-103)**        | Unitário                     | `POST /crianca/{criancaId}/vacinacao` com token e corpo (`vacina`, `dataAplicacao` em `AAAA-MM-DD`, `lote`, `dose`); 403 `ACESSO_NEGADO` e 404 `CRIANCA_NAO_ENCONTRADA` lançam `ApiException`                                                                                                                                                                                                                      |    ✔️ Passou    |
 | **Calendário vacinal e próxima dose**        | Unitário                     | `somarMeses` não estoura o fim do mês e passa de ano; marca cada dose como aplicada, atrasada ou pendente; a próxima dose é a primeira não aplicada; compara nomes sem acento e sem diferença de maiúscula; sem histórico, a próxima é a primeira do calendário                                                                                                                                                       |    ✔️ Passou    |
 | **Tela de dados da criança (painel → dados)** | Unitário (widget)           | Com acesso liberado mostra as vacinas e os atalhos de Crescimento, Marcos e Anexos; quando a liberação vence com a tela aberta, os dados ficam bloqueados; liberação já vencida abre bloqueada e não chama a API; `403` da API bloqueia os dados                                                                                                                                                                     |    ✔️ Passou    |
-| **Tela de crescimento (RF-108)**             | Unitário (widget)            | Envia o token e mostra cabeçalho, última medição e histórico; trocar o indicador muda o título do gráfico; sem medições mostra o aviso; `403` sem autorização mostra a mensagem do responsável; `404` criança não encontrada; falha de conexão mostra o aviso e "Tentar novamente" recarrega                                                                                                                       |    ✔️ Passou    |
-
+| **Tela de crescimento (RF-108)**             | Unitário (widget)            | Envia o token e mostra cabeçalho, última medição e histórico; trocar o indicador muda o título do gráfico; sem medições mostra o aviso; `403` sem autorização mostra a mensagem do responsável; `404` criança não encontrada; falha de conexão mostra o aviso e "Tentar novamente" recarrega; o formulário de registro aparece para o profissional (mesmo sem medições) e não aparece para o responsável; registrar uma medida envia o `POST` e recarrega o histórico                                                                                                           |    ✔️ Passou    |
+| **Formulário de registro de medidas (RF-107)** | Unitário (widget) | Envia o `POST` com token e corpo certos, aceitando vírgula ou ponto; campos vazios ou fora dos limites mostram o aviso sem chamar a API; `403` (autorização expirada ou token de responsável), `400`, `404` e falha de conexão mostram a mensagem certa | ✔️ Passou |
 
 **Resultado: 39 testes, todos passando** (`flutter test` → `All tests passed!`).
 
