@@ -49,4 +49,6 @@ class ApiConfig {
 
   static String vacinacaoPath(String criancaId) =>
       '/api/v1/crianca/${Uri.encodeComponent(criancaId)}/vacinacao';
+
+  static const String alertaCampanhaPath = '/api/v1/campanha/alerta';
 }
