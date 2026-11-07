@@ -87,6 +87,7 @@ builder.Services.AddSingleton<CpfValidator>();
 builder.Services.AddSingleton<CboMapper>();
 builder.Services.AddScoped<ConsultaProfissionalService>();
 builder.Services.AddScoped<CrescimentoService>();
+builder.Services.AddScoped<RegistroCrescimentoService>();
 builder.Services.AddScoped<MarcoDesenvolvimentoService>();
 builder.Services.AddScoped<AnexoService>();
 builder.Services.AddScoped<IAnexoArquivoService, AnexoArquivoService>();

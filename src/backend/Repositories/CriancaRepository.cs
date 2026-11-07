@@ -70,6 +70,14 @@ public sealed class CriancaRepository : ICriancaRepository
     await _context.Criancas.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
     }
 
+    public async Task AdicionarCrescimentoAsync(string criancaId, RegistroCrescimento registro, CancellationToken cancellationToken)
+    {
+        var filter = Builders<Crianca>.Filter.Eq(c => c.Id, criancaId);
+        var update = Builders<Crianca>.Update.Push(c => c.Crescimento, registro);
+
+        await _context.Criancas.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken)
     {
         var projecao = Builders<Crianca>.Projection

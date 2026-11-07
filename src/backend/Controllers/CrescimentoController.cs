@@ -1,4 +1,6 @@
+using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.DTOs;
+using ImuniKids.Backend.Security;
 using ImuniKids.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,13 +13,15 @@ namespace ImuniKids.Backend.Controllers;
 public sealed class CrescimentoController : ControllerBase
 {
     private readonly CrescimentoService _service;
+    private readonly RegistroCrescimentoService _registroService;
 
-    public CrescimentoController(CrescimentoService service)
+    public CrescimentoController(CrescimentoService service, RegistroCrescimentoService registroService)
     {
         _service = service;
+        _registroService = registroService;
     }
 
-    /// <summary>Endpoint 7 (RF-108): historico de crescimento, do mais recente ao mais antigo.</summary>
+    /// historico de crescimento, do mais recente ao mais antigo
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<CrescimentoItemResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -63,5 +67,49 @@ public sealed class CrescimentoController : ControllerBase
                 message = "Voce nao possui permissao para acessar os dados desta crianca."
             })
         };
+    }
+
+    /// Endpoint 6 (RF-107): registro de crescimento pelo profissional, em cada consulta
+    [HttpPost]
+    [Authorize(Roles = "profissional")]
+    [ProducesResponseType(typeof(CrescimentoItemResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Registrar(
+        string criancaId,
+        [FromBody] RegistrarCrescimentoRequest request,
+        CancellationToken cancellationToken)
+    {
+        var usuarioId = User.ObterUsuarioId();
+        var tipoUsuario = User.ObterTipoUsuario();
+        if (usuarioId is null || tipoUsuario is null)
+        {
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
+        }
+
+        var resultado = await _registroService.RegistrarAsync(
+            criancaId,
+            usuarioId,
+            tipoUsuario,
+            request,
+            cancellationToken);
+
+        if (resultado.Status != StatusAcessoCrianca.Permitido)
+        {
+            return RespostasAcessoCrianca.Negar(this, resultado.Status);
+        }
+
+        if (resultado.DadosForamInvalidos)
+        {
+            return BadRequest(new
+            {
+                errorCode = "DADOS_INVALIDOS",
+                message = resultado.MensagemDeErro
+            });
+        }
+
+        return StatusCode(StatusCodes.Status201Created, resultado.Registro);
     }
 }

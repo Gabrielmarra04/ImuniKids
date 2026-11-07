@@ -69,6 +69,10 @@ file sealed class CriancaRepositoryFakeLocal : ICriancaRepository
     public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken) =>
         Task.FromResult(crianca);
 
+    public Task AdicionarCrescimentoAsync(
+        string criancaId, RegistroCrescimento registro, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
     public Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken) =>
         Task.CompletedTask;
 

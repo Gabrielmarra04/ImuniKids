@@ -18,6 +18,8 @@ public interface ICriancaRepository
 
     Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken);
 
+    Task AdicionarCrescimentoAsync(string criancaId, RegistroCrescimento registro, CancellationToken cancellationToken);
+
     /// Criancas vinculadas ao responsavel, somente com nome, responsaveis e autorizacoes de acesso.
     Task<IReadOnlyList<Crianca>> ListarPorResponsavelAsync(string responsavelId, CancellationToken cancellationToken);
 
