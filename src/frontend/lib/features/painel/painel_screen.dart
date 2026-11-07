@@ -15,6 +15,7 @@ import '../../core/widgets/status_autorizacao_badge.dart';
 import '../acesso_crianca/acesso_crianca_screen.dart';
 import '../crianca/dados_crianca_screen.dart';
 import '../login/encerrar_sessao.dart';
+import '../campanha/alertas_campanha_screen.dart';
 
 /// Painel inicial do profissional de saúde.
 class PainelScreen extends StatefulWidget {
@@ -164,6 +165,14 @@ class _PainelScreenState extends State<PainelScreen> {
     );
     if (mounted) await _carregar();
   }
+  
+  void _abrirAlertas(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AlertasCampanhaScreen(login: widget.login),
+      ),
+    );
+  }
 
   Future<void> _sair() async {
     _pararTimers();
@@ -209,6 +218,23 @@ class _PainelScreenState extends State<PainelScreen> {
           ImuniCard(
             titulo: 'Solicitações de acesso',
             child: _solicitacoesDeAcesso(),
+          ),
+          ImuniCard(
+            titulo: 'Alertas de campanha',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 12,
+              children: [
+                const Text(
+                  'Envie alertas de campanhas de vacinação para os responsáveis das crianças elegíveis.',
+                ),
+                FilledButton.icon(
+                  onPressed: () => _abrirAlertas(context),
+                  icon: const Icon(Icons.campaign_outlined),
+                  label: const Text('Gerar alerta de campanha'),
+                ),
+              ],
+            ),
           ),
           const ImuniCard(
             titulo: 'Em construção',
