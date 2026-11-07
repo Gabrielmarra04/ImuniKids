@@ -304,6 +304,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/v1/profissional/autorizacao` | Situação do acesso do profissional a cada criança já solicitada, com filtro por status (RF-111, Endpoint 15) | Sim (`profissional`) | Gabriel Yuri |
 |`POST`| `/api/v1/campanha/alerta` | Cria alertas personalizados para campanhas de vacinas - RF-110 | Sim | Nathaliene Cristina|
 | `GET` | `/api/v1/crianca/{criancaId}/crescimento` | Histórico de crescimento da criança (peso, altura, perímetro cefálico, IMC e idade em meses) - RF-108 | Sim | João Vitor (`joaomacedo02`) |
+| `POST` | `/api/v1/crianca/{criancaId}/crescimento` | Registro de crescimento da criança em cada consulta (peso, altura e perímetro cefálico) - RF-107 | Sim (`profissional`, com autorização do responsável) | João Vitor (`joaomacedo02`) |
 
 ---
 
@@ -720,6 +721,47 @@ Exemplo (`403 Forbidden` - autorização expirada):
   - `401 Unauthorized`: token ausente ou inválido
   - `403 Forbidden`: `ACESSO_NEGADO` (responsável não vinculado), `AUTORIZACAO_NAO_CONCEDIDA` ou `AUTORIZACAO_EXPIRADA` (profissional)
   - `404 Not Found`: `{ "errorCode": "CRIANCA_NAO_ENCONTRADA", ... }`
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/crescimento` (Registro de Crescimento - RF-107)
+- **Verbo**: `POST`
+- **Perfil autorizado**: profissional de saúde com autorização de acesso aprovada e dentro do prazo (RF-111). O responsável não registra medidas.
+- **Parâmetro de Rota**: `criancaId` (identificador da criança)
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json`
+- **Payload de Entrada (JSON)**:
+```json
+{
+  "dataConsulta": "2026-09-02",
+  "peso": 12.4,
+  "altura": 87.5,
+  "perimetroCefalico": 47.4
+}
+```
+Regras: todos os campos são obrigatórios; peso entre 0,3 e 200 kg; altura entre 20 e 220 cm; perímetro cefálico entre 15 e 70 cm; a data da consulta não pode ser futura nem anterior ao nascimento da criança. O profissional é obtido do JWT, nunca do corpo da requisição.
+
+- **Payload de Resposta de Sucesso (`201 Created`)**: o registro gravado, no mesmo formato do histórico (`idadeMeses` e `imc` calculados pela API).
+```json
+{
+  "id": "crescimentoId",
+  "dataConsulta": "2026-09-02",
+  "idadeMeses": 27,
+  "peso": 12.4,
+  "altura": 87.5,
+  "perimetroCefalico": 47.4,
+  "imc": 16.2
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Data da consulta futura ou anterior ao nascimento da criança |
+| `400` | — | Campo ausente ou fora dos limites (resposta padrão de validação, com os campos inválidos) |
+| `401` | `TOKEN_AUSENTE` / `TOKEN_INVALIDO` / `TOKEN_EXPIRADO` | Token ausente, inválido ou vencido |
+| `403` | — | Token de responsável (somente o profissional registra) |
+| `403` | `ACESSO_NEGADO` / `AUTORIZACAO_NAO_CONCEDIDA` / `AUTORIZACAO_EXPIRADA` | Profissional sem autorização válida para a criança |
+| `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou identificador em formato inválido |
+
 
 #### Endpoint: `/api/v1/auth/responsavel/recuperar-senha` (Recuperação de senha do responsável - RF-118)
 - **Verbo**: `POST`
