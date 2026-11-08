@@ -396,7 +396,13 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/alertas_campanha_screen_test.dart](../src/frontend/test/alertas_campanha_screen_test.dart) |   5    |
 | [test/indicadores_painel_test.dart](../src/frontend/test/indicadores_painel_test.dart)     |   8    |
 | [test/registro_vacinacao_screen_test.dart](../src/frontend/test/registro_vacinacao_screen_test.dart) |   6    |
-| **Total**                                                                                  | **106** |
+| [test/marcos_desenvolvimento_models_test.dart](../src/frontend/test/marcos_desenvolvimento_models_test.dart) |   4    |
+| [test/marcos_desenvolvimento_api_test.dart](../src/frontend/test/marcos_desenvolvimento_api_test.dart) |   5    |
+| [test/marcos_desenvolvimento_screen_test.dart](../src/frontend/test/marcos_desenvolvimento_screen_test.dart) |   5    |
+| [test/anexos_models_test.dart](../src/frontend/test/anexos_models_test.dart) |   2    |
+| [test/anexos_api_test.dart](../src/frontend/test/anexos_api_test.dart) |   3    |
+| [test/anexos_screen_test.dart](../src/frontend/test/anexos_screen_test.dart) |   1    |
+| **Total**                                                                                  | **126** |
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -426,8 +432,10 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | **Tela de alertas de campanha (RF-110)**     | Unitário (widget)            | Renderiza o formulário (Campanha/Vacina, Faixa etária, Canal, Mensagem, botões Enviar/Retornar); mostra os rótulos de canal "App + E-mail", "Somente E-mail" e "Somente app"; a validação barra campanha com menos de 3 e mensagem com menos de 10 caracteres sem chamar a API; envio com sucesso mostra o _toast_ "Alerta enviado"; erro da API exibe a mensagem na tela | ✔️ Passou |
 | **Indicador do painel (RF-113)** | Unitário + widget | Sem solicitações o número é 0; conta a criança com acesso aprovado hoje, inclusive quando a liberação já venceu; a mesma criança duas vezes conta uma só; pedido pendente, negado e acesso aprovado ontem não contam; o quadro mostra o número e o título "Crianças atendidas hoje" | ✔️ Passou |
 | **Tela de registro de vacinação (RF-103 e RF-105)** | Unitário (widget) | Mostra a criança, o nascimento e a dose em atraso do calendário, e pede o histórico com o token; sem a data de nascimento avisa que não dá para calcular as próximas doses; tocar na dose em atraso e informar o lote envia o `POST` com vacina, data, lote e dose certos, mostra "Vacina registrada com sucesso." e a dose passa a "Aplicada"; salvar sem vacina e dose ou sem lote avisa e não chama a API; erro ao carregar oferece "Tentar novamente" e recarrega | ✔️ Passou |
+| **Tela de anexos (RF-112)** | Unitário (Models, API e widget) | Converte os dados JSON dos anexos para o modelo; identifica arquivos PDF e imagens e formata seus tamanhos; valida a listagem, o download e a exclusão de anexos com envio do token de autorização; verifica a renderização da tela, que permite ao profissional consultar os documentos da criança, enviar novos arquivos, visualizar imagens e PDFs, baixar documentos, editar descrições e excluir anexos. | ✔️ Passou |
+| **Tela de marcos de desenvolvimento da criança (RF-109)** | Unitário (Models, API e widget) | Verifica a funcionalidade da tela, que permite ao profissional registrar avaliações do desenvolvimento infantil, selecionar a faixa etária, informar a data da avaliação, cadastrar os marcos de desenvolvimento observados, indicar quais foram atingidos e adicionar observações. Também permite consultar o histórico de avaliações registradas, editar informações e excluir avaliações. Os testes validam a conversão e serialização dos modelos JSON, as operações de listagem, cadastro, atualização e exclusão pela API, o envio do token de autorização e o tratamento de erros HTTP, além da renderização da interface e do comportamento diante de uma sessão expirada. | ✔️ Passou |
 
-**Resultado: 32 testes, todos passando** (`flutter test` → `All tests passed!`).
+**Resultado: 126 testes, todos passando** (`flutter test` → `All tests passed!`).
 
 ---
 
@@ -437,9 +445,15 @@ _(Esta seção atende diretamente à rubrica **H35c**)_
 
 ## 5.1. Conteinerização da Aplicação Web
 
-[Descreva se o projeto conta com dockerização para servir a interface Web. Por exemplo, uso de imagens multi-stage contendo a etapa de geração de build node e a etapa final rodando um proxy reverso estático como o Nginx para melhor performance.]
+A interface Web do ImuniKids, desenvolvida em Flutter Web, é compilada durante o processo de build da aplicação utilizando Docker. Os arquivos estáticos gerados pela compilação são incorporados ao diretório wwwroot do backend ASP.NET Core 8, que fica responsável por disponibilizar a interface Web aos usuários.
 
-- **Caminho do Dockerfile do Frontend Web**: `[src/frontend/Dockerfile](src/frontend/Dockerfile)`
+A conteinerização da interface não utiliza um Dockerfile independente para o frontend nem um servidor Nginx dedicado. O processo de build e disponibilização está integrado à estrutura de conteinerização do backend.
+
+- Tecnologia do Frontend Web: Flutter Web.
+- Estratégia de compilação: Build multi-stage.
+- Dockerfile responsável pelo processo: `[src/backend/Dockerfile)`.
+- Diretório de disponibilização dos arquivos Web: wwwroot.
+- Servidor responsável pela disponibilização: ASP.NET Core 8.
 
 ---
 
