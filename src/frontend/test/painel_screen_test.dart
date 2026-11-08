@@ -105,6 +105,9 @@ void main() {
     expect(find.text('6–7 de 7'), findsOneWidget);
 
     // Trocar o filtro volta para a primeira página; com 6 negadas ainda há 2 páginas.
+    // A barra de abas fica no topo do card, fora da área visível após a rolagem.
+    await tester.ensureVisible(find.text('Negado (6)'));
+    await tester.pump();
     await tester.tap(find.text('Negado (6)'));
     await tester.pump();
 
@@ -112,6 +115,8 @@ void main() {
     expect(find.text('Página 1 de 2'), findsOneWidget);
 
     // Com até 5 itens não há paginação.
+    await tester.ensureVisible(find.text('Aprovado (1)'));
+    await tester.pump();
     await tester.tap(find.text('Aprovado (1)'));
     await tester.pump();
 

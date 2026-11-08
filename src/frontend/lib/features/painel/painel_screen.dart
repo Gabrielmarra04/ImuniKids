@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
@@ -41,8 +42,6 @@ class _PainelScreenState extends State<PainelScreen> {
   bool _carregando = true;
   String? _erro;
   List<SolicitacaoDoProfissional> _solicitacoes = const [];
-
-  StatusAutorizacao? _filtro;
 
   static const int _porPagina = 5;
   int _pagina = 0;
@@ -282,10 +281,45 @@ class _PainelScreenState extends State<PainelScreen> {
       );
     }
 
-    final filtradas = _filtro == null
-        ? _solicitacoes
-        : _solicitacoes.where((s) => s.status == _filtro).toList();
+    final tema = FTheme.of(context);
+    final estiloDasAbas = tema.tabsStyle.copyWith(
+      // O tema da marca mapeia `muted` e `background` para o mesmo cinza; sem
+      // esta troca o indicador da aba selecionada ficaria invisível.
+      indicatorDecoration: DecorationDelta.shapeDelta(color: tema.colors.card),
+      // `mutedForeground` (#999995) não tem contraste suficiente sobre o
+      // fundo das abas (#EFEFEF); os rótulos usam a paleta da marca.
+      labelTextStyle: FVariants<FTabVariantConstraint, FTabVariant, TextStyle, TextStyleDelta>(
+        tema.tabsStyle.labelTextStyle.base.copyWith(color: ImuniColors.primary),
+        variants: {
+          [FTabVariant.selected]: tema.tabsStyle.labelTextStyle.base.copyWith(color: ImuniColors.primaryDark),
+        },
+      ),
+    );
 
+    return FTabs(
+      style: estiloDasAbas,
+      // Trocar de aba volta para a primeira página.
+      onPress: (_) => setState(() => _pagina = 0),
+      children: [
+        _aba('Todas', null),
+        for (final status in StatusAutorizacao.values)
+          _aba(StatusAutorizacaoBadge.rotulo(status), status),
+      ],
+    );
+  }
+
+  /// Aba de filtro: o rótulo leva a contagem e o conteúdo é a lista filtrada.
+  FTabEntry _aba(String rotulo, StatusAutorizacao? status) {
+    final filtradas = status == null
+        ? _solicitacoes
+        : _solicitacoes.where((s) => s.status == status).toList();
+    return FTabEntry(
+      label: Text('$rotulo (${filtradas.length})'),
+      child: _listaDeSolicitacoes(filtradas),
+    );
+  }
+
+  Widget _listaDeSolicitacoes(List<SolicitacaoDoProfissional> filtradas) {
     final paginas = (filtradas.length / _porPagina).ceil();
     final pagina = paginas == 0 ? 0 : _pagina.clamp(0, paginas - 1);
     final inicio = pagina * _porPagina;
@@ -295,19 +329,6 @@ class _PainelScreenState extends State<PainelScreen> {
       spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _opcaoDeFiltro(null, 'Todas', _solicitacoes.length),
-            for (final status in StatusAutorizacao.values)
-              _opcaoDeFiltro(
-                status,
-                StatusAutorizacaoBadge.rotulo(status),
-                _solicitacoes.where((s) => s.status == status).length,
-              ),
-          ],
-        ),
         if (filtradas.isEmpty)
           const Text('Nenhuma solicitação com este status.')
         else
@@ -347,20 +368,6 @@ class _PainelScreenState extends State<PainelScreen> {
       ],
     );
   }
-
-  Widget _opcaoDeFiltro(
-    StatusAutorizacao? status,
-    String rotulo,
-    int quantidade,
-  ) => ChoiceChip(
-    label: Text('$rotulo ($quantidade)'),
-    selected: _filtro == status,
-    // Trocar o filtro volta para a primeira página.
-    onSelected: (_) => setState(() {
-      _filtro = status;
-      _pagina = 0;
-    }),
-  );
 
   Widget _linha(SolicitacaoDoProfissional solicitacao) {
     final liberado = solicitacao.status == StatusAutorizacao.aprovado;
