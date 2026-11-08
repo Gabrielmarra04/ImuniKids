@@ -56,6 +56,7 @@ O front-end web do ImuniKids é o **portal do profissional de saúde** (UBS/CNES
 | RF-108    | Evolução do crescimento (peso, altura, IMC e perímetro cefálico) com gráfico e tabela |
 | RF-107    | Registro de peso, altura e perímetro cefálico em cada consulta, pelo profissional  |
 | RF-109    | Consulta, registro, edição e exclusão de avaliações de marcos de desenvolvimento   |
+| RF-110    | Criação de alertas personalizados de campanhas de vacinação enviados aos responsáveis |
 | RF-112    | Envio, visualização, download, edição e exclusão de anexos (PDF, JPG e PNG)        |
 
 **Tecnologia:** **Flutter Web** (Dart, SDK 3.13 / Flutter 3.47) com a biblioteca de componentes **Forui** — a mesma do aplicativo mobile, para os dois clientes terem a mesma linguagem visual. A comunicação com o backend usa o pacote `http`.
