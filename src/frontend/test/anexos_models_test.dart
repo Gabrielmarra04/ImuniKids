@@ -1,6 +1,6 @@
 ﻿import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/features/anexos/anexos_models.dart';
+import 'package:imunikids_web/features/anexos/anexos_models.dart';
 
 void main() {
   group('AnexoModel', () {
@@ -70,4 +70,3 @@ void main() {
     });
   });
 }
-
