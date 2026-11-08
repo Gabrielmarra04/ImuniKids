@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:imunikids_web/core/api/autorizacao_api.dart';
+import 'package:imunikids_web/core/config/brand_colors.dart';
 import 'package:imunikids_web/core/models/profissional_models.dart';
 import 'package:imunikids_web/features/crianca/dados_crianca_screen.dart';
 import 'package:imunikids_web/features/painel/painel_screen.dart';
@@ -61,6 +62,14 @@ void main() {
     expect(find.text('Solicitações de acesso'), findsOneWidget);
     // O card "Em construção" não faz mais parte do painel.
     expect(find.text('Em construção'), findsNothing);
+
+    // O rótulo do botão de alertas fica branco (primaryForeground) sobre a marca.
+    final rotuloDoBotao = tester.element(find.text('Gerar alerta de campanha'));
+    expect(
+      DefaultTextStyle.of(rotuloDoBotao).style.color,
+      ImuniColors.primaryForeground,
+    );
+
     for (final nome in ['Helena', 'Pedro', 'Laura', 'Davi']) {
       expect(find.text(nome), findsOneWidget);
     }

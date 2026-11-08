@@ -228,6 +228,12 @@ class _PainelScreenState extends State<PainelScreen> {
                   'Envie alertas de campanhas de vacinação para os responsáveis das crianças elegíveis.',
                 ),
                 FilledButton.icon(
+                  // O mapeamento Forui -> Material usa a cor do botão secundário
+                  // como foreground do FilledButton; fixa o texto/ícone em branco
+                  // (primaryForeground) sobre o fundo da marca.
+                  style: FilledButton.styleFrom(
+                    foregroundColor: ImuniColors.primaryForeground,
+                  ),
                   onPressed: () => _abrirAlertas(context),
                   icon: const Icon(Icons.campaign_outlined),
                   label: const Text('Gerar alerta de campanha'),
