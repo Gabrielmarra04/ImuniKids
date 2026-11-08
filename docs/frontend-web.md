@@ -395,7 +395,8 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/campanha_api_test.dart](../src/frontend/test/campanha_api_test.dart)                 |   5    |
 | [test/alertas_campanha_screen_test.dart](../src/frontend/test/alertas_campanha_screen_test.dart) |   5    |
 | [test/indicadores_painel_test.dart](../src/frontend/test/indicadores_painel_test.dart)     |   8    |
-| **Total**                                                                                  | **100** |
+| [test/registro_vacinacao_screen_test.dart](../src/frontend/test/registro_vacinacao_screen_test.dart) |   6    |
+| **Total**                                                                                  | **106** |
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -424,6 +425,7 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | **API — alerta de campanha (RF-110)**        | Unitário                     | `POST /api/v1/campanha/alerta` com `Authorization: Bearer` e corpo (`campanhaVacina`, `faixaEtariaAlvo`, `dataEnvio` em UTC ISO, `canal` como inteiro, `mensagem`); 201 desserializa o alerta criado; canal E-mail devolve `responsaveisNotificadosCount = 0`; 400 `DADOS_INVALIDOS`, 401 `TOKEN_EXPIRADO` e 403 lançam `ApiException` | ✔️ Passou |
 | **Tela de alertas de campanha (RF-110)**     | Unitário (widget)            | Renderiza o formulário (Campanha/Vacina, Faixa etária, Canal, Mensagem, botões Enviar/Retornar); mostra os rótulos de canal "App + E-mail", "Somente E-mail" e "Somente app"; a validação barra campanha com menos de 3 e mensagem com menos de 10 caracteres sem chamar a API; envio com sucesso mostra o _toast_ "Alerta enviado"; erro da API exibe a mensagem na tela | ✔️ Passou |
 | **Indicador do painel (RF-113)** | Unitário + widget | Sem solicitações o número é 0; conta a criança com acesso aprovado hoje, inclusive quando a liberação já venceu; a mesma criança duas vezes conta uma só; pedido pendente, negado e acesso aprovado ontem não contam; o quadro mostra o número e o título "Crianças atendidas hoje" | ✔️ Passou |
+| **Tela de registro de vacinação (RF-103 e RF-105)** | Unitário (widget) | Mostra a criança, o nascimento e a dose em atraso do calendário, e pede o histórico com o token; sem a data de nascimento avisa que não dá para calcular as próximas doses; tocar na dose em atraso e informar o lote envia o `POST` com vacina, data, lote e dose certos, mostra "Vacina registrada com sucesso." e a dose passa a "Aplicada"; salvar sem vacina e dose ou sem lote avisa e não chama a API; erro ao carregar oferece "Tentar novamente" e recarrega | ✔️ Passou |
 
 **Resultado: 32 testes, todos passando** (`flutter test` → `All tests passed!`).
 
