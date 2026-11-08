@@ -20,6 +20,11 @@ String _item(String nome, String status, {DateTime? dataExpiracao}) {
 }
 
 Future<void> _abrir(WidgetTester tester, MockClient client) async {
+  // Tela de teste mais alta: o card "Resumo de hoje" empurra a lista para baixo.
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     MaterialApp(
       supportedLocales: FLocalizations.supportedLocales,
@@ -103,7 +108,7 @@ void main() {
     expect(find.text('Página 1 de 2'), findsOneWidget);
     expect(find.text('1–5 de 7'), findsOneWidget);
 
-    // Os controles ficam abaixo da área visível da tela de teste (800 x 600).
+    // Os controles podem ficar abaixo da área visível da tela de teste.
     await tester.ensureVisible(find.byTooltip('Próxima página'));
     await tester.pump();
     await tester.tap(find.byTooltip('Próxima página'));
