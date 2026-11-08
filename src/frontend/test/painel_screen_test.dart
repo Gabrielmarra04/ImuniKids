@@ -59,6 +59,8 @@ void main() {
     await _abrir(tester, client);
 
     expect(find.text('Solicitações de acesso'), findsOneWidget);
+    // O card "Em construção" não faz mais parte do painel.
+    expect(find.text('Em construção'), findsNothing);
     for (final nome in ['Helena', 'Pedro', 'Laura', 'Davi']) {
       expect(find.text(nome), findsOneWidget);
     }

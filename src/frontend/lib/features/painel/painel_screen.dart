@@ -235,12 +235,6 @@ class _PainelScreenState extends State<PainelScreen> {
               ],
             ),
           ),
-          const ImuniCard(
-            titulo: 'Em construção',
-            child: Text(
-              'As funcionalidades de acompanhamento serão adicionadas nas próximas etapas.',
-            ),
-          ),
         ],
       ),
     );
