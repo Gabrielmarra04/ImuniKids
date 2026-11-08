@@ -435,7 +435,7 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | **Tela de anexos (RF-112)** | Unitário (Models, API e widget) | Converte os dados JSON dos anexos para o modelo; identifica arquivos PDF e imagens e formata seus tamanhos; valida a listagem, o download e a exclusão de anexos com envio do token de autorização; verifica a renderização da tela, que permite ao profissional consultar os documentos da criança, enviar novos arquivos, visualizar imagens e PDFs, baixar documentos, editar descrições e excluir anexos. | ✔️ Passou |
 | **Tela de marcos de desenvolvimento da criança (RF-109)** | Unitário (Models, API e widget) | Verifica a funcionalidade da tela, que permite ao profissional registrar avaliações do desenvolvimento infantil, selecionar a faixa etária, informar a data da avaliação, cadastrar os marcos de desenvolvimento observados, indicar quais foram atingidos e adicionar observações. Também permite consultar o histórico de avaliações registradas, editar informações e excluir avaliações. Os testes validam a conversão e serialização dos modelos JSON, as operações de listagem, cadastro, atualização e exclusão pela API, o envio do token de autorização e o tratamento de erros HTTP, além da renderização da interface e do comportamento diante de uma sessão expirada. | ✔️ Passou |
 
-**Resultado: 126 testes, todos passando** (`flutter test` → `All tests passed!`).
+**Resultado: 132 testes, todos passando** (`flutter test` → `All tests passed!`).
 
 ---
 
