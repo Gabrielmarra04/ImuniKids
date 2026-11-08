@@ -17,6 +17,7 @@ import '../acesso_crianca/acesso_crianca_screen.dart';
 import '../crianca/dados_crianca_screen.dart';
 import '../login/encerrar_sessao.dart';
 import '../campanha/alertas_campanha_screen.dart';
+import 'indicadores_painel.dart';
 
 /// Painel inicial do profissional de saúde.
 class PainelScreen extends StatefulWidget {
@@ -183,6 +184,55 @@ class _PainelScreenState extends State<PainelScreen> {
     final claims = ClaimsProfissional.fromToken(widget.login.token);
     final expiracao = widget.login.expiraEm.toLocal();
 
+    final dadosDoProfissional = Column(
+      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (claims?.estabelecimento != null)
+          Text(
+            [
+              claims!.estabelecimento,
+              if (claims.cnes != null) 'CNES ${claims.cnes}',
+            ].join(' · '),
+          ),
+        if (claims?.cns != null) Text('CNS ${claims!.cns}'),
+        Text(
+          'Sessão válida até '
+          '${expiracao.hour.toString().padLeft(2, '0')}:${expiracao.minute.toString().padLeft(2, '0')}.',
+        ),
+      ],
+    );
+
+    // O indicador só aparece depois que as solicitações carregaram sem erro.
+    final Widget? indicador = (!_carregando && _erro == null)
+        ? IndicadoresPainel(indicadores: calcularIndicadores(_solicitacoes))
+        : null;
+
+    final boasVindas = ImuniCard(
+      titulo: 'Bem-vindo${claims?.nome != null ? ', ${claims!.nome}' : ''}',
+      child: LayoutBuilder(
+        builder: (context, restricoes) {
+          if (indicador == null) return dadosDoProfissional;
+          // Em telas estreitas o indicador desce para baixo dos dados.
+          if (restricoes.maxWidth < 700) {
+            return Column(
+              spacing: 16,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [dadosDoProfissional, indicador],
+            );
+          }
+          return Row(
+            spacing: 16,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: dadosDoProfissional),
+              indicador,
+            ],
+          );
+        },
+      ),
+    );
+
     return LayoutBase(
       nomeUsuario: claims?.nome ?? 'Profissional',
       aoBuscar: _buscar,
@@ -192,28 +242,7 @@ class _PainelScreenState extends State<PainelScreen> {
         spacing: 12,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ImuniCard(
-            titulo:
-                'Bem-vindo${claims?.nome != null ? ', ${claims!.nome}' : ''}',
-            child: Column(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (claims?.estabelecimento != null)
-                  Text(
-                    [
-                      claims!.estabelecimento,
-                      if (claims.cnes != null) 'CNES ${claims.cnes}',
-                    ].join(' · '),
-                  ),
-                if (claims?.cns != null) Text('CNS ${claims!.cns}'),
-                Text(
-                  'Sessão válida até '
-                  '${expiracao.hour.toString().padLeft(2, '0')}:${expiracao.minute.toString().padLeft(2, '0')}.',
-                ),
-              ],
-            ),
-          ),
+          boasVindas,
           ImuniCard(
             titulo: 'Solicitações de acesso',
             child: _solicitacoesDeAcesso(),
