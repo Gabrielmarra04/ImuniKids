@@ -216,7 +216,16 @@ flowchart LR
 
 
 
-- **Página 10: Calendário vacinal e registro de vacina (camada de serviço)**: já estão prontos, com testes, o calendário nacional de vacinação da criança (`lib/core/config/calendario_vacinal.dart`), o cálculo da situação de cada dose — aplicada, atrasada ou pendente — e da **próxima dose** a partir da data de nascimento e do histórico (`lib/features/vacinacao/situacao_calendario.dart`), e o método `VacinacaoApi.registrar` (`POST /api/v1/crianca/{criancaId}/vacinacao`, RF-103). 
+- **Página 10: Calendário vacinal e registro de vacina (camada de serviço)**: já estão prontos, com testes, o calendário nacional de vacinação da criança (`lib/core/config/calendario_vacinal.dart`), o cálculo da situação de cada dose — aplicada, atrasada ou pendente — e da **próxima dose** a partir da data de nascimento e do histórico (`lib/features/vacinacao/situacao_calendario.dart`), e o método `VacinacaoApi.registrar` (`POST /api/v1/crianca/{criancaId}/vacinacao`, RF-103).
+
+
+- **Página 11: Alertas de campanha de vacinação (RF-110)**: `lib/features/campanha/alertas_campanha_screen.dart`, aberta pelo cartão **Alertas de campanha** no painel inicial. Permite ao profissional criar um alerta personalizado de campanha de vacinação e enviá-lo aos responsáveis das crianças elegíveis. O formulário **Gerar alerta de campanha de vacinação** tem os campos **Campanha / Vacina** (mínimo de 3 caracteres), **Faixa etária alvo** (`DropdownButtonFormField` com as opções Todas as idades, 0 a 2, 2 a 5, 5 a 10 e 10 a 15 anos), **Data de envio** (calendário que não aceita data passada), **Unidade(s)** (campo só de leitura, preenchido com o estabelecimento das claims do JWT), **Canal** (seletor com três opções: "App + E-mail", "Somente E-mail" e "Somente app") e **Mensagem** (mínimo de 10 caracteres). Na submissão, o formulário é validado e chama `POST /api/v1/campanha/alerta` (classe `CampanhaApi`), enviando o canal como inteiro (0, 1 ou 2). Em caso de sucesso, um _toast_ confirma o envio informando quantos responsáveis foram notificados e a tela volta ao painel; um erro do backend aparece na própria tela e um `401` encerra a sessão. O estabelecimento e o CNES não vão no corpo — o backend os obtém do token, garantindo que o alerta é emitido pela unidade do profissional logado.
+
+<img width="2519" height="875" alt="Image" src="https://github.com/user-attachments/assets/f8128316-520c-4f22-9977-378ebf350f30" />
+<img width="2259" height="846" alt="Image" src="https://github.com/user-attachments/assets/806216f2-1b5c-4ea4-b43a-ab699d12dc8c" />
+<img width="2541" height="946" alt="Image" src="https://github.com/user-attachments/assets/57d8be2b-a217-41b6-9292-6dd013ba4cc0" />
+<img width="2243" height="741" alt="Image" src="https://github.com/user-attachments/assets/939d9477-ff65-4eea-b31c-7754d9d03434" />
+
 
 ## 2.2. Rotas e Estado de Autenticação
 
@@ -240,14 +249,6 @@ Ao sair, o botão de logout apaga o registro do navegador e devolve o usuário a
 | Liberação do responsável vence com a tela aberta | Um _timer_ local esconde os dados no horário exato, sem esperar a API |
 
 O **controle de quem vê o quê** é do backend: o portal só esconde a interface, mas cada rota de dados de saúde confere no servidor o JWT e a liberação do responsável. Mesmo que alguém altere o código no navegador, a API devolve `403`.
-
-
-- **Página 11: Alertas de campanha de vacinação (RF-110)**: `lib/features/campanha/alertas_campanha_screen.dart`, aberta pelo cartão **Alertas de campanha** no painel inicial. Permite ao profissional criar um alerta personalizado de campanha de vacinação e enviá-lo aos responsáveis das crianças elegíveis. O formulário **Gerar alerta de campanha de vacinação** tem os campos **Campanha / Vacina** (mínimo de 3 caracteres), **Faixa etária alvo** (`DropdownButtonFormField` com as opções Todas as idades, 0 a 2, 2 a 5, 5 a 10 e 10 a 15 anos), **Data de envio** (calendário que não aceita data passada), **Unidade(s)** (campo só de leitura, preenchido com o estabelecimento das claims do JWT), **Canal** (seletor com três opções: "App + E-mail", "Somente E-mail" e "Somente app") e **Mensagem** (mínimo de 10 caracteres). Na submissão, o formulário é validado e chama `POST /api/v1/campanha/alerta` (classe `CampanhaApi`), enviando o canal como inteiro (0, 1 ou 2). Em caso de sucesso, um _toast_ confirma o envio informando quantos responsáveis foram notificados e a tela volta ao painel; um erro do backend aparece na própria tela e um `401` encerra a sessão. O estabelecimento e o CNES não vão no corpo — o backend os obtém do token, garantindo que o alerta é emitido pela unidade do profissional logado.
-
-<img width="2519" height="875" alt="Image" src="https://github.com/user-attachments/assets/f8128316-520c-4f22-9977-378ebf350f30" />
-<img width="2259" height="846" alt="Image" src="https://github.com/user-attachments/assets/806216f2-1b5c-4ea4-b43a-ab699d12dc8c" />
-<img width="2541" height="946" alt="Image" src="https://github.com/user-attachments/assets/57d8be2b-a217-41b6-9292-6dd013ba4cc0" />
-<img width="2243" height="741" alt="Image" src="https://github.com/user-attachments/assets/939d9477-ff65-4eea-b31c-7754d9d03434" />
 
 ---
 
@@ -287,6 +288,8 @@ A URL base e os caminhos das rotas ficam em `lib/core/config/api_config.dart`. C
 | `CrescimentoApi` (`crescimento_api.dart`)   | `GET /crianca/{criancaId}/crescimento` (RF-108), convertido em `List<CrescimentoItem>` e ordenado pela data da consulta                                            | `Authorization: Bearer <token>` + liberação RF-111                                                          |
 | `MarcosDesenvolvimentoApi` (`features/marcos_desenvolvimento/marcos_desenvolvimento_api.dart`) | `GET` e `POST /crianca/{criancaId}/marcos-desenvolvimento`; `PATCH` e `DELETE .../{marcoId}` (RF-109)                              | `Authorization: Bearer <token>` + liberação RF-111                                                          |
 | `AnexosApi` (`features/anexos/anexos_api.dart`) | `GET` e `POST` (`multipart/form-data`) `/crianca/{criancaId}/anexos`; `GET .../{anexoId}/download` (bytes do arquivo); `PATCH` e `DELETE .../{anexoId}` (RF-112) | `Authorization: Bearer <token>` + liberação RF-111                                                          |
+| `CampanhaApi` (`features/campanha/campanha_api.dart`) | `POST /api/v1/campanha/alerta` (RF-110): cria um alerta de campanha de vacinação para os responsáveis das crianças elegíveis pela faixa etária e canal escolhidos. Envia `campanhaVacina`, `faixaEtariaAlvo`, `dataEnvio` (UTC), `canal` (0 = App + E-mail, 1 = Somente E-mail, 2 = Somente app) e `mensagem`; converte a resposta em `AlertaCampanhaResponse` (`features/campanha/campanha_models.dart`) | `Authorization: Bearer <token>`; o backend exige o perfil de profissional e lê o CNES/estabelecimento das claims do JWT |
+
 
 **Cliente HTTP comum (`ApiClient`, `lib/core/api/api_client.dart`):** reúne o que todos os serviços repetem — monta a URL a partir do `ApiConfig.baseUrl`, coloca o `Authorization: Bearer` quando há token, envia o corpo em JSON, aplica _timeout_ de 30 s, devolve `null` em `204`, chama `aoSessaoExpirada` em `401` com token e converte o erro do backend em `ApiException(statusCode, errorCode, message)`. É usado pelo `registrar` da vacinação e é a base para migrar os serviços mais antigos.
 
@@ -374,7 +377,10 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/situacao_calendario_test.dart](../src/frontend/test/situacao_calendario_test.dart)   |   6    |
 | [test/crescimento_screen_test.dart](../src/frontend/test/crescimento_screen_test.dart)     |   9    |
 | [test/registrar_crescimento_card_test.dart](../src/frontend/test/registrar_crescimento_card_test.dart) |   10   |
-| **Total**                                                                                  | **82** |
+| [test/campanha_api_test.dart](../src/frontend/test/campanha_api_test.dart)                 |   5    |
+| [test/alertas_campanha_screen_test.dart](../src/frontend/test/alertas_campanha_screen_test.dart) |   5    |
+
+| **Total**                                                                                  | **92** |
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -400,8 +406,11 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | **Tela de dados da criança (painel → dados)** | Unitário (widget)           | Com acesso liberado mostra as vacinas e os atalhos de Crescimento, Marcos e Anexos; quando a liberação vence com a tela aberta, os dados ficam bloqueados; liberação já vencida abre bloqueada e não chama a API; `403` da API bloqueia os dados                                                                                                                                                                     |    ✔️ Passou    |
 | **Tela de crescimento (RF-108)**             | Unitário (widget)            | Envia o token e mostra cabeçalho, última medição e histórico; trocar o indicador muda o título do gráfico; sem medições mostra o aviso; `403` sem autorização mostra a mensagem do responsável; `404` criança não encontrada; falha de conexão mostra o aviso e "Tentar novamente" recarrega; o formulário de registro aparece para o profissional (mesmo sem medições) e não aparece para o responsável; registrar uma medida envia o `POST` e recarrega o histórico                                                                                                           |    ✔️ Passou    |
 | **Formulário de registro de medidas (RF-107)** | Unitário (widget) | Envia o `POST` com token e corpo certos, aceitando vírgula ou ponto; campos vazios ou fora dos limites mostram o aviso sem chamar a API; `403` (autorização expirada ou token de responsável), `400`, `404` e falha de conexão mostram a mensagem certa | ✔️ Passou |
+| **API — alerta de campanha (RF-110)**        | Unitário                     | `POST /api/v1/campanha/alerta` com `Authorization: Bearer` e corpo (`campanhaVacina`, `faixaEtariaAlvo`, `dataEnvio` em UTC ISO, `canal` como inteiro, `mensagem`); 201 desserializa o alerta criado; canal E-mail devolve `responsaveisNotificadosCount = 0`; 400 `DADOS_INVALIDOS`, 401 `TOKEN_EXPIRADO` e 403 lançam `ApiException` | ✔️ Passou |
+| **Tela de alertas de campanha (RF-110)**     | Unitário (widget)            | Renderiza o formulário (Campanha/Vacina, Faixa etária, Canal, Mensagem, botões Enviar/Retornar); mostra os rótulos de canal "App + E-mail", "Somente E-mail" e "Somente app"; a validação barra campanha com menos de 3 e mensagem com menos de 10 caracteres sem chamar a API; envio com sucesso mostra o _toast_ "Alerta enviado"; erro da API exibe a mensagem na tela | ✔️ Passou |
 
-**Resultado: 39 testes, todos passando** (`flutter test` → `All tests passed!`).
+
+**Resultado: 32 testes, todos passando** (`flutter test` → `All tests passed!`).
 
 ---
 
