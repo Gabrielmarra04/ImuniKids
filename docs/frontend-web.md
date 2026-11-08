@@ -386,7 +386,7 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/autorizacao_api_test.dart](../src/frontend/test/autorizacao_api_test.dart)           |   9    |
 | [test/acesso_crianca_screen_test.dart](../src/frontend/test/acesso_crianca_screen_test.dart) |   6    |
 | [test/painel_screen_test.dart](../src/frontend/test/painel_screen_test.dart)               |   6    |
-| [test/dados_crianca_screen_test.dart](../src/frontend/test/dados_crianca_screen_test.dart) |   4    |
+| [test/dados_crianca_screen_test.dart](../src/frontend/test/dados_crianca_screen_test.dart) |   6    |
 | [test/vacinacao_api_test.dart](../src/frontend/test/vacinacao_api_test.dart)               |   8    |
 | [test/historico_vacinas_card_test.dart](../src/frontend/test/historico_vacinas_card_test.dart) |   5    |
 | [test/situacao_calendario_test.dart](../src/frontend/test/situacao_calendario_test.dart)   |   6    |
@@ -399,10 +399,11 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/marcos_desenvolvimento_models_test.dart](../src/frontend/test/marcos_desenvolvimento_models_test.dart) |   4    |
 | [test/marcos_desenvolvimento_api_test.dart](../src/frontend/test/marcos_desenvolvimento_api_test.dart) |   5    |
 | [test/marcos_desenvolvimento_screen_test.dart](../src/frontend/test/marcos_desenvolvimento_screen_test.dart) |   5    |
-| [test/anexos_models_test.dart](../src/frontend/test/anexos_models_test.dart) |   2    |
+| [test/anexos_models_test.dart](../src/frontend/test/anexos_models_test.dart) |   4    |
 | [test/anexos_api_test.dart](../src/frontend/test/anexos_api_test.dart) |   3    |
 | [test/anexos_screen_test.dart](../src/frontend/test/anexos_screen_test.dart) |   1    |
-| **Total**                                                                                  | **126** |
+| [test/layout_base_test.dart](../src/frontend/test/layout_base_test.dart) |   2    |
+| **Total**                                                                                  | **132** |
 
 ### Tabela de Cobertura de Testes Web:
 
