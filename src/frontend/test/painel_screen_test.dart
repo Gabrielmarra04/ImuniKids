@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:imunikids_web/core/api/autorizacao_api.dart';
+import 'package:imunikids_web/core/config/brand_colors.dart';
 import 'package:imunikids_web/core/models/profissional_models.dart';
 import 'package:imunikids_web/features/crianca/dados_crianca_screen.dart';
 import 'package:imunikids_web/features/painel/painel_screen.dart';
@@ -19,6 +20,11 @@ String _item(String nome, String status, {DateTime? dataExpiracao}) {
 }
 
 Future<void> _abrir(WidgetTester tester, MockClient client) async {
+  // Tela de teste mais alta: o card "Resumo de hoje" empurra a lista para baixo.
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
   await tester.pumpWidget(
     MaterialApp(
       supportedLocales: FLocalizations.supportedLocales,
@@ -59,6 +65,16 @@ void main() {
     await _abrir(tester, client);
 
     expect(find.text('Solicitações de acesso'), findsOneWidget);
+    // O card "Em construção" não faz mais parte do painel.
+    expect(find.text('Em construção'), findsNothing);
+
+    // O rótulo do botão de alertas fica branco (primaryForeground) sobre a marca.
+    final rotuloDoBotao = tester.element(find.text('Gerar alerta de campanha'));
+    expect(
+      DefaultTextStyle.of(rotuloDoBotao).style.color,
+      ImuniColors.primaryForeground,
+    );
+
     for (final nome in ['Helena', 'Pedro', 'Laura', 'Davi']) {
       expect(find.text(nome), findsOneWidget);
     }
@@ -92,7 +108,7 @@ void main() {
     expect(find.text('Página 1 de 2'), findsOneWidget);
     expect(find.text('1–5 de 7'), findsOneWidget);
 
-    // Os controles ficam abaixo da área visível da tela de teste (800 x 600).
+    // Os controles podem ficar abaixo da área visível da tela de teste.
     await tester.ensureVisible(find.byTooltip('Próxima página'));
     await tester.pump();
     await tester.tap(find.byTooltip('Próxima página'));
@@ -105,6 +121,9 @@ void main() {
     expect(find.text('6–7 de 7'), findsOneWidget);
 
     // Trocar o filtro volta para a primeira página; com 6 negadas ainda há 2 páginas.
+    // A barra de abas fica no topo do card, fora da área visível após a rolagem.
+    await tester.ensureVisible(find.text('Negado (6)'));
+    await tester.pump();
     await tester.tap(find.text('Negado (6)'));
     await tester.pump();
 
@@ -112,6 +131,8 @@ void main() {
     expect(find.text('Página 1 de 2'), findsOneWidget);
 
     // Com até 5 itens não há paginação.
+    await tester.ensureVisible(find.text('Aprovado (1)'));
+    await tester.pump();
     await tester.tap(find.text('Aprovado (1)'));
     await tester.pump();
 
