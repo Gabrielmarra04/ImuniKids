@@ -58,6 +58,9 @@ O front-end web do ImuniKids é o **portal do profissional de saúde** (UBS/CNES
 | RF-109    | Consulta, registro, edição e exclusão de avaliações de marcos de desenvolvimento   |
 | RF-110    | Criação de alertas personalizados de campanhas de vacinação enviados aos responsáveis |
 | RF-112    | Envio, visualização, download, edição e exclusão de anexos (PDF, JPG e PNG)        |
+| RF-103    | Registro de vacinação: o profissional escolhe a vacina e a dose, informa lote e data de aplicação e grava a dose |
+| RF-105    | Próxima dose calculada pelo calendário nacional, com as doses em atraso destacadas e preenchimento do formulário com um toque |
+| RF-113    | Resumo do dia no painel: quantas crianças tiveram o acesso liberado hoje |
 
 **Tecnologia:** **Flutter Web** (Dart, SDK 3.13 / Flutter 3.47) com a biblioteca de componentes **Forui** — a mesma do aplicativo mobile, para os dois clientes terem a mesma linguagem visual. A comunicação com o backend usa o pacote `http`.
 
@@ -162,6 +165,10 @@ flowchart LR
   | `expirado` | "Expirado" (cinza)                     | Quando o acesso terminou, ou que o responsável não respondeu no prazo |
 
   Botões no topo do cartão mostram quantas solicitações há em cada status ("Todas", "Aguardando resposta", "Aprovado", "Negado" e "Expirado") e filtram a lista. A lista mostra 5 solicitações por vez; acima disso aparecem os controles de página ("6–10 de 12", "Página 2 de 3", anterior e próxima), e trocar o filtro volta para a primeira página. A paginação é feita no navegador, porque as contagens por status precisam da lista inteira, que já é curta (uma linha por criança). Enquanto houver pedido pendente, a lista é consultada a cada 5 segundos; quando uma aprovação vence, a tela consulta de novo e a linha passa para "Expirado". Ao voltar da tela de busca, a lista é recarregada. Sem solicitações, o cartão explica como começar. A linha de uma criança com status **Aprovado** é clicável (com a dica "Abrir os dados de saúde de …") e abre a Página 6; nos outros status a linha não é clicável.
+
+  **Resumo de hoje (RF-113):** no cartão de boas-vindas, ao lado dos dados do profissional, o painel mostra o indicador **Crianças atendidas hoje**. O cálculo fica em `lib/features/painel/indicadores_painel.dart` (função `calcularIndicadores`) e usa a mesma lista de solicitações do cartão abaixo, sem chamada extra à API. Conta cada criança uma só vez, quando o responsável aprovou o acesso no dia de hoje, mesmo que a liberação já tenha vencido; pedidos pendentes, negados e de outros dias não entram. O indicador só aparece depois que a lista carrega sem erro e é recalculado sempre que a lista é recarregada. Em telas com menos de 700 px de largura útil, ele desce para baixo dos dados do profissional.
+
+<img width="900" alt="Painel com o indicador Crianças atendidas hoje no cartão de boas-vindas" src="img/painel-resumo.png" />
 <img width="1899" height="789" alt="pagina04" src="https://github.com/user-attachments/assets/e036cbec-a295-4a47-9535-138ad22e69a3" />
 <img width="1883" height="724" alt="image" src="https://github.com/user-attachments/assets/eb45ba03-ea4c-483a-a997-ab6859fc7102" />
 
@@ -217,8 +224,15 @@ flowchart LR
 
 
 
-- **Página 10: Calendário vacinal e registro de vacina (camada de serviço)**: já estão prontos, com testes, o calendário nacional de vacinação da criança (`lib/core/config/calendario_vacinal.dart`), o cálculo da situação de cada dose — aplicada, atrasada ou pendente — e da **próxima dose** a partir da data de nascimento e do histórico (`lib/features/vacinacao/situacao_calendario.dart`), e o método `VacinacaoApi.registrar` (`POST /api/v1/crianca/{criancaId}/vacinacao`, RF-103).
+- **Página 10: Registro de vacinação e próxima dose (RF-103 e RF-105)**: `lib/features/vacinacao/registro_vacinacao_screen.dart`. A tela abre pelo atalho **Registrar vacinação**, o quarto atalho do cartão **Dados de saúde** (depois de Anexos). Ela tem três partes, nesta ordem: o cartão com o nome da criança, o formulário de registro e o calendário vacinal logo abaixo, para o profissional preencher e conferir na mesma tela.
 
+  **Formulário (RF-103):** campos **Vacina**, **Dose**, **Data da aplicação** (não aceita data futura) e **Lote**. A **unidade** e o **profissional** aparecem só para conferência e não são enviados: o corpo da requisição leva apenas vacina, dose, data e lote. Antes de gravar, a tela exige vacina, dose, data e lote, bloqueia data futura e avisa quando aquela dose já foi aplicada na criança. **Registrar** chama `POST /api/v1/crianca/{criancaId}/vacinacao`; se der certo, aparece uma mensagem de sucesso e o calendário é atualizado. Um `403` (acesso não liberado ou vencido) mostra uma mensagem e volta para a tela anterior, e um `401` encerra a sessão e volta ao login.
+
+  **Calendário e próxima dose (RF-105):** o cartão do calendário usa o calendário nacional (`lib/core/config/calendario_vacinal.dart`) e o cálculo de `lib/features/vacinacao/situacao_calendario.dart`. Ele mostra as doses já **aplicadas**, as **em atraso** e só a **próxima dose** como "A vencer", em vez de listar o calendário inteiro. Tocar numa dose em atraso ou prevista preenche a vacina e a dose no formulário e leva a tela até ele.
+
+  **Data de nascimento:** o cálculo precisa dela e o histórico de vacinas não traz esse dado. A tela busca em `GET /api/v1/crianca/{criancaId}` (rota exclusiva de profissional com acesso aprovado, usada via `CriancaApi.obter`). Se a busca falhar, a tela continua útil: lista só as doses aplicadas e avisa "Não foi possível obter a data de nascimento, por isso não dá para calcular as próximas doses."
+
+<img width="900" alt="Tela de registro de vacinação com o formulário e o calendário vacinal" src="img/registro-vacinacao.png" />
 
 - **Página 11: Alertas de campanha de vacinação (RF-110)**: `lib/features/campanha/alertas_campanha_screen.dart`, aberta pelo cartão **Alertas de campanha** no painel inicial. Permite ao profissional criar um alerta personalizado de campanha de vacinação e enviá-lo aos responsáveis das crianças elegíveis. O formulário **Gerar alerta de campanha de vacinação** tem os campos **Campanha / Vacina** (mínimo de 3 caracteres), **Faixa etária alvo** (`DropdownButtonFormField` com as opções Todas as idades, 0 a 2, 2 a 5, 5 a 10 e 10 a 15 anos), **Data de envio** (calendário que não aceita data passada), **Unidade(s)** (campo só de leitura, preenchido com o estabelecimento das claims do JWT), **Canal** (seletor com três opções: "App + E-mail", "Somente E-mail" e "Somente app") e **Mensagem** (mínimo de 10 caracteres). Na submissão, o formulário é validado e chama `POST /api/v1/campanha/alerta` (classe `CampanhaApi`), enviando o canal como inteiro (0, 1 ou 2). Em caso de sucesso, um _toast_ confirma o envio informando quantos responsáveis foram notificados e a tela volta ao painel; um erro do backend aparece na própria tela e um `401` encerra a sessão. O estabelecimento e o CNES não vão no corpo o backend os obtém do token, garantindo que o alerta é emitido pela unidade do profissional logado.
 
@@ -380,8 +394,8 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | [test/registrar_crescimento_card_test.dart](../src/frontend/test/registrar_crescimento_card_test.dart) |   10   |
 | [test/campanha_api_test.dart](../src/frontend/test/campanha_api_test.dart)                 |   5    |
 | [test/alertas_campanha_screen_test.dart](../src/frontend/test/alertas_campanha_screen_test.dart) |   5    |
-
-| **Total**                                                                                  | **92** |
+| [test/indicadores_painel_test.dart](../src/frontend/test/indicadores_painel_test.dart)     |   8    |
+| **Total**                                                                                  | **100** |
 
 ### Tabela de Cobertura de Testes Web:
 
@@ -409,7 +423,7 @@ Os testes cobrem, para cada tela, os estados de carregando, vazio, erro e sucess
 | **Formulário de registro de medidas (RF-107)** | Unitário (widget) | Envia o `POST` com token e corpo certos, aceitando vírgula ou ponto; campos vazios ou fora dos limites mostram o aviso sem chamar a API; `403` (autorização expirada ou token de responsável), `400`, `404` e falha de conexão mostram a mensagem certa | ✔️ Passou |
 | **API — alerta de campanha (RF-110)**        | Unitário                     | `POST /api/v1/campanha/alerta` com `Authorization: Bearer` e corpo (`campanhaVacina`, `faixaEtariaAlvo`, `dataEnvio` em UTC ISO, `canal` como inteiro, `mensagem`); 201 desserializa o alerta criado; canal E-mail devolve `responsaveisNotificadosCount = 0`; 400 `DADOS_INVALIDOS`, 401 `TOKEN_EXPIRADO` e 403 lançam `ApiException` | ✔️ Passou |
 | **Tela de alertas de campanha (RF-110)**     | Unitário (widget)            | Renderiza o formulário (Campanha/Vacina, Faixa etária, Canal, Mensagem, botões Enviar/Retornar); mostra os rótulos de canal "App + E-mail", "Somente E-mail" e "Somente app"; a validação barra campanha com menos de 3 e mensagem com menos de 10 caracteres sem chamar a API; envio com sucesso mostra o _toast_ "Alerta enviado"; erro da API exibe a mensagem na tela | ✔️ Passou |
-
+| **Indicador do painel (RF-113)** | Unitário + widget | Sem solicitações o número é 0; conta a criança com acesso aprovado hoje, inclusive quando a liberação já venceu; a mesma criança duas vezes conta uma só; pedido pendente, negado e acesso aprovado ontem não contam; o quadro mostra o número e o título "Crianças atendidas hoje" | ✔️ Passou |
 
 **Resultado: 32 testes, todos passando** (`flutter test` → `All tests passed!`).
 
