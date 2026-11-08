@@ -34,11 +34,11 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 |      **H37b**      |  `T3.1`   |     `ATV3.1`      | Configuração do Projeto Web (Create React App, Vite, etc.)            | Melquizedeque S. Lobo   |    `zdekdev`    |   `✔️ Entregue`   | [Instalação/README](../src/frontend/README.md)                              |     [ ]     |
 |      **H37b**      |  `T3.2`   |     `ATV3.1`      | Estilização Global, Layout Base Responsivo e Temas (CSS)              | [Luiz Felipe]           | `felipeliquer`  |   `✔️ Entregue`   | [Seção 1.2](#12-estilização-global-e-layout-base)                           |     [ ]     |
 |      **H37b**      |  `T3.3`   |     `ATV3.1`      | Desenvolvimento das Telas Chaves (Home, Cadastro, Dashboards)         | Todos                   |    `Todos`      |   `✔️ Entregue`     | [Seção 2.1](#21-telas-implementadas)                                        |     [ ]     |
-|      **H35b**      |  `T3.4`   |     `ATV3.1`      | Consumo Assíncrono da API backend (Services HTTP / Axios)             | Todos                   |    `Todos`      | `📝 Em Progresso` | [Seção 3.2](#32-servicos-de-chamada-a-api)                                  |     [ ]     |
+|      **H35b**      |  `T3.4`   |     `ATV3.1`      | Consumo Assíncrono da API backend (Services HTTP / Axios)             | Todos                   |    `Todos`      | `✔️ Entregue` | [Seção 3.2](#32-servicos-de-chamada-a-api)                                  |     [ ]     |
 |      **H37b**      |  `T3.5`   |     `ATV3.1`      | Gerenciamento de Estado Global do Cliente (Auth, Rotas Privadas)      | Melquizedeque S. Lobo   |    `zdekdev`    |   `✔️ Entregue`   | [Seção 2.2](#22-rotas-e-estado-de-autenticacao)                             |     [ ]     |
-|      **H37c**      |  `T3.6`   |     `ATV3.2`      | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | Todos                   |    `Todos`      | `📝 Em Progresso` | [Seção 4.1](#41-arquivos-de-testes)                                         |     [ ]     |
-|      **H35c**      |  `T3.7`   |     `ATV3.1`      | Configuração de Build, Otimização (Assets, Caching) e Docker          | [Nome do Aluno 1]       |   `username1`   | `⌛ Não Iniciado` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web)                           |     [ ]     |
-|      **H37c**      |  `T3.8`   |     `ATV3.2`      | Proposta de Implantação e Pipeline de CI/CD Web                       | [Nome do Aluno 5]       |   `username5`   | `⌛ Não Iniciado` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) |     [ ]     |
+|      **H37c**      |  `T3.6`   |     `ATV3.2`      | Desenvolvimento de Testes Modernos (Jest / Testing Library / Cypress) | Todos                   |    `Todos`      | `✔️ Entregue` | [Seção 4.1](#41-arquivos-de-testes)                                         |     [ ]     |
+|      **H35c**      |  `T3.7`   |     `ATV3.1`      | Configuração de Build, Otimização (Assets, Caching) e Docker          | [Nome do Aluno 1]       |   `Todos`   | `✔️ Entregue` | [Seção 5.1](#51-conteinerisacao-da-aplicacao-web)                           |     [ ]     |
+|      **H37c**      |  `T3.8`   |     `ATV3.2`      | Proposta de Implantação e Pipeline de CI/CD Web                       | [Nome do Aluno 5]       |   `todos`   | `📝 Em Progresso` | [Seção 5.2](#52-proposta-de-infraestrutura-de-deploy-e-automacao-de-builds) |     [ ]     |
 
 ---
 
@@ -459,11 +459,19 @@ A conteinerização da interface não utiliza um Dockerfile independente para o 
 
 ## 5.2. Proposta de Infraestrutura de Deploy e Automação de Builds
 
-Abaixo, apresente a proposta teórica de como o build de produção seria gerido e publicado. **Nota:** Não há cobrança de deploy prático na nuvem para esta disciplina; a avaliação consiste na demonstração teórica do plano de implantação/hospedagem e nos testes de interface executados localmente.
+A implantação do Frontend Web do ImuniKids será planejada para disponibilizar a aplicação em um ambiente de hospedagem acessível pela internet, permitindo que os usuários utilizem o sistema por meio de um navegador.
 
-- **Serviço de Hospedagem Planejado**: (Ex: `Vercel`, `Netlify`, `GitHub Pages`).
-- **Proposta de Fluxo Contínuo**: Explique como o build estático de produção seria planejado de forma automatizada no repositório (ex: GitHub Actions disparando build/teste a cada push).
-- **Tratamento de Variáveis e Integração**: Descreva de forma textual como o frontend web se comunicaria com as URLs de variáveis de ambiente secretas em produção para apontar para as APIs distribuídas sem hardcode.
+Serviço de Hospedagem Planejado:
+
+A plataforma de hospedagem do Frontend Web ainda será definida pelo grupo, considerando serviços compatíveis com aplicações estáticas geradas pelo Flutter Web.
+
+Proposta de Fluxo Contínuo:
+
+Como proposta de automação, pretende-se utilizar uma ferramenta de integração contínua vinculada ao repositório GitHub, permitindo automatizar a execução dos testes e a compilação da aplicação Web a cada atualização do código. Após a validação, os arquivos gerados poderão ser publicados no ambiente de hospedagem escolhido.
+
+Tratamento de Variáveis e Integração:
+
+A comunicação entre o Frontend Web e o backend ASP.NET Core 8 será realizada por meio de requisições HTTP/HTTPS à API REST. O endereço da API deverá ser configurado de acordo com o ambiente de execução, evitando sua fixação diretamente no código-fonte. As configurações de produção serão definidas durante a preparação da infraestrutura de implantação, garantindo a integração entre os serviços.
 
 ---
 
