@@ -241,6 +241,14 @@ Ao sair, o botão de logout apaga o registro do navegador e devolve o usuário a
 
 O **controle de quem vê o quê** é do backend: o portal só esconde a interface, mas cada rota de dados de saúde confere no servidor o JWT e a liberação do responsável. Mesmo que alguém altere o código no navegador, a API devolve `403`.
 
+
+- **Página 11: Alertas de campanha de vacinação (RF-110)**: `lib/features/campanha/alertas_campanha_screen.dart`, aberta pelo cartão **Alertas de campanha** no painel inicial. Permite ao profissional criar um alerta personalizado de campanha de vacinação e enviá-lo aos responsáveis das crianças elegíveis. O formulário **Gerar alerta de campanha de vacinação** tem os campos **Campanha / Vacina** (mínimo de 3 caracteres), **Faixa etária alvo** (`DropdownButtonFormField` com as opções Todas as idades, 0 a 2, 2 a 5, 5 a 10 e 10 a 15 anos), **Data de envio** (calendário que não aceita data passada), **Unidade(s)** (campo só de leitura, preenchido com o estabelecimento das claims do JWT), **Canal** (seletor com três opções: "App + E-mail", "Somente E-mail" e "Somente app") e **Mensagem** (mínimo de 10 caracteres). Na submissão, o formulário é validado e chama `POST /api/v1/campanha/alerta` (classe `CampanhaApi`), enviando o canal como inteiro (0, 1 ou 2). Em caso de sucesso, um _toast_ confirma o envio informando quantos responsáveis foram notificados e a tela volta ao painel; um erro do backend aparece na própria tela e um `401` encerra a sessão. O estabelecimento e o CNES não vão no corpo — o backend os obtém do token, garantindo que o alerta é emitido pela unidade do profissional logado.
+
+<img width="2519" height="875" alt="Image" src="https://github.com/user-attachments/assets/f8128316-520c-4f22-9977-378ebf350f30" />
+<img width="2259" height="846" alt="Image" src="https://github.com/user-attachments/assets/806216f2-1b5c-4ea4-b43a-ab699d12dc8c" />
+<img width="2541" height="946" alt="Image" src="https://github.com/user-attachments/assets/57d8be2b-a217-41b6-9292-6dd013ba4cc0" />
+<img width="2243" height="741" alt="Image" src="https://github.com/user-attachments/assets/939d9477-ff65-4eea-b31c-7754d9d03434" />
+
 ---
 
 # 3. Fluxo de Dados e Integração com Backend
