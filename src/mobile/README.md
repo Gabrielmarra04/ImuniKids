@@ -7,6 +7,7 @@ Este diretório contém todo o código-fonte da aplicação móvel do **respons�
 ## 🚀 Orientações de Desenvolvimento
 
 Para manter a organização e a qualidade do projeto, garanta que:
+
 1. O código use as lógicas do ecossistema mobile (Flutter) consumindo os endpoints da [backend](../../src/backend).
 2. O aplicativo seja responsivo, de acordo com os fluxos e wireframes desenhados em [docs/frontend-mobile.md](../../docs/frontend-mobile.md).
 3. Seja descrita a configuração de compilação ou build necessária.
@@ -32,12 +33,12 @@ A interface do app usa **[Forui](https://forui.dev/docs)** (widgets `F*`, inspir
 
 A tela de login já abre com as credenciais da conta de teste (RF-102) preenchidas (`lib/core/config/test_credentials.dart` — **remover antes do release**):
 
-| Campo | Valor |
-| :--- | :--- |
+| Campo  | Valor                       |
+| :----- | :-------------------------- |
 | E-mail | `responsavel@imunikids.com` |
-| Senha | `Teste123` |
+| Senha  | `Teste123`                  |
 
-> A conta é criada **automaticamente pelo backend** no startup, caso ainda não exista (`Seed:TestResponsavel` em `src/backend` — ligado apenas em Development). Basta subir o Docker Compose.
+> A conta é criada **automaticamente pelo backend** no startup, caso ainda não exista (`Seed:TestResponsavel` em `src/backend` — ligado apenas em Development). Basta subir o backend — pelo Docker Compose ou pelo `dotnet run` (ver [Execução sem Docker](#-execução-sem-docker-dotnet-run--mongodb-local)).
 
 ## 🗺️ Descoberta Dinâmica do Servidor na Rede Wi-Fi
 
@@ -65,17 +66,120 @@ Como o servidor local é `http://` (sem TLS), o `AndroidManifest.xml` tem `andro
 3. **Execução** (em `src/mobile`): `flutter run` — com o **aparelho/emulador na mesma rede Wi-Fi do servidor**, a varredura encontra a API automaticamente. Para forçar a URL: `flutter run --dart-define=IMUNIKIDS_API_URL=http://<ip-do-pc>:5050`.
 4. **Testes**: `flutter test` (unitários/componentes) e `flutter analyze`.
 
+## 💻 Execução sem Docker (`dotnet run` + MongoDB local)
+
+Para quem tem o **MongoDB instalado na máquina** (serviço do Windows na porta `27017`, visualizado pelo MongoDB Compass) e não usa Docker.
+
+### 1. Backend
+
+```bash
+cd src/backend
+dotnet run --launch-profile http
+```
+
+- A API sobe em **`http://localhost:5149`** (Swagger em `http://localhost:5149/swagger`).
+- Em Development ela usa `mongodb://localhost:27017`, banco **`imunikids_dev`** (é esse que aparece no Compass), e cria a conta de teste do responsável no startup.
+
+### 2. App no emulador Android (recomendado)
+
+O emulador enxerga o `localhost` do PC pelo endereço especial **`10.0.2.2`**, então basta apontar a URL — sem firewall e sem IP da rede:
+
+```bash
+cd src/mobile
+flutter run -d emulator-5554 --dart-define=IMUNIKIDS_API_URL=http://10.0.2.2:5149
+```
+
+A tela de login deve exibir `Servidor conectado: http://10.0.2.2:5149`. A primeira compilação (Gradle) leva alguns minutos; as seguintes são rápidas.
+
+### 3. App em celular físico (mesma Wi-Fi)
+
+A descoberta automática procura a porta **5050**, então suba o backend aberto para a rede nessa porta:
+
+```bash
+cd src/backend
+dotnet run --launch-profile http --urls http://0.0.0.0:5050
+```
+
+Depois rode `flutter run` sem `--dart-define`. Na primeira vez, aceite o aviso do Firewall do Windows para **redes privadas**.
+
+### Emulador não abre? (Windows)
+
+Se o VS Code/Android Studio mostrar _"The Android emulator exited with code 1"_ e `emulator -accel-check` disser que não há hipervisor, falta a **virtualização**:
+
+1. Ative a virtualização na BIOS/UEFI do PC (**SVM Mode** em AMD, **Intel VT-x** em Intel).
+2. Ative a **Plataforma do Hipervisor do Windows** (PowerShell como Administrador) e reinicie:
+   ```powershell
+   Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform, VirtualMachinePlatform -All
+   ```
+3. Confira: `& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -accel-check` deve responder `WHPX ... is installed and usable`.
+
+### Rodando pelo VS Code (F5)
+
+Com as extensões **Dart** e **Flutter** instaladas, crie `.vscode/launch.json` na **raiz do repositório** (a pasta `.vscode/` é ignorada pelo Git, então cada integrante cria a sua):
+
+```jsonc
+{
+  "version": "0.2.0",
+  "configurations": [
+    // Frontend web (portal do profissional) — Chrome na porta 5173
+    {
+      "name": "frontend",
+      "cwd": "src\\frontend",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "args": [
+        "--web-port=5173",
+        "--dart-define=IMUNIKIDS_API_URL=http://localhost:5149",
+      ],
+    },
+    // Mobile no emulador Android (10.0.2.2 = localhost do PC)
+    {
+      "name": "mobile",
+      "cwd": "src\\mobile",
+      "request": "launch",
+      "type": "dart",
+      "args": ["--dart-define=IMUNIKIDS_API_URL=http://10.0.2.2:5149"],
+    },
+    // Mobile em celular físico na mesma Wi-Fi (backend com --urls http://0.0.0.0:5050)
+    {
+      "name": "mobile (celular físico)",
+      "cwd": "src\\mobile",
+      "request": "launch",
+      "type": "dart",
+    },
+    // Profile/release não rodam em emulador — use com o celular físico
+    {
+      "name": "mobile (profile mode)",
+      "cwd": "src\\mobile",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+    },
+    {
+      "name": "mobile (release mode)",
+      "cwd": "src\\mobile",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+    },
+  ],
+}
+```
+
+Fluxo: suba o backend (`dotnet run --launch-profile http`), escolha o dispositivo na barra de status do VS Code, selecione a configuração em **Run and Debug** e aperte **F5**. Salvar um arquivo aplica o _hot reload_.
+
 ## 🧩 Escopo Atual (RF — requisitos funcionais)
 
 Responsável pelo módulo: **Melquizedeque S. Lobo (`zdekdev`)** — RF-101/RF-102.
 
-| Fase | Entrega | RF | Status |
-| :--- | :--- | :---: | :---: |
-| 1 | Tela de login do responsável (`POST /api/v1/auth/responsavel/login`) | RF-102 | ✅ |
-| 1 | Tela inicial vazia (esqueleto de navegação) | RF-116 | ✅ |
-| 2 | Cadastro de responsável + vinculação de criança | RF-102 | ⏳ |
-| 3 | Conteúdo da tela inicial (crianças vinculadas, carteira, histórico, notificações, perfil) | RF-116 | ⏳ |
-| 3 | Recuperação de senha | RF-118 | ⏳ |
+| Fase | Entrega                                                                                   |   RF   | Status |
+| :--- | :---------------------------------------------------------------------------------------- | :----: | :----: |
+| 1    | Tela de login do responsável (`POST /api/v1/auth/responsavel/login`)                      | RF-102 |   ✅   |
+| 1    | Tela inicial vazia (esqueleto de navegação)                                               | RF-116 |   ✅   |
+| 2    | Cadastro de responsável + vinculação de criança                                           | RF-102 |   ⏳   |
+| 3    | Conteúdo da tela inicial (crianças vinculadas, carteira, histórico, notificações, perfil) | RF-116 |   ⏳   |
+| 3    | Recuperação de senha                                                                      | RF-118 |   ⏳   |
 
 Estrutura do código:
 
