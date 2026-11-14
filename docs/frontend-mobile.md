@@ -96,6 +96,16 @@ sequenceDiagram
 
 [Descreva como o serviço de chamada à API web trata as oscilações de conectividade de rede características dos dispositivos celulares (re-tentativas automáticas, timeout, ou interceptador de requisições de JWT).]
 
+
+**ApiClient e VacinacaoApi (T4.5, RF-105).** As chamadas ao backend, além do login, passam pelo `ApiClient` (`lib/core/api/api_client.dart`). Ele:
+
+- monta a URL com o endereço do servidor (`baseUrl`);
+- envia o token JWT no cabeçalho `Authorization` quando há sessão;
+- espera no máximo 30 segundos por resposta;
+- transforma os erros do servidor em `ApiException`, com `statusCode`, `errorCode` e `message`.
+
+A `VacinacaoApi` usa o `ApiClient` para buscar as vacinas aplicadas da criança (`GET /api/v1/crianca/{criancaId}/vacinacao`). Essa lista é usada no histórico (RF-104) e para calcular a próxima dose (RF-105).
+
 ---
 
 # 4. Estratégia e Relatório de Testes Móveis
@@ -119,6 +129,8 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 | **AuthApi** | Unitário | Payload do login e tratamento de 200/400/401 (`ApiException`) | ✔️ Passou |
 | **AppSession** | Unitário | Persistência, expiração, registro inválido e logout | ✔️ Passou |
 | **Fluxo de login (ponta a ponta)** | Instrumentado (manual, via adb) | Descoberta do servidor, login real no backend Docker, reabertura direto no painel e logout | ✔️ Passou |
+| **ApiClient** | Unitário | Token no cabeçalho, corpo JSON no POST, `204` sem corpo, 401 com e sem token (`aoSessaoExpirada`), 403 com `errorCode` e resposta que não é JSON | ✔️ Passou |
+| **VacinacaoApi** | Unitário | GET na rota da criança com token, lista de vacinas, lista vazia, resposta inesperada, 403 e 401 | ✔️ Passou |
 
 ---
 
