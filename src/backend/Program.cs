@@ -104,6 +104,8 @@ builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
 builder.Services.AddScoped<NotificacaoService>();
 builder.Services.AddScoped<CampanhaService>();
 
+builder.Services.AddHostedService<IndicesMongoInicializador>();
+
 // Conta de teste criada no startup quando Seed:TestResponsavel:Enabled = true.
 builder.Services.AddHostedService<TestDataSeeder>();
 

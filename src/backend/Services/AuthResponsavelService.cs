@@ -72,7 +72,16 @@ public sealed class AuthResponsavelService
             return ResultadoCadastroResponsavel.CpfJaCadastrado();
         }
 
-        var usuario = await _usuarios.CriarAsync(nome, cpf!, parentesco, email, telefone, request.Senha, cancellationToken);
+        Usuario usuario;
+        try
+        {
+            usuario = await _usuarios.CriarAsync(nome, cpf!, parentesco, email, telefone, request.Senha, cancellationToken);
+        }
+        catch (EmailJaCadastradoException)
+        {
+            // Outra requisicao cadastrou o mesmo e-mail entre a verificacao e a gravacao.
+            return ResultadoCadastroResponsavel.EmailJaCadastrado();
+        }
 
         return ResultadoCadastroResponsavel.Ok(new CadastroResponsavelResponse
         {

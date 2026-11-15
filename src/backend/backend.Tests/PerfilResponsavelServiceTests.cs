@@ -132,6 +132,19 @@ public class PerfilResponsavelServiceTests
         Assert.Equal("ana@email.com", salvo!.Email);
     }
 
+    [Fact]
+    public async Task Edicao_recusada_pelo_indice_unico_retorna_email_ja_cadastrado()
+    {
+        // Outra requisicao grava o mesmo e-mail depois da verificacao do servico.
+        _usuarios.SimularCorridaDeEmail = true;
+
+        var resultado = await _servico.AtualizarAsync(Id, Edicao(), CancellationToken.None);
+
+        Assert.Equal(StatusPerfilResponsavel.EmailJaCadastrado, resultado.Status);
+        var salvo = await _usuarios.ObterPorIdAsync(Id, CancellationToken.None);
+        Assert.Equal("ana@email.com", salvo!.Email);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

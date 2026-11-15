@@ -23,6 +23,22 @@ public class MapeamentoMongoTests
         new(BsonSerializer.SerializerRegistry.GetSerializer<Crianca>(), BsonSerializer.SerializerRegistry);
 
     [Fact]
+    public void Indice_de_email_do_responsavel_e_unico_e_restrito_a_responsaveis()
+    {
+        var indice = IndicesMongo.EmailResponsavel();
+        var args = new RenderArgs<Usuario>(
+            BsonSerializer.SerializerRegistry.GetSerializer<Usuario>(), BsonSerializer.SerializerRegistry);
+
+        Assert.Equal(new BsonDocument("email", 1), indice.Keys.Render(args));
+        Assert.True(indice.Options.Unique);
+        Assert.Equal(IndicesMongo.EmailResponsavelUnico, indice.Options.Name);
+        var opcoes = Assert.IsType<CreateIndexOptions<Usuario>>(indice.Options);
+        Assert.Equal(
+            new BsonDocument("tipoUsuario", TiposUsuario.Responsavel),
+            opcoes.PartialFilterExpression.Render(args));
+    }
+
+    [Fact]
     public void Vacinacao_e_gravada_no_formato_do_schema_documentado()
     {
         var crianca = Dados.NovaCrianca(new[] { Dados.Vacina("BCG", new DateOnly(2026, 9, 2)) });

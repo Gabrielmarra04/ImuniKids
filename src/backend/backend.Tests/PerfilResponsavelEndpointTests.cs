@@ -178,4 +178,35 @@ public class PerfilResponsavelEndpointTests : IClassFixture<PerfilResponsavelEnd
 
         Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
     }
+
+    [Fact]
+    public async Task Home_mostra_o_nome_editado_sem_novo_login()
+    {
+        // Mesmo token de antes da edicao: a claim "nome" continua com o nome antigo.
+        var cliente = Cliente(TokenDeTeste.Gerar(
+            Dados.ResponsavelVinculado,
+            TiposUsuario.Responsavel,
+            claimsAdicionais: new Dictionary<string, string> { ["nome"] = Dados.NomeDoResponsavel }));
+
+        var edicao = await cliente.PutAsJsonAsync(Url, new { nomeCompleto = "Ana Souza", email = "ana@email.com", telefone = "31999990000" });
+        Assert.Equal(HttpStatusCode.OK, edicao.StatusCode);
+
+        var home = await cliente.GetAsync("/api/v1/responsavel/home");
+
+        Assert.Equal(HttpStatusCode.OK, home.StatusCode);
+        var responsavel = (await Json(home)).GetProperty("responsavel");
+        Assert.Equal(Dados.ResponsavelVinculado, responsavel.GetProperty("id").GetString());
+        Assert.Equal("Ana Souza", responsavel.GetProperty("nome").GetString());
+    }
+
+    [Fact]
+    public async Task Put_com_email_gravado_por_outra_requisicao_ao_mesmo_tempo_retorna_409()
+    {
+        _factory.Usuarios.SimularCorridaDeEmail = true;
+
+        var resposta = await Responsavel().PutAsJsonAsync(Url, new { nomeCompleto = "Ana Souza", email = "nova@email.com", telefone = "31999990000" });
+
+        Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
+        Assert.Equal("EMAIL_JA_CADASTRADO", await ErrorCode(resposta));
+    }
 }

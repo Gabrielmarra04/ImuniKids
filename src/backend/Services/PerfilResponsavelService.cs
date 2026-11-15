@@ -59,7 +59,17 @@ public sealed class PerfilResponsavelService
             return ResultadoPerfilResponsavel.EmailJaCadastrado();
         }
 
-        var atualizado = await _usuarios.AtualizarPerfilAsync(responsavelId, nome, email, telefone, cancellationToken);
+        bool atualizado;
+        try
+        {
+            atualizado = await _usuarios.AtualizarPerfilAsync(responsavelId, nome, email, telefone, cancellationToken);
+        }
+        catch (EmailJaCadastradoException)
+        {
+            // Outra requisicao gravou o mesmo e-mail entre a verificacao e a gravacao.
+            return ResultadoPerfilResponsavel.EmailJaCadastrado();
+        }
+
         if (!atualizado)
         {
             return ResultadoPerfilResponsavel.NaoEncontrado();

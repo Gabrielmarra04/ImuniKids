@@ -38,7 +38,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Seed:TestResponsavel:Enabled"] = "false",
-                ["Seed:TestProfissional:Enabled"] = "false"
+                ["Seed:TestProfissional:Enabled"] = "false",
+                ["MongoDb:CriarIndicesNoStartup"] = "false"
             });
         });
 

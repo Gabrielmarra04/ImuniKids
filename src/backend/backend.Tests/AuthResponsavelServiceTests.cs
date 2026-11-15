@@ -60,6 +60,18 @@ public class AuthResponsavelServiceTests
     }
 
     [Fact]
+    public async Task Cadastro_recusado_pelo_indice_unico_retorna_email_ja_cadastrado()
+    {
+        // Outra requisicao cadastra o mesmo e-mail depois da verificacao do servico.
+        _usuarios.SimularCorridaDeEmail = true;
+
+        var resultado = await _servico.CadastrarAsync(Cadastro(), CancellationToken.None);
+
+        Assert.Equal(StatusCadastroResponsavel.EmailJaCadastrado, resultado.Status);
+        Assert.Equal(0, _usuarios.Total);
+    }
+
+    [Fact]
     public async Task Cadastro_com_cpf_duplicado_retorna_cpf_ja_cadastrado()
     {
         _usuarios.Adicionar(new Usuario { Id = "u1", Email = "outra@email.com", Cpf = "12345678909" });
