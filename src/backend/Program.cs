@@ -96,6 +96,7 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
+builder.Services.AddScoped<PerfilResponsavelService>();
 builder.Services.AddScoped<CriancaService>();
 builder.Services.AddScoped<IdentificacaoCriancaService>();
 

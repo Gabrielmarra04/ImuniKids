@@ -22,4 +22,12 @@ public interface IUsuarioService
     Task<bool> AtualizarSenhaAsync(string usuarioId, string novaSenha, CancellationToken cancellationToken);
 
     Task<Usuario?> ObterPorIdAsync(string id, CancellationToken cancellationToken);
+
+    /// Atualiza nome, e-mail e telefone do responsavel (RF-117).
+    Task<bool> AtualizarPerfilAsync(
+        string usuarioId,
+        string nomeCompleto,
+        string email,
+        string telefone,
+        CancellationToken cancellationToken);
 }

@@ -68,4 +68,25 @@ internal sealed class UsuarioServiceFake : IUsuarioService
 
     public Task<Usuario?> ObterPorIdAsync(string id, CancellationToken cancellationToken) =>
         Task.FromResult(_usuarios.FirstOrDefault(u => u.Id == id));
+
+    public Task<bool> AtualizarPerfilAsync(
+        string usuarioId,
+        string nomeCompleto,
+        string email,
+        string telefone,
+        CancellationToken cancellationToken)
+    {
+        var usuario = _usuarios.FirstOrDefault(candidato =>
+            candidato.Id == usuarioId && candidato.TipoUsuario == TiposUsuario.Responsavel);
+
+        if (usuario is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        usuario.NomeCompleto = nomeCompleto;
+        usuario.Email = email;
+        usuario.Telefone = telefone;
+        return Task.FromResult(true);
+    }
 }
