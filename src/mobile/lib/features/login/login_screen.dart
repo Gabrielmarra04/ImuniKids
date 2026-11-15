@@ -4,8 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/api/auth_api.dart';
 import '../../core/config/api_config.dart';
+import '../../core/config/brand_colors.dart';
 import '../../core/config/test_credentials.dart';
 import '../../core/session/app_session.dart';
+import '../../core/widgets/imuni_card.dart';
+import '../../core/widgets/imuni_link.dart';
+import '../cadastro/criar_conta_screen.dart';
 import '../home/home_screen.dart';
 
 /// RF-102 (parte 1 — mobile): login do responsável.
@@ -13,8 +17,15 @@ import '../home/home_screen.dart';
 /// Consome `POST /api/v1/auth/responsavel/login`. Antes do primeiro login, o
 /// app localiza o servidor na rede local via [ApiConfig.discoverBaseUrl] e
 /// mostra o resultado no rodapé da tela.
+///
+/// O layout replica o da tela de login do portal web
+/// (`src/frontend/lib/features/login/login_screen.dart`): marca no topo, cartão
+/// branco com o formulário e texto de apoio no rodapé.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.serverDiscovery = ApiConfig.discoverBaseUrl});
+  const LoginScreen({
+    super.key,
+    this.serverDiscovery = ApiConfig.discoverBaseUrl,
+  });
 
   /// Fonte da descoberta do servidor. Injetável nos testes (sem rede).
   final Future<String?> Function() serverDiscovery;
@@ -25,8 +36,12 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   // Pré-preenchidos com a conta de teste (RF-102) para agilizar a validação.
-  final TextEditingController _email = TextEditingController(text: TestCredentials.email);
-  final TextEditingController _senha = TextEditingController(text: TestCredentials.senha);
+  final TextEditingController _email = TextEditingController(
+    text: TestCredentials.email,
+  );
+  final TextEditingController _senha = TextEditingController(
+    text: TestCredentials.senha,
+  );
 
   bool _procurando = true;
   String? _servidor;
@@ -114,6 +129,36 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Abre o cadastro de responsável e, ao voltar com o e-mail cadastrado,
+  /// pré-preenche o campo e limpa a senha para o primeiro login.
+  Future<void> _abrirCriarConta() async {
+    final email = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => CriarContaScreen(
+          baseUrl: _servidor,
+          serverDiscovery: widget.serverDiscovery,
+        ),
+      ),
+    );
+    if (!mounted || email == null) return;
+
+    setState(() {
+      _email.text = email;
+      _senha.clear();
+      _erroEmail = null;
+      _erroSenha = null;
+    });
+
+    showFToast(
+      context: context,
+      icon: const Icon(FLucideIcons.circleCheck),
+      title: const Text('Conta criada'),
+      description: const Text(
+        'Conta criada com sucesso. Informe sua senha para entrar.',
+      ),
+    );
+  }
+
   void _mostrarToastErro(String message) {
     showFToast(
       context: context,
@@ -124,17 +169,31 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _statusServidor() {
+    const estilo = TextStyle(fontSize: 12, color: ImuniColors.textMuted);
+
     if (_procurando) {
-      return const Text('Procurando o servidor ImuniKids na rede Wi-Fi…');
+      return const Text(
+        'Procurando o servidor ImuniKids na rede Wi-Fi…',
+        textAlign: .center,
+        style: estilo,
+      );
     }
 
     final servidor = _servidor;
     if (servidor == null) {
-      return const Text('Servidor não encontrado. Verifique se o Docker está '
-          'em execução e se o aparelho está na mesma rede.');
+      return const Text(
+        'Servidor não encontrado. Verifique se o Docker está em execução e se '
+        'o aparelho está na mesma rede.',
+        textAlign: .center,
+        style: estilo,
+      );
     }
 
-    return Text('Servidor conectado: $servidor');
+    return Text(
+      'Servidor conectado: $servidor',
+      textAlign: .center,
+      style: estilo,
+    );
   }
 
   @override
@@ -142,46 +201,106 @@ class _LoginScreenState extends State<LoginScreen> {
     final disabled = _enviando || _procurando;
 
     return FScaffold(
+      childPad: false,
       child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            // Scroll no body: ocupa toda a altura e centraliza quando há espaço.
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                spacing: 16,
-                children: [
-                  Text(
-                    'ImuniKids',
-                    style: context.theme.typography.display.xl2.copyWith(
-                      color: context.theme.colors.primary,
-                      fontWeight: .w700,
-                      height: 1,
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Column(
+                      spacing: 24,
+                      children: [
+                        Column(
+                          spacing: 6,
+                          children: [
+                            Row(
+                              mainAxisAlignment: .center,
+                              mainAxisSize: .min,
+                              spacing: 8,
+                              children: [
+                                Icon(
+                                  FLucideIcons.stethoscope,
+                                  color: context.theme.colors.primary,
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    'ImuniKids',
+                                    style: context.theme.typography.display.xl2
+                                        .copyWith(
+                                          color: ImuniColors.accent,
+                                          fontWeight: .w700,
+                                          height: 1,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Text(
+                              'Carteira digital de vacinação da criança',
+                              textAlign: .center,
+                            ),
+                          ],
+                        ),
+                        ImuniCard(
+                          child: Column(
+                            spacing: 16,
+                            crossAxisAlignment: .stretch,
+                            children: [
+                              FTextField.email(
+                                control: FTextFieldControl.managed(
+                                  controller: _email,
+                                ),
+                                label: const Text('E-mail'),
+                                hint: 'exemplo@email.com',
+                                error: _erroEmail != null
+                                    ? Text(_erroEmail!)
+                                    : null,
+                                enabled: !disabled,
+                              ),
+                              FTextField.password(
+                                control: FTextFieldControl.managed(
+                                  controller: _senha,
+                                ),
+                                label: const Text('Senha'),
+                                hint: '••••••••',
+                                error: _erroSenha != null
+                                    ? Text(_erroSenha!)
+                                    : null,
+                                onSubmit: (_) => _entrar(),
+                                enabled: !disabled,
+                              ),
+                              const SizedBox(height: 4),
+                              FButton(
+                                onPress: _entrar,
+                                child: Text(_enviando ? 'Entrando…' : 'Entrar'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ImuniLink(
+                          prefixo: 'Não tem conta',
+                          acao: 'Criar conta',
+                          onPress: _abrirCriarConta,
+                        ),
+                        const Text(
+                          'Acesso exclusivo do responsável legal pela criança.',
+                          textAlign: .center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: ImuniColors.textMuted,
+                          ),
+                        ),
+                        _statusServidor(),
+                      ],
                     ),
                   ),
-                  const Text('Carteira Digital de Vacinação — responsável'),
-                  FTextField.email(
-                    control: FTextFieldControl.managed(controller: _email),
-                    label: const Text('E-mail'),
-                    hint: 'exemplo@email.com',
-                    error: _erroEmail != null ? Text(_erroEmail!) : null,
-                    enabled: !disabled,
-                  ),
-                  FTextField.password(
-                    control: FTextFieldControl.managed(controller: _senha),
-                    label: const Text('Senha'),
-                    hint: '••••••••',
-                    error: _erroSenha != null ? Text(_erroSenha!) : null,
-                    onSubmit: (_) => _entrar(),
-                    enabled: !disabled,
-                  ),
-                  const SizedBox(height: 8),
-                  FButton(
-                    onPress: _entrar,
-                    child: Text(_enviando ? 'Entrando…' : 'Entrar'),
-                  ),
-                  _statusServidor(),
-                ],
+                ),
               ),
             ),
           ),
