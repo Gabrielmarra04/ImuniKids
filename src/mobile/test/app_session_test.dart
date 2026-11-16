@@ -63,5 +63,16 @@ void main() {
 
       expect(await AppSession.load(), isNull);
     });
+
+    test('salvarServidor guarda a URL e o logout (clear) a preserva', () async {
+      expect(await AppSession.carregarServidor(), isNull);
+
+      await AppSession.salvarServidor('http://10.0.2.2:5149');
+      await AppSession.save(_sessaoFutura());
+      await AppSession.clear();
+
+      expect(await AppSession.load(), isNull);
+      expect(await AppSession.carregarServidor(), 'http://10.0.2.2:5149');
+    });
   });
 }

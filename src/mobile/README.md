@@ -180,6 +180,16 @@ Responsável pelo módulo: **Melquizedeque S. Lobo (`zdekdev`)** — RF-101/RF-1
 | 2    | Cadastro de responsável + vinculação de criança                                           | RF-102 |   ⏳   |
 | 3    | Conteúdo da tela inicial (crianças vinculadas, carteira, histórico, notificações, perfil) | RF-116 |   ⏳   |
 | 3    | Recuperação de senha                                                                      | RF-118 |   ⏳   |
+| 3    | Perfil do responsável: consulta e edição de nome/e-mail/telefone (`GET`/`PUT /api/v1/responsavel/perfil`) — Gabriel Yuri | RF-117 |   ✅   |
+
+### 👤 Perfil do responsável (RF-117)
+
+- **Acesso**: ícone de perfil no cabeçalho da tela inicial (ao lado do logout).
+- **Tela "Meu perfil"** (`features/perfil/perfil_screen.dart`): carrega `GET /api/v1/responsavel/perfil` com o JWT da sessão e mostra nome, e-mail, CPF (`000.000.000-00`), parentesco e telefone (`(00) 00000-0000`). Sem servidor ou sem rede, mostra a mensagem e o botão **Tentar novamente**.
+- **Modal "Editar dados"**: **nome**, **e-mail** e **telefone** são editáveis (CPF e parentesco não). Valida no app com as mesmas regras do backend (nome de 3 a 120 caracteres, e-mail válido, telefone com DDD de 10 ou 11 dígitos — aceita máscara e envia só os dígitos) e envia `PUT /api/v1/responsavel/perfil`. Se nada mudou, fecha sem chamar a API. E-mail de outra conta (`409`) aparece como erro no próprio campo; ao salvar, a tela é atualizada e aparece o aviso "Perfil atualizado". O novo e-mail passa a ser o login.
+- **Sessão expirada** (`401`): limpa a sessão e volta para o login.
+- **Nome na tela inicial**: a Home mostra "Olá, {primeiro nome}" e o nome completo, vindos de `GET /api/v1/responsavel/home` (o backend lê o nome no banco, não no token). Ao voltar da tela "Meu perfil" a Home recarrega, então o nome editado aparece na hora, sem novo login.
+- **Endereço do servidor**: o login agora salva a URL do servidor (`AppSession.salvarServidor`); a tela de perfil usa, nesta ordem, o `--dart-define=IMUNIKIDS_API_URL`, a URL salva e, por último, a varredura da rede Wi-Fi. Assim o perfil funciona mesmo quando o app reabre direto na tela inicial.
 
 Estrutura do código:
 
@@ -190,9 +200,15 @@ lib/
 ├── core/
 │   ├── config/api_config.dart    # esquema de descoberta do servidor
 │   ├── api/auth_api.dart         # POST /api/v1/auth/responsavel/login
+│   ├── api/perfil_api.dart       # GET/PUT /api/v1/responsavel/perfil (RF-117)
+│   ├── api/home_api.dart         # GET /api/v1/responsavel/home (nome do responsável)
 │   ├── api/api_exception.dart    # erros tipados {errorCode, message}
-│   └── models/login_models.dart  # espelhos dos DTOs do backend
+│   ├── models/login_models.dart  # espelhos dos DTOs do backend
+│   ├── models/perfil_models.dart # perfil do responsável (RF-117)
+│   ├── models/home_models.dart   # dados da tela inicial
+│   └── session/app_session.dart  # JWT + URL do servidor persistidos
 └── features/
     ├── login/login_screen.dart   # RF-102 (fase 1)
-    └── home/home_screen.dart     # RF-116 (esqueleto)
+    ├── home/home_screen.dart     # RF-116 (esqueleto): saudação com o nome + atalho para o perfil
+    └── perfil/perfil_screen.dart # RF-117: tela "Meu perfil" + modal "Editar dados"
 ```

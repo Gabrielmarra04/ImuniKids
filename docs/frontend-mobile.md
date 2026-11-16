@@ -23,19 +23,20 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 - **Autoria Git**: Indica se há commits desse estudante nos arquivos da tarefa.
 
 **Atividades Semanais desta Etapa** (ver [Cronograma do Semestre](contexto.md#-cronograma-do-semestre-semana--periodo)):
+
 - `ATV4.1` — Desenvolvimento de Funcionalidades - Mobile (Semanas 14 a 16)
 - `ATV4.2` — Testes - Front-End Mobile (Semana 17)
 
-| Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática | Autoria Git |
-| :---: | :---: | :---: | :--- | :--- | :---: | :---: | :--- | :---: |
-| **H38b** | `T4.1` | `ATV4.1` | Configuração Inicial e Estrutura do App (Expo, Flutter CLI, etc.) | Melquizedeque S. Lobo | `zdekdev` | `✔️ Entregue` | [Instalação/README](../src/mobile/README.md) | [ ] |
-| **H38b** | `T4.2` | `ATV4.1` | Desenvolvimento da Navegação Nativa (Tabs, Drawer, Stack) | [Nome do Aluno 2] | `username2` | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [ ] |
-| **H38b** | `T4.3` | `ATV4.1` | Implementação das Interfaces de Usuário Principais do App | [Nome do Aluno 3] | `username3` | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos) | [ ] |
-| **H38b** | `T4.4` | `ATV4.1` | Integração com Recursos Físicos (GPS, Câmera, Local Storage) | [Nome do Aluno 4] | `username4` | `⌛ Não Iniciado` | [Seção 2.2](#22-integracao-de-hardware-e-recursos-nativos) | [ ] |
-| **H35b** | `T4.5` | `ATV4.1` | Sincronismo Remoto das Rota de APIs no Mobile (Axios, Offline-First)| [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 3.2](#32-servico-de-integracao-de-rede) | [ ] |
-| **H38c** | `T4.6` | `ATV4.2` | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade | [Nome do Aluno 6] | `username6` | `⌛ Não Iniciado` | [Seção 4.1](#41-suite-de-testes-mobile) | [ ] |
-| **H35c** | `T4.7` | `ATV4.1` | Proposta de Pipeline de Build Móvel e Provisionamento | [Nome do Aluno 1] | `username1` | `⌛ Não Iniciado` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo) | [ ] |
-| **H38c** | `T4.8` | `ATV4.2` | Roteiro de Emulação e Instruções de Execução Local do App | [Nome do Aluno 5] | `username5` | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) | [ ] |
+| Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa                                        | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática                                                | Autoria Git |
+| :----------------: | :-------: | :---------------: | :------------------------------------------------------------------- | :-------------------- | :-------------: | :---------------: | :---------------------------------------------------------------------- | :---------: |
+|      **H38b**      |  `T4.1`   |     `ATV4.1`      | Configuração Inicial e Estrutura do App (Expo, Flutter CLI, etc.)    | Melquizedeque S. Lobo |    `zdekdev`    |   `✔️ Entregue`   | [Instalação/README](../src/mobile/README.md)                            |     [ ]     |
+|      **H38b**      |  `T4.2`   |     `ATV4.1`      | Desenvolvimento da Navegação Nativa (Tabs, Drawer, Stack)            | [Nome do Aluno 2]     |   `username2`   | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos)                 |     [ ]     |
+|      **H38b**      |  `T4.3`   |     `ATV4.1`      | Implementação das Interfaces de Usuário Principais do App            | [Nome do Aluno 3]     |   `username3`   | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos)                 |     [ ]     |
+|      **H38b**      |  `T4.4`   |     `ATV4.1`      | Integração com Recursos Físicos (GPS, Câmera, Local Storage)         | [Nome do Aluno 4]     |   `username4`   | `⌛ Não Iniciado` | [Seção 2.2](#22-integracao-de-hardware-e-recursos-nativos)              |     [ ]     |
+|      **H35b**      |  `T4.5`   |     `ATV4.1`      | Sincronismo Remoto das Rota de APIs no Mobile (Axios, Offline-First) | [Nome do Aluno 5]     |   `username5`   | `⌛ Não Iniciado` | [Seção 3.2](#32-servico-de-integracao-de-rede)                          |     [ ]     |
+|      **H38c**      |  `T4.6`   |     `ATV4.2`      | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade       | [Nome do Aluno 6]     |   `username6`   | `⌛ Não Iniciado` | [Seção 4.1](#41-suite-de-testes-mobile)                                 |     [ ]     |
+|      **H35c**      |  `T4.7`   |     `ATV4.1`      | Proposta de Pipeline de Build Móvel e Provisionamento                | [Nome do Aluno 1]     |   `username1`   | `⌛ Não Iniciado` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo)   |     [ ]     |
+|      **H38c**      |  `T4.8`   |     `ATV4.2`      | Roteiro de Emulação e Instruções de Execução Local do App            | [Nome do Aluno 5]     |   `username5`   | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) |     [ ]     |
 
 ---
 
@@ -47,7 +48,7 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 
 # 2. Desenvolvimento de Telas e Sensores Móveis
 
-*(Esta seção atende diretamente à rubrica **H38b**)*
+_(Esta seção atende diretamente à rubrica **H38b**)_
 
 Abaixo detalhe como as interfaces visuais e os comportamentos nativos físicos foram implementados nos diretórios de código em [src/mobile/](../src/mobile/).
 
@@ -55,13 +56,16 @@ Abaixo detalhe como as interfaces visuais e os comportamentos nativos físicos f
 
 Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi construído na prática.
 
-*   **Página 1: Login / Autenticação Móvel**: o app abre nesta tela quando não há sessão válida, com os campos **E-mail** e **Senha** (com botão de mostrar/ocultar). Ao tocar em **Entrar**, os campos são validados, o app envia `POST /api/v1/auth/responsavel/login` e, com credenciais válidas, persiste a sessão e abre a tela inicial; em caso de falha, exibe um aviso e permanece na tela.
-*   **Página 2: Visualizador Operacional com Mapa / GPS**: ...
+- **Página 1: Login / Autenticação Móvel**: o app abre nesta tela quando não há sessão válida, com os campos **E-mail** e **Senha** (com botão de mostrar/ocultar). Ao tocar em **Entrar**, os campos são validados, o app envia `POST /api/v1/auth/responsavel/login` e, com credenciais válidas, persiste a sessão e abre a tela inicial; em caso de falha, exibe um aviso e permanece na tela.
+- **Página 2: Perfil do responsável (RF-117)**: aberta pelo ícone de perfil no cabeçalho da tela inicial. A tela **Meu perfil** chama `GET /api/v1/responsavel/perfil` com o token da sessão e mostra nome, e-mail, CPF, parentesco e telefone (CPF e telefone formatados). O botão **Editar dados** abre um modal com **nome**, **e-mail** e **telefone** já preenchidos: o app valida os campos (nome de 3 a 120 caracteres, e-mail válido, telefone com DDD de 10 ou 11 dígitos, enviado só com os dígitos), envia `PUT /api/v1/responsavel/perfil` e, com sucesso, fecha o modal, atualiza a tela e exibe o aviso "Perfil atualizado". Se o e-mail já pertence a outra conta (`409`), o erro aparece no próprio campo e o modal continua aberto; **Cancelar** fecha sem salvar; com a sessão expirada (`401`), o app limpa a sessão e volta ao login. CPF e parentesco são somente leitura.
 
-*Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:*
-```
-[Insira aqui fotos/capturas do app móvel para evidência física de telas e transições]
-```
+_Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:_
+
+Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend local com MongoDB:
+
+|                                Meu perfil                                 |                                Modal "Editar dados"                                |                                      Após salvar                                       |
+| :-----------------------------------------------------------------------: | :--------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: |
+| <img src="img/mobile-rf117-perfil.png" width="220" alt="Tela Meu perfil"> | <img src="img/mobile-rf117-editar-dados.png" width="220" alt="Modal Editar dados"> | <img src="img/mobile-rf117-perfil-atualizado.png" width="220" alt="Perfil atualizado"> |
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
@@ -71,7 +75,7 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 
 # 3. Conectividade e Integração de Dados Móveis
 
-*(Esta seção atende diretamente à rubrica **H35b**)*
+_(Esta seção atende diretamente à rubrica **H35b**)_
 
 ## 3.1. Arquitetura de Comunicação Síncrona / Assíncrona
 
@@ -80,7 +84,7 @@ sequenceDiagram
     participant Mobile as App Mobile (Celular)
     participant localDB as SQLite / AsyncStorage
     participant Backend as API Gateway (Backend)
-    
+
     Mobile->>localDB: Consulta dados salvos offline
     Mobile->>Backend: Envia requisição com dados locais (POST /api/v1/sync)
     alt Sem Conexão de Rede
@@ -96,7 +100,6 @@ sequenceDiagram
 
 [Descreva como o serviço de chamada à API web trata as oscilações de conectividade de rede características dos dispositivos celulares (re-tentativas automáticas, timeout, ou interceptador de requisições de JWT).]
 
-
 **ApiClient e VacinacaoApi (T4.5, RF-105).** As chamadas ao backend, além do login, passam pelo `ApiClient` (`lib/core/api/api_client.dart`). Ele:
 
 - monta a URL com o endereço do servidor (`baseUrl`);
@@ -110,7 +113,7 @@ A `VacinacaoApi` usa o `ApiClient` para buscar as vacinas aplicadas da criança 
 
 # 4. Estratégia e Relatório de Testes Móveis
 
-*(Esta seção atende diretamente à rubrica **H38c**)*
+_(Esta seção atende diretamente à rubrica **H38c**)_
 
 [Explique a abordagem de testes focados na usabilidade móvel. Se houveram testes automatizados de componentes ou testes dinâmicos de renderização física, detalhe localmente.]
 
@@ -123,20 +126,26 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 
 ### Tabela de Cobertura de Testes Mobile:
 
-| Tela / Módulo Móvel | Tipo de Teste (Unitário/Instrumentado) | Comportamento Validado | Status da Suíte |
-| :--- | :--- | :--- | :---: |
-| **Tela de Login** | Componente (widget test) | Renderização dos campos e validação de e-mail/senha vazios sem acesso à rede | ✔️ Passou |
-| **AuthApi** | Unitário | Payload do login e tratamento de 200/400/401 (`ApiException`) | ✔️ Passou |
-| **AppSession** | Unitário | Persistência, expiração, registro inválido e logout | ✔️ Passou |
-| **Fluxo de login (ponta a ponta)** | Instrumentado (manual, via adb) | Descoberta do servidor, login real no backend Docker, reabertura direto no painel e logout | ✔️ Passou |
-| **ApiClient** | Unitário | Token no cabeçalho, corpo JSON no POST, `204` sem corpo, 401 com e sem token (`aoSessaoExpirada`), 403 com `errorCode` e resposta que não é JSON | ✔️ Passou |
-| **VacinacaoApi** | Unitário | GET na rota da criança com token, lista de vacinas, lista vazia, resposta inesperada, 403 e 401 | ✔️ Passou |
+| Tela / Módulo Móvel                       | Tipo de Teste (Unitário/Instrumentado) | Comportamento Validado                                                                                                                                                                                                                                                                                                                                                                                                     | Status da Suíte |
+| :---------------------------------------- | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------: |
+| **Tela de Login**                         | Componente (widget test)               | Renderização dos campos e validação de e-mail/senha vazios sem acesso à rede                                                                                                                                                                                                                                                                                                                                               |    ✔️ Passou    |
+| **AuthApi**                               | Unitário                               | Payload do login e tratamento de 200/400/401 (`ApiException`)                                                                                                                                                                                                                                                                                                                                                              |    ✔️ Passou    |
+| **AppSession**                            | Unitário                               | Persistência, expiração, registro inválido e logout                                                                                                                                                                                                                                                                                                                                                                        |    ✔️ Passou    |
+| **Fluxo de login (ponta a ponta)**        | Instrumentado (manual, via adb)        | Descoberta do servidor, login real no backend Docker, reabertura direto no painel e logout                                                                                                                                                                                                                                                                                                                                 |    ✔️ Passou    |
+| **ApiClient**                             | Unitário                               | Token no cabeçalho, corpo JSON no POST, `204` sem corpo, 401 com e sem token (`aoSessaoExpirada`), 403 com `errorCode` e resposta que não é JSON                                                                                                                                                                                                                                                                           |    ✔️ Passou    |
+| **VacinacaoApi**                          | Unitário                               | GET na rota da criança com token, lista de vacinas, lista vazia, resposta inesperada, 403 e 401                                                                                                                                                                                                                                                                                                                            |    ✔️ Passou    |
+| **PerfilApi (RF-117)**                    | Unitário                               | `perfil_api_test.dart` (7 casos): `GET` com `Authorization: Bearer`, desserialização e formatação de CPF/telefone; `PUT` envia só `nomeCompleto`, `email` e `telefone`; `401`, `404` (sem corpo), `409 EMAIL_JA_CADASTRADO` e `400 DADOS_INVALIDOS` viram `ApiException` com mensagem amigável                                                                                                                             |    ✔️ Passou    |
+| **Tela Meu perfil (RF-117)**              | Componente (widget test)               | `perfil_screen_test.dart` (6 casos): exibe os dados formatados; o telefone abre com máscara; editar envia o `PUT` normalizado (telefone só com dígitos) e atualiza a tela com o aviso; `409` mostra o erro no campo e mantém o modal; validação local bloqueia nome curto, e-mail inválido e telefone sem DDD sem chamar a API; **Cancelar** fecha sem salvar; sem servidor mostra o erro e **Tentar novamente** recarrega |    ✔️ Passou    |
+| **AppSession — URL do servidor (RF-117)** | Unitário                               | `app_session_test.dart`: a URL salva no login é mantida após o logout                                                                                                                                                                                                                                                                                                                                                      |    ✔️ Passou    |
+| **HomeApi (RF-116/RF-117)**               | Unitário                               | `home_api_test.dart` (4 casos): `GET /api/v1/responsavel/home` com `Authorization: Bearer` e leitura do nome do responsável e das notificações não lidas; nome com acento em UTF-8; `401` avisa a sessão expirada; resposta que não é objeto JSON vira `ApiException` |    ✔️ Passou    |
+| **Tela inicial — nome do responsável (RF-116/RF-117)** | Componente (widget test)  | `home_screen_test.dart` (3 casos): mostra "Olá, {primeiro nome}" e o nome completo vindos da API; ao voltar do perfil a Home recarrega e mostra o nome editado com o mesmo token, sem novo login; falha ao carregar mostra o erro e **Tentar novamente** recarrega |    ✔️ Passou    |
+| **Perfil (ponta a ponta)**                | Instrumentado (manual, via adb)        | Emulador Android 17 + backend local com MongoDB: abrir o perfil pelo cabeçalho, editar o nome, salvar e conferir a alteração gravada no banco                                                                                                                                                                                                                                                                              |    ✔️ Passou    |
 
 ---
 
 # 5. Instruções de Implantação e DevOps Móvel
 
-*(Esta seção atende diretamente à rubrica **H35c**)*
+_(Esta seção atende diretamente à rubrica **H35c**)_
 
 Abaixo detalhe conceitualmente como o aplicativo móvel é empacotado e disponibilizado para testes locais. **Nota:** Não há cobrança de envio do aplicativo móvel para lojas reais (App Store / Google Play); a avaliação baseia-se na proposta teórica de automação de builds e nas instruções de execução local/emulação.
 
@@ -159,7 +168,6 @@ Abaixo detalhe conceitualmente como o aplicativo móvel é empacotado e disponib
 
 [Registre os livros, manuais ou diretrizes de design móvel utilizados (ex: Material Design da Google ou Human Interface Guidelines da Apple).]
 
-1. **GOOGLE**. *Material Design Guidelines*. Disponível em: <https://m3.material.io/>.
-2. **APPLE**. *Human Interface Guidelines*. Disponível em: <https://developer.apple.com/design/human-interface-guidelines/>.
+1. **GOOGLE**. _Material Design Guidelines_. Disponível em: <https://m3.material.io/>.
+2. **APPLE**. _Human Interface Guidelines_. Disponível em: <https://developer.apple.com/design/human-interface-guidelines/>.
 3. [Adicione referências de manuais e documentações oficiais das tecnologias híbridas ou nativas aplicadas].
-
