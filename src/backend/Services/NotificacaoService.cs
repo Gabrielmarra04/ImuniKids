@@ -7,17 +7,29 @@ public class NotificacaoService
 {
     private readonly INotificacaoRepository _notificacaoRepo;
     private readonly ICriancaRepository _criancaRepo;
+    private readonly IUsuarioService _usuarios;
 
     public NotificacaoService(
         INotificacaoRepository notificacaoRepo,
-        ICriancaRepository criancaRepo)
+        ICriancaRepository criancaRepo,
+        IUsuarioService usuarios)
     {
         _notificacaoRepo = notificacaoRepo;
         _criancaRepo = criancaRepo;
+        _usuarios = usuarios;
     }
 
-    public async Task<HomeResponsavelDto> ObterHomeAsync(string responsavelId, string nomeResponsavel)
+    /// O nome do responsavel vem do banco, e nao do token: assim a home ja mostra o nome editado no perfil 
+    public async Task<HomeResponsavelDto> ObterHomeAsync(
+        string responsavelId,
+        string nomeDoToken,
+        CancellationToken cancellationToken = default)
     {
+        var responsavel = await _usuarios.ObterPorIdAsync(responsavelId, cancellationToken);
+        var nomeResponsavel = string.IsNullOrWhiteSpace(responsavel?.NomeCompleto)
+            ? nomeDoToken
+            : responsavel.NomeCompleto;
+
         var criancas = await _criancaRepo.ObterPorResponsavelAsync(responsavelId);
         var naoLidasCount = await _notificacaoRepo.ObterNaoLidasCountAsync(responsavelId);
 

@@ -96,12 +96,15 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthResponsavelService>();
+builder.Services.AddScoped<PerfilResponsavelService>();
 builder.Services.AddScoped<CriancaService>();
 builder.Services.AddScoped<IdentificacaoCriancaService>();
 
 builder.Services.AddScoped<ICampanhaRepository, CampanhaRepository>();
 builder.Services.AddScoped<NotificacaoService>();
 builder.Services.AddScoped<CampanhaService>();
+
+builder.Services.AddHostedService<IndicesMongoInicializador>();
 
 // Conta de teste criada no startup quando Seed:TestResponsavel:Enabled = true.
 builder.Services.AddHostedService<TestDataSeeder>();

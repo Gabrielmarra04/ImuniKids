@@ -56,7 +56,14 @@ public sealed class UsuarioService : IUsuarioService
             CriadoEm = DateTime.UtcNow
         };
 
-        await _context.Usuarios.InsertOneAsync(usuario, cancellationToken: cancellationToken);
+        try
+        {
+            await _context.Usuarios.InsertOneAsync(usuario, cancellationToken: cancellationToken);
+        }
+        catch (MongoWriteException ex) when (IndicesMongo.ViolouEmailUnico(ex))
+        {
+            throw new EmailJaCadastradoException(ex);
+        }
 
         return usuario;
     }
@@ -80,5 +87,31 @@ public sealed class UsuarioService : IUsuarioService
             cancellationToken: cancellationToken);
 
         return resultado.ModifiedCount > 0;
+    }
+
+    public async Task<bool> AtualizarPerfilAsync(
+        string usuarioId,
+        string nomeCompleto,
+        string email,
+        string telefone,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var resultado = await _context.Usuarios.UpdateOneAsync(
+                usuario => usuario.Id == usuarioId
+                    && usuario.TipoUsuario == TiposUsuario.Responsavel,
+                Builders<Usuario>.Update
+                    .Set(usuario => usuario.NomeCompleto, nomeCompleto)
+                    .Set(usuario => usuario.Email, email)
+                    .Set(usuario => usuario.Telefone, telefone),
+                cancellationToken: cancellationToken);
+
+            return resultado.MatchedCount > 0;
+        }
+        catch (MongoWriteException ex) when (IndicesMongo.ViolouEmailUnico(ex))
+        {
+            throw new EmailJaCadastradoException(ex);
+        }
     }
 }

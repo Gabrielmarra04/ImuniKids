@@ -8,8 +8,8 @@ namespace ImuniKids.Backend.Services;
 public sealed class AuthResponsavelService
 {
     private const int TamanhoMinimoSenha = 6;
-    private const int TamanhoMinimoNome = 3;
-    private const int TamanhoMaximoNome = 120;
+    internal const int TamanhoMinimoNome = 3;
+    internal const int TamanhoMaximoNome = 120;
     private const int TamanhoMinimoParentesco = 3;
     private const int TamanhoMaximoParentesco = 40;
 
@@ -72,7 +72,16 @@ public sealed class AuthResponsavelService
             return ResultadoCadastroResponsavel.CpfJaCadastrado();
         }
 
-        var usuario = await _usuarios.CriarAsync(nome, cpf!, parentesco, email, telefone, request.Senha, cancellationToken);
+        Usuario usuario;
+        try
+        {
+            usuario = await _usuarios.CriarAsync(nome, cpf!, parentesco, email, telefone, request.Senha, cancellationToken);
+        }
+        catch (EmailJaCadastradoException)
+        {
+            // Outra requisicao cadastrou o mesmo e-mail entre a verificacao e a gravacao.
+            return ResultadoCadastroResponsavel.EmailJaCadastrado();
+        }
 
         return ResultadoCadastroResponsavel.Ok(new CadastroResponsavelResponse
         {
@@ -148,7 +157,7 @@ public sealed class AuthResponsavelService
         return ResultadoRecuperacaoSenhaResponsavel.Ok();
     }
 
-    private static string? NormalizarTelefone(string? telefone)
+    internal static string? NormalizarTelefone(string? telefone)
     {
         if (string.IsNullOrWhiteSpace(telefone))
         {
@@ -160,7 +169,7 @@ public sealed class AuthResponsavelService
         return digitos.Length is 10 or 11 ? digitos : null;
     }
 
-    private static string? NormalizarEmail(string? email)
+    internal static string? NormalizarEmail(string? email)
     {
         if (string.IsNullOrWhiteSpace(email))
         {

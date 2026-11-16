@@ -28,10 +28,10 @@ public class NotificacaoController : ControllerBase
 
 
     [HttpGet("home")]
-    public async Task<IActionResult> ObterHome()
+    public async Task<IActionResult> ObterHome(CancellationToken cancellationToken)
     {
         var result = await _notificacaoService.ObterHomeAsync(
-            ObterUsuarioId(), ObterUsuarioNome());
+            ObterUsuarioId(), ObterUsuarioNome(), cancellationToken);
         return Ok(result);
     }
 

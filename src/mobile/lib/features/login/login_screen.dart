@@ -107,6 +107,8 @@ class _LoginScreenState extends State<LoginScreen> {
       // o login (fail-open): apenas força novo login na próxima execução.
       try {
         await AppSession.save(response);
+        // Endereço reaproveitado pelas telas autenticadas (RF-117).
+        await AppSession.salvarServidor(_servidor!);
       } catch (_) {
         // Ignorado deliberadamente — ver comentário acima.
       }

@@ -292,6 +292,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, CPF, parentesco, e-mail, telefone e senha) | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
 | `GET` | `/api/v1/auth/responsavel/recuperar-senha` | Recuperação de senha pelo responsavel da criança - RF-118 | Não | Thais Lellis |
+| `GET` | `/api/v1/responsavel/perfil` | Consulta do perfil do responsável autenticado (nome, e-mail, CPF, parentesco e telefone) - RF-117 | Sim (`responsavel`) | Gabriel Yuri |
+| `PUT` | `/api/v1/responsavel/perfil` | Edição do nome, do e-mail e do telefone do responsável autenticado - RF-117 | Sim (`responsavel`) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `GET` | `/api/v1/crianca/{criancaId}` | Identificação da criança (CPF, nascimento, sexo, alergias e responsáveis) exibida junto aos dados de saúde (RF-111) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
@@ -783,6 +785,53 @@ O e-mail deve ser válido e estar cadastrado em uma conta de responsável. A nov
 | :---: | :--- | :--- |
 | `400` | `DADOS_INVALIDOS` | E-mail inválido ou ausente, ou nova senha com menos de 6 caracteres |
 | `404` | `RESPONSAVEL_NAO_ENCONTRADO` | Nenhuma conta de responsável encontrada para o e-mail informado |
+
+#### Endpoint: `/api/v1/responsavel/perfil` (Perfil do responsável - RF-117)
+
+O responsável consulta e edita os dados do próprio perfil. A rota **não tem id**: o responsável é identificado pelo token (claim `sub`), então ninguém consegue consultar ou alterar o perfil de outra pessoa. Pelo aplicativo são editáveis o **nome**, o **e-mail** e o **telefone**; CPF e parentesco voltam apenas para leitura.
+
+- **Verbos**: `GET` (consulta) e `PUT` (edição)
+- **Perfil autorizado**: responsável
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e, no `PUT`, `Content-Type: application/json`
+- **Payload de entrada do `PUT` (JSON)**:
+
+```json
+{
+  "nomeCompleto": "Maria Souza",
+  "email": "maria.souza@email.com",
+  "telefone": "(31) 98888-7777"
+}
+```
+
+Os três campos são obrigatórios. O nome passa por `trim` e precisa ter de 3 a 120 caracteres; o e-mail é normalizado (minúsculas, sem espaços) e o telefone é aceito com ou sem máscara e gravado só com os dígitos (10 ou 11, com DDD) — as mesmas regras do cadastro (RF-102). O e-mail é o login do responsável: ele não pode pertencer a outra conta, mas manter o próprio e-mail é permitido. CPF, parentesco e senha não são alterados.
+
+- **Payload de Resposta de Sucesso (`200 OK`)** — igual no `GET` e no `PUT` (já com os dados salvos). A senha nunca é devolvida.
+
+```json
+{
+  "id": "650000000000000000000001",
+  "nomeCompleto": "Maria Souza",
+  "cpf": "22334455628",
+  "parentesco": "Mãe",
+  "email": "maria.souza@email.com",
+  "telefone": "31988887777",
+  "criadoEm": "2026-11-01T10:00:00Z"
+}
+```
+
+- **Respostas de erro**:
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | (`PUT`) Nome ausente, com menos de 3 ou mais de 120 caracteres, e-mail inválido ou telefone sem 10/11 dígitos |
+| `401` | `TOKEN_AUSENTE` / `TOKEN_INVALIDO` / `TOKEN_EXPIRADO` | Sem token, token inválido ou vencido |
+| `403` | `ACESSO_NEGADO` | Token de profissional (perfil sem permissão para a rota) |
+| `404` | `RESPONSAVEL_NAO_ENCONTRADO` | A conta do token não existe mais |
+| `409` | `EMAIL_JA_CADASTRADO` | (`PUT`) O e-mail informado já pertence a outra conta |
+
+- **Onde está no código**: `Controllers/ResponsavelController.cs`, `Services/PerfilResponsavelService.cs`, `DTOs/PerfilResponsavelResponse.cs` e `DTOs/AtualizarPerfilResponsavelRequest.cs`. A gravação usa `IUsuarioService.AtualizarPerfilAsync`, que altera só `nomeCompleto`, `email` e `telefone` no documento do usuário.
+- **Nome atualizado sem novo login**: o token guarda o nome da época do login (claim `nome`), mas o `GET /api/v1/responsavel/home` busca o nome no banco (`NotificacaoService.ObterHomeAsync`). Assim, depois do `PUT`, a home já devolve o nome novo com o mesmo token. A claim só é usada se a conta não for encontrada.
+- **Um e-mail por login (índice único no MongoDB)**: além da verificação feita pelos serviços, a coleção `usuarios` tem o índice único `ux_usuarios_email_responsavel` em `email`, restrito a `tipoUsuario = "responsavel"` (`Data/IndicesMongo.cs`). Ele é criado no startup da API (`IndicesMongoInicializador`, operação idempotente) e cobre o caso de duas requisições simultâneas passarem pela verificação: o MongoDB recusa a segunda gravação e a API responde `409 EMAIL_JA_CADASTRADO`, tanto no cadastro quanto na edição do perfil. Se o banco já tiver e-mails repetidos, o índice não é criado, a API registra no log quais são e continua no ar; basta corrigir as contas e reiniciar. A criação pode ser desligada com `MongoDb:CriarIndicesNoStartup = false` (usado nos testes).
 
 #### Endpoint: `/api/v1/crianca/{criancaId}/anexos` (Anexos e documentos da criança - RF-112)
 O endpoint permite consultar, adicionar, atualizar e remover anexos vinculados a uma criança.
@@ -1442,6 +1491,16 @@ O RF-110 (criação de alertas personalizados para campanhas de vacinas, `POST /
 |**Gerenciamento de Status (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: validação do status inicial e atualização correta para Enviado ao finalizar o fluxo de criação do alerta. | ✔️ Passou |
 |**Canais de Notificação (Push, Email e Todos) (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: canal Push gera notificações individuais por responsável vinculado; múltiplos responsáveis em uma criança geram múltiplas notificações; repetição de responsável em crianças distintas é contabilizada de forma única; canal Email processa sem persistir no repositório de notificações; canal Todos combina as regras. | ✔️ Passou |
 |**Filtro por Faixa Etária Alvo (RF-110)**| Unitário (repositório fake)| CampanhaServiceTests: faixa etária vazia ou inválida notifica todas as crianças; faixa definida restringe estritamente às crianças do intervalo correspondente; validação de limites exatos (idade mínima incluída, idade máxima excluída) e tratamento quando nenhuma criança se enquadra na faixa. | ✔️ Passou |
+
+### Relatório de Testes do Requisito RF-117
+
+O RF-117 (consulta e edição do perfil do responsável, `GET`/`PUT /api/v1/responsavel/perfil`) tem 38 casos em `src/backend/backend.Tests`, sem MongoDB: as contas ficam no `UsuarioServiceFake` (os testes de integração usam a `ApiFactory` com esse fake no lugar do `IUsuarioService`).
+
+| Módulo do Sistema | Tipo de Teste (Unitário/Integração) | Cenários Avaliados | Status da Suíte |
+| :--- | :--- | :--- | :---: |
+| **Consulta e edição do perfil (RF-117)** | Unitário (serviço fake) | `PerfilResponsavelServiceTests` (24 casos): consulta devolve os dados do próprio responsável; conta inexistente ou de profissional retorna não encontrada; edição salva nome e e-mail normalizados (trim e minúsculas) e o telefone só com dígitos (celular e fixo, com máscara); CPF, parentesco e senha não mudam; manter o próprio e-mail é permitido; e-mail de outra conta retorna `EmailJaCadastrado` sem alterar nada; gravação recusada pelo índice único (corrida entre requisições) também retorna `EmailJaCadastrado`; nome vazio, curto ou acima de 120 caracteres, e-mails inválidos e telefones ausentes ou sem 10/11 dígitos retornam `DadosInvalidos` | ✔️ Passou |
+| **Endpoint do perfil (RF-117)** | Integração (API em memória) | `PerfilResponsavelEndpointTests` (12 casos): a home (`GET /api/v1/responsavel/home`) mostra o nome editado com o mesmo token, sem novo login; e-mail gravado por outra requisição ao mesmo tempo → `409 EMAIL_JA_CADASTRADO`; `GET` devolve o perfil do token sem `senhaHash`; sem token → `401 TOKEN_AUSENTE`; token de profissional → `403 ACESSO_NEGADO`; conta removida → `404`; `PUT` atualiza nome, e-mail e telefone e o `GET` seguinte reflete a mudança; o `PUT` altera só a conta do token; e-mail de outra conta → `409 EMAIL_JA_CADASTRADO`; dados inválidos e telefone inválido → `400 DADOS_INVALIDOS`; `PUT` sem token → `401` | ✔️ Passou |
+| **E-mail único no MongoDB (RF-117)** | Unitário | `MapeamentoMongoTests`: o índice `ux_usuarios_email_responsavel` é único, em `email` e restrito a `tipoUsuario = "responsavel"`; `AuthResponsavelServiceTests`: cadastro recusado pelo índice (corrida) retorna `EmailJaCadastrado` sem criar conta. Conferido também num MongoDB local: o índice é criado no startup e barra inserção e edição diretas com e-mail repetido | ✔️ Passou |
 
 ---
 

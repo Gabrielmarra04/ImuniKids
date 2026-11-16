@@ -9,6 +9,23 @@ internal sealed class UsuarioServiceFake : IUsuarioService
 
     internal int Total => _usuarios.Count;
 
+    internal bool SimularCorridaDeEmail { get; set; }
+
+    /// Mesma regra do indice unico do MongoDB (IndicesMongo.EmailResponsavel).
+    private void GarantirEmailUnico(string email, string? usuarioId)
+    {
+        var emUso = _usuarios.Any(usuario =>
+            usuario.Email == email
+            && usuario.TipoUsuario == TiposUsuario.Responsavel
+            && usuario.Id != usuarioId);
+
+        if (SimularCorridaDeEmail || emUso)
+        {
+            SimularCorridaDeEmail = false;
+            throw new EmailJaCadastradoException();
+        }
+    }
+
     public UsuarioServiceFake Adicionar(Usuario usuario)
     {
         _usuarios.Add(usuario);
@@ -32,6 +49,8 @@ internal sealed class UsuarioServiceFake : IUsuarioService
         string senha,
         CancellationToken cancellationToken)
     {
+        GarantirEmailUnico(email, usuarioId: null);
+
         var usuario = new Usuario
         {
             Id = Guid.NewGuid().ToString("N")[..24],
@@ -68,4 +87,27 @@ internal sealed class UsuarioServiceFake : IUsuarioService
 
     public Task<Usuario?> ObterPorIdAsync(string id, CancellationToken cancellationToken) =>
         Task.FromResult(_usuarios.FirstOrDefault(u => u.Id == id));
+
+    public Task<bool> AtualizarPerfilAsync(
+        string usuarioId,
+        string nomeCompleto,
+        string email,
+        string telefone,
+        CancellationToken cancellationToken)
+    {
+        var usuario = _usuarios.FirstOrDefault(candidato =>
+            candidato.Id == usuarioId && candidato.TipoUsuario == TiposUsuario.Responsavel);
+
+        if (usuario is null)
+        {
+            return Task.FromResult(false);
+        }
+
+        GarantirEmailUnico(email, usuarioId);
+
+        usuario.NomeCompleto = nomeCompleto;
+        usuario.Email = email;
+        usuario.Telefone = telefone;
+        return Task.FromResult(true);
+    }
 }

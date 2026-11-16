@@ -37,7 +37,11 @@ class AppSession {
       return null;
     }
 
-    final login = LoginResponse(token: token, tipoUsuario: tipo, expiraEm: expiraEm);
+    final login = LoginResponse(
+      token: token,
+      tipoUsuario: tipo,
+      expiraEm: expiraEm,
+    );
     if (!valida(login)) {
       await clear();
       return null;
@@ -64,4 +68,13 @@ class AppSession {
     await prefs.remove(_tipoKey);
     await prefs.remove(_expiraKey);
   }
+
+  static const String _servidorKey = 'session.servidor';
+
+  static Future<void> salvarServidor(String url) async {
+    await SharedPreferencesAsync().setString(_servidorKey, url);
+  }
+
+  static Future<String?> carregarServidor() =>
+      SharedPreferencesAsync().getString(_servidorKey);
 }
