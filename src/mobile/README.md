@@ -26,8 +26,28 @@ A interface do app usa **[Forui](https://forui.dev/docs)** (widgets `F*`, inspir
 `#1C6B6B` é a cor principal (`ImuniColors.primary` em `lib/core/config/brand_colors.dart`), aplicada ao tema Forui em `lib/app.dart` via `FColors.copyWith` + factory `FThemeData(...)`:
 
 - **Botão** (`FButton` variante primary): fundo na cor da marca; hover/pressed/disabled derivam de `colors.primary` automaticamente.
+- **Wordmark "ImuniKids"**: ícone `FLucideIcons.stethoscope` em `primary` + texto em `ImuniColors.accent` (`#F59E0B`), como no portal web — a cor de destaque fica restrita à marca (contraste baixo para texto de corpo).
 - **Títulos**: telas usam `context.theme.colors.primary` (login) e delta de estilo no `FHeader` (home).
-- **Links/CTAs de texto**: usar sempre `context.theme.colors.primary` (entra com o "Criar conta"/"Esqueci a senha" da fase 2).
+- **Links/CTAs de texto**: usar sempre `context.theme.colors.primary` — implementado em `lib/core/widgets/imuni_link.dart` (`ImuniLink`): "Não tem conta · Criar conta" no login e "Já tenho conta · Entrar" no cadastro.
+
+## 📝 Cadastro de Responsável (RF-102 — fase 2)
+
+O link **Não tem conta · Criar conta**, no rodapé do login, abre
+`lib/features/cadastro/criar_conta_screen.dart`. A tela usa `FHeader.nested`
+com o título alinhado à esquerda (`ImuniKids - Criar conta`, marca em
+`ImuniColors.accent`) e botão de voltar, formulário direto no corpo (sem
+cartão) em uma coluna centralizada de até 440 dp, e o parentesco é um
+`FSelect` com a lista predefinida (`_parentescos`) — CPF e parentesco ocupam
+uma linha inteira cada.
+O formulário (nome completo, CPF, parentesco, e-mail, telefone, senha e
+confirmação) repete no cliente os limites do backend
+(`AuthResponsavelService`): nome 3–120, parentesco 3–40, CPF com 11 dígitos,
+telefone com DDD (10 ou 11), e-mail válido e senha com ao menos 6 caracteres.
+
+O `POST /api/v1/auth/responsavel/cadastro` responde `201` **sem token**: ao
+concluir, a tela volta para o login com o e-mail pré-preenchido, e o JWT é
+obtido no login. `409` (e-mail/CPF já cadastrado) é exibido no `FToast` com a
+mensagem do backend.
 
 ## ⚡ Usuário de Teste Pré-preenchido
 
@@ -173,13 +193,14 @@ Fluxo: suba o backend (`dotnet run --launch-profile http`), escolha o dispositiv
 
 Responsável pelo módulo: **Melquizedeque S. Lobo (`zdekdev`)** — RF-101/RF-102.
 
-| Fase | Entrega                                                                                   |   RF   | Status |
-| :--- | :---------------------------------------------------------------------------------------- | :----: | :----: |
-| 1    | Tela de login do responsável (`POST /api/v1/auth/responsavel/login`)                      | RF-102 |   ✅   |
-| 1    | Tela inicial vazia (esqueleto de navegação)                                               | RF-116 |   ✅   |
-| 2    | Cadastro de responsável + vinculação de criança                                           | RF-102 |   ⏳   |
-| 3    | Conteúdo da tela inicial (crianças vinculadas, carteira, histórico, notificações, perfil) | RF-116 |   ⏳   |
-| 3    | Recuperação de senha                                                                      | RF-118 |   ⏳   |
+| Fase | Entrega                                                                                                                  |   RF   | Status |
+| :--- | :----------------------------------------------------------------------------------------------------------------------- | :----: | :----: |
+| 1    | Tela de login do responsável (`POST /api/v1/auth/responsavel/login`)                                                     | RF-102 |   ✅   |
+| 1    | Tela inicial vazia (esqueleto de navegação)                                                                              | RF-116 |   ✅   |
+| 2    | Cadastro de responsável (`POST /api/v1/auth/responsavel/cadastro`)                                                       | RF-102 |   ✅   |
+| 2    | Vinculação de criança ao responsável                                                                                     | RF-102 |   ⏳   |
+| 3    | Conteúdo da tela inicial (crianças vinculadas, carteira, histórico, notificações, perfil)                                | RF-116 |   ⏳   |
+| 3    | Recuperação de senha                                                                                                     | RF-118 |   ⏳   |
 | 3    | Perfil do responsável: consulta e edição de nome/e-mail/telefone (`GET`/`PUT /api/v1/responsavel/perfil`) — Gabriel Yuri | RF-117 |   ✅   |
 
 ### 👤 Perfil do responsável (RF-117)
@@ -207,7 +228,14 @@ lib/
 │   ├── models/perfil_models.dart # perfil do responsável (RF-117)
 │   ├── models/home_models.dart   # dados da tela inicial
 │   └── session/app_session.dart  # JWT + URL do servidor persistidos
+│   ├── api/auth_api.dart         # POST /api/v1/auth/responsavel/{cadastro,login}
+│   ├── api/api_exception.dart    # erros tipados {errorCode, message}
+│   ├── models/login_models.dart  # espelhos dos DTOs do backend (login + cadastro)
+│   └── widgets/                  # ImuniCard (cartão) e ImuniLink (links de rodapé)
 └── features/
+    ├── login/login_screen.dart         # RF-102 (fase 1)
+    ├── cadastro/criar_conta_screen.dart # RF-102 (fase 2)
+    └── home/home_screen.dart           # RF-116 (esqueleto)
     ├── login/login_screen.dart   # RF-102 (fase 1)
     ├── home/home_screen.dart     # RF-116 (esqueleto): saudação com o nome + atalho para o perfil
     └── perfil/perfil_screen.dart # RF-117: tela "Meu perfil" + modal "Editar dados"

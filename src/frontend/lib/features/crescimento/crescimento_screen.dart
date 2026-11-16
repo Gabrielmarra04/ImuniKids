@@ -278,25 +278,25 @@ class _Indicador {
 final List<_Indicador> _indicadores = [
   _Indicador(
     nome: 'Peso',
-    titulo: 'Curva de crescimento — Peso por idade (kg)',
+    titulo: 'Curva de crescimento — Peso (kg)',
     cor: ImuniColors.primary,
     valor: (i) => i.peso,
   ),
   _Indicador(
     nome: 'Altura',
-    titulo: 'Curva de crescimento — Altura por idade (cm)',
+    titulo: 'Curva de crescimento — Altura (cm)',
     cor: ImuniColors.primary,
     valor: (i) => i.altura,
   ),
   _Indicador(
     nome: 'IMC',
-    titulo: 'Curva de crescimento — IMC por idade (kg/m²)',
+    titulo: 'Curva de crescimento — IMC (kg/m²)',
     cor: ImuniColors.primary,
     valor: (i) => i.imc,
   ),
   _Indicador(
     nome: 'Perímetro cefálico',
-    titulo: 'Curva de crescimento — Perímetro cefálico por idade (cm)',
+    titulo: 'Curva de crescimento — Perímetro cefálico (cm)',
     cor: ImuniColors.primary,
     valor: (i) => i.perimetroCefalico,
   ),
@@ -324,7 +324,7 @@ class _ConteudoState extends State<_Conteudo> {
     final pontos = <PontoGrafico>[];
     for (final i in itens) {
       final v = indicador.valor(i);
-      if (v != null) pontos.add(PontoGrafico(i.idadeMeses, v));
+      if (v != null) pontos.add(PontoGrafico(_data(i.dataConsulta), v));
     }
 
     return Column(

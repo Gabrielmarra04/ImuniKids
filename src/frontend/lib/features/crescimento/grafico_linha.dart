@@ -2,15 +2,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// Ponto do gráfico: [x] = idade em meses, [y] = valor medido.
+/// Ponto do gráfico: [rotulo] = texto embaixo do ponto (data), [y] = valor medido.
 class PontoGrafico {
-  const PontoGrafico(this.x, this.y);
+  const PontoGrafico(this.rotulo, this.y);
 
-  final int x;
+  final String rotulo;
   final double y;
 }
 
-/// Gráfico de linha simples (eixo X = idade em meses).
+/// Gráfico de linha simples: um ponto por medição, na ordem em que foram registradas.
+///
+/// Desenhado com `CustomPaint` para não adicionar dependências ao projeto.
 class GraficoLinha extends StatelessWidget {
   const GraficoLinha({
     super.key,
@@ -64,7 +66,9 @@ class _GraficoLinhaPainter extends CustomPainter {
   static const double _direita = 14;
   static const double _topo = 12;
   static const double _base = 48;
+  static const double _margemX = 24;
   static const int _divisoesY = 4;
+  static const int _maxRotulos = 6;
 
   String _formata(double v) => v.toStringAsFixed(1).replaceAll('.', ',');
 
@@ -82,12 +86,7 @@ class _GraficoLinhaPainter extends CustomPainter {
     final area = Rect.fromLTRB(_esquerda, _topo, size.width - _direita, size.height - _base);
     if (area.width <= 0 || area.height <= 0) return;
 
-    var minX = pontos.map((p) => p.x).reduce(math.min).toDouble();
-    var maxX = pontos.map((p) => p.x).reduce(math.max).toDouble();
-    if (minX == maxX) {
-      minX -= 1;
-      maxX += 1;
-    }
+    final n = pontos.length;
 
     var minY = pontos.map((p) => p.y).reduce(math.min);
     var maxY = pontos.map((p) => p.y).reduce(math.max);
@@ -96,10 +95,13 @@ class _GraficoLinhaPainter extends CustomPainter {
     minY -= folga;
     maxY += folga;
 
-    double dx(num x) => area.left + (x - minX) / (maxX - minX) * area.width;
+    // Os pontos ficam igualmente espaçados, na ordem em que foram registrados.
+    final inicioX = area.left + _margemX;
+    final fimX = area.right - _margemX;
+    double dx(int i) => n == 1 ? area.center.dx : inicioX + i / (n - 1) * (fimX - inicioX);
     double dy(double y) => area.bottom - (y - minY) / (maxY - minY) * area.height;
 
-    // Grade horizontal e rótulos do eixo Y
+    // Grade horizontal e rótulos do eixo Y.
     final gradePaint = Paint()
       ..color = corGrade
       ..strokeWidth = 1;
@@ -110,21 +112,21 @@ class _GraficoLinhaPainter extends CustomPainter {
       _texto(canvas, _formata(valor), Offset(area.left - 6, y), centralizado: false);
     }
 
-    // Rótulos do eixo X
-    final idades = pontos.map((p) => p.x).toSet().toList()..sort();
-    final passo = (idades.length / 6).ceil().clamp(1, idades.length);
-    for (var i = 0; i < idades.length; i += passo) {
-      _texto(canvas, '${idades[i]}', Offset(dx(idades[i]), area.bottom + 8), centralizado: true);
+    // Rótulos do eixo X (datas), no máximo 6, sempre com o primeiro e o último.
+    final indices = n <= _maxRotulos
+        ? List<int>.generate(n, (i) => i)
+        : {for (var k = 0; k < _maxRotulos; k++) (k * (n - 1) / (_maxRotulos - 1)).round()}.toList();
+    for (final i in indices) {
+      _texto(canvas, pontos[i].rotulo, Offset(dx(i), area.bottom + 8), centralizado: true);
     }
 
-    _texto(canvas, 'Idade (meses)', Offset(area.center.dx, area.bottom + 28), centralizado: true);
+    _texto(canvas, 'Medições (data da consulta)', Offset(area.center.dx, area.bottom + 28), centralizado: true);
 
-    // Linha
-    final ordenados = [...pontos]..sort((a, b) => a.x.compareTo(b.x));
-    if (ordenados.length > 1) {
-      final caminho = Path()..moveTo(dx(ordenados.first.x), dy(ordenados.first.y));
-      for (final p in ordenados.skip(1)) {
-        caminho.lineTo(dx(p.x), dy(p.y));
+    // Linha.
+    if (n > 1) {
+      final caminho = Path()..moveTo(dx(0), dy(pontos.first.y));
+      for (var i = 1; i < n; i++) {
+        caminho.lineTo(dx(i), dy(pontos[i].y));
       }
       canvas.drawPath(
         caminho,
@@ -136,14 +138,14 @@ class _GraficoLinhaPainter extends CustomPainter {
       );
     }
 
-    // Pontos
+    // Pontos.
     final preenchimento = Paint()..color = cor;
     final contorno = Paint()
       ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
-    for (final p in ordenados) {
-      final centro = Offset(dx(p.x), dy(p.y));
+    for (var i = 0; i < n; i++) {
+      final centro = Offset(dx(i), dy(pontos[i].y));
       canvas.drawCircle(centro, 4.5, preenchimento);
       canvas.drawCircle(centro, 4.5, contorno);
     }

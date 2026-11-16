@@ -3,6 +3,8 @@
 /// Espelham os DTOs do backend (fonte da verdade):
 /// * `src/backend/DTOs/LoginResponsavelRequest.cs`
 /// * `src/backend/DTOs/LoginResponse.cs`
+/// * `src/backend/DTOs/CadastroResponsavelRequest.cs`
+/// * `src/backend/DTOs/CadastroResponsavelResponse.cs`
 ///
 /// A serialização do ASP.NET Core usa camelCase (`email`, `senha`…), então
 /// as chaves aqui seguem o mesmo padrão.
@@ -40,4 +42,71 @@ class LoginResponse {
     tipoUsuario: json['tipoUsuario'] as String,
     expiraEm: DateTime.parse(json['expiraEm'] as String),
   );
+}
+
+/// Corpo do `POST /api/v1/auth/responsavel/cadastro`.
+///
+/// O backend normaliza CPF/telefone (remove não dígitos) e valida:
+/// nome (3–120), parentesco (3–40), CPF com dígito verificador, telefone com
+/// 10 ou 11 dígitos, e-mail válido e senha com ao menos 6 caracteres.
+class CadastroResponsavelRequest {
+  const CadastroResponsavelRequest({
+    required this.nomeCompleto,
+    required this.cpf,
+    required this.parentesco,
+    required this.email,
+    required this.telefone,
+    required this.senha,
+  });
+
+  final String nomeCompleto;
+  final String cpf;
+  final String parentesco;
+  final String email;
+  final String telefone;
+  final String senha;
+
+  Map<String, dynamic> toJson() => {
+    'nomeCompleto': nomeCompleto,
+    'cpf': cpf,
+    'parentesco': parentesco,
+    'email': email,
+    'telefone': telefone,
+    'senha': senha,
+  };
+}
+
+/// Resposta 201 do `POST /api/v1/auth/responsavel/cadastro`.
+///
+/// Não inclui token: após o cadastro o responsável volta ao login para
+/// autenticar (o backend só emite JWT na rota de login).
+class CadastroResponsavelResponse {
+  const CadastroResponsavelResponse({
+    required this.id,
+    required this.nomeCompleto,
+    required this.cpf,
+    required this.parentesco,
+    required this.email,
+    required this.telefone,
+    required this.criadoEm,
+  });
+
+  final String id;
+  final String nomeCompleto;
+  final String cpf;
+  final String parentesco;
+  final String email;
+  final String telefone;
+  final DateTime criadoEm;
+
+  factory CadastroResponsavelResponse.fromJson(Map<String, dynamic> json) =>
+      CadastroResponsavelResponse(
+        id: json['id'] as String,
+        nomeCompleto: json['nomeCompleto'] as String,
+        cpf: json['cpf'] as String,
+        parentesco: json['parentesco'] as String,
+        email: json['email'] as String,
+        telefone: json['telefone'] as String,
+        criadoEm: DateTime.parse(json['criadoEm'] as String),
+      );
 }
