@@ -192,7 +192,7 @@ flowchart LR
 
 - **Página 7: Evolução do crescimento (RF-108)**: `lib/features/crescimento/crescimento_screen.dart`, que chama `GET /api/v1/crianca/{criancaId}/crescimento` e ordena as medições pela data da consulta. A tela tem:
   - **cabeçalho** com o nome da criança, o selo "Autorizado" e até quando o acesso vale;
-  - **gráfico de linha** (desenhado com `CustomPainter` em `grafico_linha.dart`, sem biblioteca externa) da idade em meses × valor; os botões **Peso**, **Altura**, **IMC** e **Perímetro cefálico** trocam o indicador e o título do gráfico;
+  - **gráfico de linha** (desenhado com `CustomPainter` em `grafico_linha.dart`, sem biblioteca externa) com um ponto por medição, na ordem em que foram registradas, e a data da consulta embaixo de cada ponto; os botões **Peso**, **Altura**, **IMC** e **Perímetro cefálico** trocam o indicador e o título do gráfico;
   - **Última medição**: data, idade, peso, altura, IMC e perímetro cefálico;
   - **Histórico de medições**: tabela com todas as consultas.
   <img width="1512" height="804" alt="preview-2" src="https://github.com/user-attachments/assets/9c1a97e5-4e90-44d9-ac6b-721d19338be1" />
