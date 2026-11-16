@@ -115,6 +115,13 @@ sequenceDiagram
 
 A `VacinacaoApi` usa o `ApiClient` para buscar as vacinas aplicadas da criança (`GET /api/v1/crianca/{criancaId}/vacinacao`). Essa lista é usada no histórico (RF-104) e para calcular a próxima dose (RF-105).
 
+**Calendário vacinal e próxima dose (T4.5, RF-105).** A próxima dose é calculada no próprio app, sem endpoint novo no backend:
+
+- `calendario_vacinal.dart` guarda as vacinas do calendário e a idade (em meses) em que cada dose deve ser tomada;
+- `situacao_calendario.dart` calcula a data prevista de cada dose a partir da data de nascimento e compara com o histórico vindo da `VacinacaoApi` (pelo nome da vacina e da dose);
+- cada dose fica como `aplicada`, `atrasada` (data prevista já passou) ou `pendente` (data ainda vai chegar), e a lista é ordenada pela data prevista;
+- a próxima dose é a primeira da lista que ainda não foi aplicada. Se houver dose atrasada, ela vem primeiro. Se todas estiverem aplicadas, não há próxima dose.
+
 ---
 
 # 4. Estratégia e Relatório de Testes Móveis
@@ -143,6 +150,7 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 | **Fluxo de cadastro (ponta a ponta)** | Instrumentado (manual, via adb) | Navegação login → criar conta, abertura do select de parentesco e validação dos campos no aparelho | ✔️ Passou |
 | **ApiClient** | Unitário | Token no cabeçalho, corpo JSON no POST, `204` sem corpo, 401 com e sem token (`aoSessaoExpirada`), 403 com `errorCode` e resposta que não é JSON | ✔️ Passou |
 | **VacinacaoApi** | Unitário | GET na rota da criança com token, lista de vacinas, lista vazia, resposta inesperada, 403 e 401 | ✔️ Passou |
+| **Calendário vacinal** | Unitário | `somarMeses` (fim do mês), situação de cada dose (aplicada, atrasada, pendente) e escolha da próxima dose | ✔️ Passou |
 
 ---
 
