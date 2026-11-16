@@ -87,7 +87,7 @@ void main() {
     expect(find.text('Última medição'), findsOneWidget);
     expect(find.text('Idade: 24 meses'), findsOneWidget);
     expect(find.text('Histórico de medições'), findsOneWidget);
-    expect(find.text('Curva de crescimento — Peso por idade (kg)'), findsOneWidget);
+    expect(find.text('Curva de crescimento — Peso (kg)'), findsOneWidget);
   });
 
   testWidgets('trocar o indicador muda o título do gráfico', (tester) async {
@@ -96,12 +96,12 @@ void main() {
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Altura'));
     await tester.pumpAndSettle();
-    expect(find.text('Curva de crescimento — Altura por idade (cm)'), findsOneWidget);
+    expect(find.text('Curva de crescimento — Altura (cm)'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Perímetro cefálico'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Curva de crescimento — Perímetro cefálico por idade (cm)'),
+      find.text('Curva de crescimento — Perímetro cefálico (cm)'),
       findsOneWidget,
     );
   });
