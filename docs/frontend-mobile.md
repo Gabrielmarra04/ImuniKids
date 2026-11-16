@@ -56,12 +56,21 @@ Abaixo detalhe como as interfaces visuais e os comportamentos nativos físicos f
 Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi construído na prática.
 
 *   **Página 1: Login / Autenticação Móvel**: o app abre nesta tela quando não há sessão válida, com os campos **E-mail** e **Senha** (com botão de mostrar/ocultar). Ao tocar em **Entrar**, os campos são validados, o app envia `POST /api/v1/auth/responsavel/login` e, com credenciais válidas, persiste a sessão e abre a tela inicial; em caso de falha, exibe um aviso e permanece na tela.
-*   **Página 2: Visualizador Operacional com Mapa / GPS**: ...
+*   **Página 2: Cadastro de responsável (Criar conta, RF-102)**: aberta pelo link **Criar conta** no login, reúne nome, CPF, parentesco (`FSelect` com opções predefinidas), e-mail, telefone, senha e confirmação, validando os mesmos limites do backend. Em **Criar conta**, envia `POST /api/v1/auth/responsavel/cadastro`; com `201` volta ao login com o e-mail preenchido e `400`/`409` viram aviso em `FToast`. Botão de voltar, link **Já tenho conta · Entrar** e gesto nativo retornam ao login.
+*   **Página 3: Visualizador Operacional com Mapa / GPS**: ...
 
 *Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:*
 ```
 [Insira aqui fotos/capturas do app móvel para evidência física de telas e transições]
 ```
+
+**Evidências capturadas em aparelho real (realme RMX3081, Android 13):**
+
+<img width="300" alt="Tela de login do responsável: marca ImuniKids, campos de e-mail e senha, botão Entrar e link Criar conta" src="./img/mobile-login.png" />
+
+<img width="300" alt="Tela Criar conta: app bar com voltar e título, formulário de nome, CPF, parentesco, e-mail, telefone e senhas" src="./img/mobile-cadastro.png" />
+
+<img width="300" alt="Select de parentesco aberto com as opções Mãe, Pai, Avó, Avô, Tia, Tio e Irmã" src="./img/mobile-cadastro-parentesco.png" />
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
