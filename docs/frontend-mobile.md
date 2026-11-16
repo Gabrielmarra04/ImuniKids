@@ -60,17 +60,6 @@ Descreva as telas desenvolvidas e como o encadeamento de fluxo de gestos foi con
 - **Página 2: Cadastro de responsável (Criar conta, RF-102)**: aberta pelo link **Criar conta** no login, reúne nome, CPF, parentesco (`FSelect` com opções predefinidas), e-mail, telefone, senha e confirmação, validando os mesmos limites do backend. Em **Criar conta**, envia `POST /api/v1/auth/responsavel/cadastro`; com `201` volta ao login com o e-mail preenchido e `400`/`409` viram aviso em `FToast`. Botão de voltar, link **Já tenho conta · Entrar** e gesto nativo retornam ao login.
 - **Página 3: Visualizador Operacional com Mapa / GPS**: ...
 
-* **Página 1: Login / Autenticação Móvel**: o app abre nesta tela quando não há sessão válida, com os campos **E-mail** e **Senha** (com botão de mostrar/ocultar). Ao tocar em **Entrar**, os campos são validados, o app envia `POST /api/v1/auth/responsavel/login` e, com credenciais válidas, persiste a sessão e abre a tela inicial; em caso de falha, exibe um aviso e permanece na tela.
-* **Página 2: Perfil do responsável (RF-117)**: aberta pelo ícone de perfil no cabeçalho da tela inicial. A tela **Meu perfil** chama `GET /api/v1/responsavel/perfil` com o token da sessão e mostra nome, e-mail, CPF, parentesco e telefone (CPF e telefone formatados). O botão **Editar dados** abre um modal com **nome**, **e-mail** e **telefone** já preenchidos: o app valida os campos (nome de 3 a 120 caracteres, e-mail válido, telefone com DDD de 10 ou 11 dígitos, enviado só com os dígitos), envia `PUT /api/v1/responsavel/perfil` e, com sucesso, fecha o modal, atualiza a tela e exibe o aviso "Perfil atualizado". Se o e-mail já pertence a outra conta (`409`), o erro aparece no próprio campo e o modal continua aberto; **Cancelar** fecha sem salvar; com a sessão expirada (`401`), o app limpa a sessão e volta ao login. CPF e parentesco são somente leitura.
-
-_Insira ou anexe Screenshots funcionais do aplicativo rodando em um emulador ou aparelho real:_
-
-Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend local com MongoDB:
-
-|                                Meu perfil                                 |                                Modal "Editar dados"                                |                                      Após salvar                                       |
-| :-----------------------------------------------------------------------: | :--------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: |
-| <img src="img/mobile-rf117-perfil.png" width="220" alt="Tela Meu perfil"> | <img src="img/mobile-rf117-editar-dados.png" width="220" alt="Modal Editar dados"> | <img src="img/mobile-rf117-perfil-atualizado.png" width="220" alt="Perfil atualizado"> |
-
 **Evidências capturadas em aparelho real (realme RMX3081, Android 13):**
 
 <img width="300" alt="Tela de login do responsável: marca ImuniKids, campos de e-mail e senha, botão Entrar e link Criar conta" src="./img/mobile-login.png" />
@@ -78,6 +67,16 @@ Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend l
 <img width="300" alt="Tela Criar conta: app bar com voltar e título, formulário de nome, CPF, parentesco, e-mail, telefone e senhas" src="./img/mobile-cadastro.png" />
 
 <img width="300" alt="Select de parentesco aberto com as opções Mãe, Pai, Avó, Avô, Tia, Tio e Irmã" src="./img/mobile-cadastro-parentesco.png" />
+
+
+* **Página 4: Login / Autenticação Móvel**: o app abre nesta tela quando não há sessão válida, com os campos **E-mail** e **Senha** (com botão de mostrar/ocultar). Ao tocar em **Entrar**, os campos são validados, o app envia `POST /api/v1/auth/responsavel/login` e, com credenciais válidas, persiste a sessão e abre a tela inicial; em caso de falha, exibe um aviso e permanece na tela.
+* **Página 5: Perfil do responsável (RF-117)**: aberta pelo ícone de perfil no cabeçalho da tela inicial. A tela **Meu perfil** chama `GET /api/v1/responsavel/perfil` com o token da sessão e mostra nome, e-mail, CPF, parentesco e telefone (CPF e telefone formatados). O botão **Editar dados** abre um modal com **nome**, **e-mail** e **telefone** já preenchidos: o app valida os campos (nome de 3 a 120 caracteres, e-mail válido, telefone com DDD de 10 ou 11 dígitos, enviado só com os dígitos), envia `PUT /api/v1/responsavel/perfil` e, com sucesso, fecha o modal, atualiza a tela e exibe o aviso "Perfil atualizado". Se o e-mail já pertence a outra conta (`409`), o erro aparece no próprio campo e o modal continua aberto; **Cancelar** fecha sem salvar; com a sessão expirada (`401`), o app limpa a sessão e volta ao login. CPF e parentesco são somente leitura.
+
+Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend local com MongoDB:
+
+|                                Meu perfil                                 |                                Modal "Editar dados"                                |                                      Após salvar                                       |
+| :-----------------------------------------------------------------------: | :--------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: |
+| <img src="img/mobile-rf117-perfil.png" width="220" alt="Tela Meu perfil"> | <img src="img/mobile-rf117-editar-dados.png" width="220" alt="Modal Editar dados"> | <img src="img/mobile-rf117-perfil-atualizado.png" width="220" alt="Perfil atualizado"> |
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
