@@ -123,21 +123,24 @@ A `VacinacaoApi` usa o `ApiClient` para buscar as vacinas aplicadas da criança 
 
 [Explique a abordagem de testes focados na usabilidade móvel. Se houveram testes automatizados de componentes ou testes dinâmicos de renderização física, detalhe localmente.]
 
-A estratégia combina testes automatizados no Flutter com validação instrumentada em aparelho real. Os automatizados cobrem o contrato da API de login, a persistência da sessão e a renderização/validação da tela de login, sem depender de rede (descoberta do servidor e cliente HTTP isolados). A validação ponta a ponta foi feita em aparelho Android real (realme RMX3081): descoberta do servidor na rede Wi-Fi, login contra o backend em Docker, reabertura do app direto no painel e logout.
+A estratégia combina testes automatizados no Flutter com validação instrumentada em aparelho real. Os automatizados cobrem os contratos das APIs de login e de cadastro, a persistência da sessão e a renderização/validação das telas de login e de cadastro, sem depender de rede (descoberta do servidor e cliente HTTP isolados). A validação ponta a ponta foi feita em aparelho Android real (realme RMX3081): descoberta do servidor na rede Wi-Fi, login contra o backend em Docker, reabertura do app direto no painel, logout, navegação até o cadastro, seleção de parentesco e validação dos campos do formulário.
 
 ## 4.1. Suíte de Testes Mobile
 
 - **Ferramenta de Teste Utilizada**: `flutter_test` (SDK do Flutter), com `MockClient` do pacote `http` e `InMemorySharedPreferencesAsync` para isolar rede e armazenamento.
 - **Comando de Execução**: `flutter test` (análise estática com `flutter analyze`).
+- **Resultado da última execução**: 30 testes, todos passando; `flutter analyze` sem issues.
 
 ### Tabela de Cobertura de Testes Mobile:
 
 | Tela / Módulo Móvel | Tipo de Teste (Unitário/Instrumentado) | Comportamento Validado | Status da Suíte |
 | :--- | :--- | :--- | :---: |
-| **Tela de Login** | Componente (widget test) | Renderização dos campos e validação de e-mail/senha vazios sem acesso à rede | ✔️ Passou |
-| **AuthApi** | Unitário | Payload do login e tratamento de 200/400/401 (`ApiException`) | ✔️ Passou |
+| **Tela de Login** | Componente (widget test) | Renderização dos campos, validação de e-mail/senha vazios sem acesso à rede, navegação ao cadastro pelo link "Criar conta" e layout em tela pequena (320×568) | ✔️ Passou |
+| **Tela de Criar conta** | Componente (widget test) | Renderização do app bar e dos campos (incluindo o `FSelect` de parentesco), validação de todos os campos sem acesso à rede e layout em tela pequena (320×568) | ✔️ Passou |
+| **AuthApi** | Unitário | Login: payload e tratamento de 200/400/401 (`ApiException`). Cadastro: payload e tratamento de 201/409/400 | ✔️ Passou |
 | **AppSession** | Unitário | Persistência, expiração, registro inválido e logout | ✔️ Passou |
 | **Fluxo de login (ponta a ponta)** | Instrumentado (manual, via adb) | Descoberta do servidor, login real no backend Docker, reabertura direto no painel e logout | ✔️ Passou |
+| **Fluxo de cadastro (ponta a ponta)** | Instrumentado (manual, via adb) | Navegação login → criar conta, abertura do select de parentesco e validação dos campos no aparelho | ✔️ Passou |
 | **ApiClient** | Unitário | Token no cabeçalho, corpo JSON no POST, `204` sem corpo, 401 com e sem token (`aoSessaoExpirada`), 403 com `errorCode` e resposta que não é JSON | ✔️ Passou |
 | **VacinacaoApi** | Unitário | GET na rota da criança com token, lista de vacinas, lista vazia, resposta inesperada, 403 e 401 | ✔️ Passou |
 
