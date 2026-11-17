@@ -57,6 +57,7 @@ builder.Services.Configure<DatasusOptions>(builder.Configuration.GetSection(Data
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection(MongoDbSettings.SectionName));
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
 builder.Services.Configure<SeedSettings>(builder.Configuration.GetSection(SeedSettings.SectionName));
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddOptions<AutorizacaoSettings>()
     .Bind(builder.Configuration.GetSection(AutorizacaoSettings.SectionName))
     .Validate(
@@ -110,8 +111,12 @@ builder.Services.AddHostedService<IndicesMongoInicializador>();
 builder.Services.AddHostedService<TestDataSeeder>();
 
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
-var jwtSecretKey = jwtSection["SecretKey"]
-    ?? throw new InvalidOperationException("Configuração 'Jwt:SecretKey' não foi definida em appsettings.json.");
+// Em produção a chave vem da variável de ambiente Jwt__SecretKey; sem ela a
+// API não sobe, para nunca assinar tokens com uma chave conhecida.
+var jwtSecretKey = jwtSection["SecretKey"];
+if (string.IsNullOrWhiteSpace(jwtSecretKey) || jwtSecretKey.Length < 32)
+    throw new InvalidOperationException(
+        "Configuração 'Jwt:SecretKey' ausente ou com menos de 32 caracteres. Defina a variável de ambiente Jwt__SecretKey.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

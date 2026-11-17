@@ -57,6 +57,7 @@ coverage/
 # Segredos locais
 # =========================
 .env
- 
+.env.azure
+
 AGENTS.md
 skills-lock.json

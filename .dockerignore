@@ -20,3 +20,8 @@ videos
 help
 ai
 .agents
+
+# Segredos locais nunca entram no contexto de build.
+.env
+.env.azure
+deploy

@@ -1,8 +1,11 @@
+using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Models;
 using ImuniKids.Backend.Repositories;
 using ImuniKids.Backend.Services;
 using ImuniKids.Backend.Tests.Suporte;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace ImuniKids.Backend.Tests;
 
@@ -151,7 +154,10 @@ file static class Fabrica
             campanhaRepo ?? new CampanhaRepositoryFake(),
             notificacaoRepo ?? new NotificacaoRepositoryFake(),
             criancaRepo ?? new CriancaRepositoryFakeLocal(),
-            usuarioService ?? new UsuarioServiceFake());
+            usuarioService ?? new UsuarioServiceFake(),
+            // SMTP sem credenciais: os testes nunca enviam e-mail de verdade.
+            Options.Create(new SmtpSettings()),
+            NullLogger<CampanhaService>.Instance);
 }
 
 public class CampanhaServiceTests
