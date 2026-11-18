@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Desenvolvimento: libera HTTP para o backend local (Docker na porta
+         5050, descoberto na rede Wi-Fi). O APK de release aceita só HTTPS. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,12 +36,13 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // Pré-preenchidos com a conta de teste (RF-102) para agilizar a validação.
+  // Pré-preenchidos com a conta de teste (RF-102) só em debug: no APK de
+  // release (produção) os campos abrem vazios.
   final TextEditingController _email = TextEditingController(
-    text: TestCredentials.email,
+    text: kDebugMode ? TestCredentials.email : '',
   );
   final TextEditingController _senha = TextEditingController(
-    text: TestCredentials.senha,
+    text: kDebugMode ? TestCredentials.senha : '',
   );
 
   bool _procurando = true;

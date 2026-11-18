@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Testes de desempenho contra o backend local (HTTP). -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
