@@ -78,6 +78,15 @@ Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend l
 | :-----------------------------------------------------------------------: | :--------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------: |
 | <img src="img/mobile-rf117-perfil.png" width="220" alt="Tela Meu perfil"> | <img src="img/mobile-rf117-editar-dados.png" width="220" alt="Modal Editar dados"> | <img src="img/mobile-rf117-perfil-atualizado.png" width="220" alt="Perfil atualizado"> |
 
+- **Próxima dose (RF-105)**: recebe o id da criança e mostra o nome, a data de nascimento e um cartão com a próxima dose (vacina, dose, data prevista e se está atrasada ou no prazo). Abaixo, lista o calendário de vacinação com a situação de cada dose (aplicada, atrasada ou prevista). Enquanto carrega, mostra um indicador de progresso e se houver erro, mostra a mensagem e o botão **Tentar novamente**.
+
+Próxima dose (RF-105), no emulador Android (Pixel 8 Pro) contra o backend local com MongoDB:
+
+|                                              Próxima dose                                               |                                              Calendário de vacinação                                               |
+| :-----------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------: |
+| <img src="img/mobile-proxima-dose.png" width="220" alt="Tela Próxima dose com o cartão da próxima dose"> | <img src="img/mobile-proxima-dose-calendario.png" width="220" alt="Calendário com doses aplicadas e atrasadas"> |
+
+
 ## 2.2. Integração de Hardware e Recursos Nativos
 
 [Descreva de forma detalhada de que maneira o aplicativo faz uso ou integra componentes físicos do smartphone. Explique a lógica de códigos para ler dados de: Geolocalização/GPS (como rastreio em tempo real), Câmera/Leitor de código de barras, Armazenamento local leve para modo offline (AsyncStorage, SQLite) ou notificações push.]
@@ -141,7 +150,7 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 
 - **Ferramenta de Teste Utilizada**: `flutter_test` (SDK do Flutter), com `MockClient` do pacote `http` e `InMemorySharedPreferencesAsync` para isolar rede e armazenamento.
 - **Comando de Execução**: `flutter test` (análise estática com `flutter analyze`).
-- **Resultado da última execução**: 30 testes, todos passando; `flutter analyze` sem issues.
+- **Resultado da última execução**: 61 testes, todos passando; `flutter analyze` sem issues.
 
 ### Tabela de Cobertura de Testes Mobile:
 
@@ -161,6 +170,8 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 | **Fluxo de login (ponta a ponta)**                     | Instrumentado (manual, via adb)        | Descoberta do servidor, login real no backend Docker, reabertura direto no painel e logout                                                                                                                                                                                                                                                                                                                                 |    ✔️ Passou    |
 | **Fluxo de cadastro (ponta a ponta)**                  | Instrumentado (manual, via adb)        | Navegação login → criar conta, abertura do select de parentesco e validação dos campos no aparelho                                                                                                                                                                                                                                                                                                                         |    ✔️ Passou    |
 | **Perfil (ponta a ponta)**                             | Instrumentado (manual, via adb)        | Emulador Android 17 + backend local com MongoDB: abrir o perfil pelo cabeçalho, editar o nome, salvar e conferir a alteração gravada no banco                                                                                                                                                                                                                                                                              |    ✔️ Passou    |
+| **Tela Próxima dose (RF-105)** | Componente (widget test) | `proxima_dose_screen_test.dart` (4 casos): mostra o nome, o nascimento, a próxima dose atrasada e as doses aplicadas; sem vacinas aplicadas, a próxima é a primeira do calendário; erro `403` mostra a mensagem e **Tentar novamente** busca de novo; sem conexão mostra aviso amigável | ✔️ Passou |
+| **Próxima dose (ponta a ponta)** | Instrumentado (manual) | Emulador Android 17 + backend local com MongoDB: a tela abre para a criança de teste, lê os dados e o histórico pela API e mostra a próxima dose e o calendário | ✔️ Passou |
 
 > > > > > > > 6c72f7e1aeea9586a0ca0754030e3203492d108a
 
