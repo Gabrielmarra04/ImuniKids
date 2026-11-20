@@ -36,9 +36,6 @@ void main() {
       expect(find.text(rotulo), findsOneWidget);
     }
 
-    expect(find.text('Anexar documento'), findsOneWidget);
-    expect(find.text('Carteirinha e exames do bebê'), findsOneWidget);
-    expect(find.textContaining('Carteirinha física'), findsOneWidget);
     expect(find.text('Foto'), findsOneWidget);
     expect(find.widgetWithText(FButton, 'Continuar'), findsOneWidget);
     expect(find.widgetWithText(FButton, 'Cancelar'), findsNothing);

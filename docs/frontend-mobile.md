@@ -90,13 +90,13 @@ Card "Minhas crianças" na home, no aparelho real (realme RMX3081, Android 13) c
 | :---------------------------------------------------------------------------------------------: |
 | <img src="img/mobile-home-criancas.png" width="220" alt="Home do responsável com o card Minhas crianças, perfis com idade, botão de editar e botão + tracejado"> |
 
-- **Página 6: Cadastro da criança (RF-102)**: aberta pelo **+** do card (nova criança) ou pelo **lápis** de um perfil (edição, com os dados preenchidos). Reúne foto, nome completo, data de nascimento, sexo, CPF, alergia e anexo (carteirinha e exames do bebê). O app valida nome (3–120), data real e não futura, sexo, 11 dígitos do CPF e alergia (até 200) antes de enviar `POST /api/v1/crianca/cadastro`; no modo edição envia `PUT /api/v1/crianca/{criancaId}`. `400`/`409` aparecem nos campos/aviso e, ao concluir, volta para a home recarregada.
+- **Página 6: Cadastro da criança (RF-102)**: aberta pelo **+** do card (nova criança) ou pelo **lápis** de um perfil (edição, com os dados preenchidos). Reúne foto, nome completo, data de nascimento, sexo, CPF e alergia. O app valida nome (3–120), data real e não futura, sexo, 11 dígitos do CPF e alergia (até 200) antes de enviar `POST /api/v1/crianca/cadastro`; no modo edição envia `PUT /api/v1/crianca/{criancaId}`. `400`/`409` aparecem nos campos/aviso e, ao concluir, volta para a home recarregada.
 
 Cadastro da criança, no aparelho real (realme RMX3081, Android 13) contra o backend em Docker:
 
-|                                                     Formulário                                                      |                                                   Continuação (Anexos e Continuar)                                                    |
-| :-----------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="img/mobile-cadastro-crianca.png" width="220" alt="Tela Cadastro - Nova criança com foto, nome, data de nascimento, sexo, CPF, alergia e anexos"> | <img src="img/mobile-cadastro-crianca-rodape.png" width="220" alt="Fim do formulário de cadastro com anexo, texto de apoio e botão Continuar"> |
+|                                                         Cadastro da criança                                                          |
+| :---------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="img/mobile-cadastro-crianca.png" width="220" alt="Tela Cadastro - Nova criança com foto, nome, data de nascimento, sexo, CPF, alergia e botão Continuar"> |
 
 
 ## 2.2. Integração de Hardware e Recursos Nativos

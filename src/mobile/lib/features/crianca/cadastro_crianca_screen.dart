@@ -58,7 +58,6 @@ class CadastroCriancaScreen extends StatefulWidget {
     this.onContinuar,
     this.onCancelar,
     this.onSelecionarFoto,
-    this.onSelecionarAnexo,
   });
 
   /// Dados da criança para o modo de visualização/edição. `null` = nova criança.
@@ -75,9 +74,6 @@ class CadastroCriancaScreen extends StatefulWidget {
 
   /// Ação do círculo "Foto" (selecionar imagem da criança).
   final VoidCallback? onSelecionarFoto;
-
-  /// Ação do item de anexo (carteirinha, pezinho, orelhinha, ...).
-  final VoidCallback? onSelecionarAnexo;
 
   @override
   State<CadastroCriancaScreen> createState() => _CadastroCriancaScreenState();
@@ -395,7 +391,6 @@ class _CadastroCriancaScreenState extends State<CadastroCriancaScreen> {
                             : null,
                         enabled: !_salvando,
                       ),
-                      _Anexo(onPress: widget.onSelecionarAnexo),
                       if (_erroGeral != null)
                         Text(
                           _erroGeral!,
@@ -501,65 +496,6 @@ class _Foto extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Seção de anexos usando `FTileGroup`/`FTile`/`FAvatar` do Forui.
-///
-/// Mantém a lista de documentos do wireframe (carteirinha, pezinho,
-/// orelhinha, olhinho, coraçãozinho, linguinha) em um item tocável, com
-/// estados de hover/pressed e semântica prontos do componente.
-class _Anexo extends StatelessWidget {
-  const _Anexo({this.onPress});
-
-  final VoidCallback? onPress;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-
-    return Column(
-      crossAxisAlignment: .start,
-      spacing: 8,
-      children: [
-        Text(
-          'Anexos',
-          style: theme.typography.body.sm.copyWith(
-            color: ImuniColors.primaryDark,
-            fontWeight: .w600,
-          ),
-        ),
-        FTileGroup(
-          children: [
-            FTile(
-              prefix: FAvatar.raw(
-                size: 40,
-                child: Icon(
-                  FLucideIcons.cloudUpload,
-                  size: 20,
-                  color: theme.colors.primary,
-                ),
-              ),
-              title: const Text('Anexar documento'),
-              subtitle: const Text('Carteirinha e exames do bebê'),
-              suffix: Icon(
-                FLucideIcons.upload,
-                size: 18,
-                color: theme.colors.mutedForeground,
-              ),
-              onPress: onPress,
-            ),
-          ],
-        ),
-        Text(
-          'Carteirinha física, pezinho, orelhinha, olhinho, coraçãozinho, '
-          'linguinha. Aceita PDF ou imagem.',
-          style: theme.typography.body.xs.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-      ],
     );
   }
 }
