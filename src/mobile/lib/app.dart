@@ -28,10 +28,22 @@ FThemeData _applyBrand(FThemeData base, {required bool touch}) => FThemeData(
   touch: touch,
 );
 
-final FThemeData _lightTouchTheme = _applyBrand(FTheme.neutral.light.touch, touch: true);
-final FThemeData _darkTouchTheme = _applyBrand(FTheme.neutral.dark.touch, touch: true);
-final FThemeData _lightDesktopTheme = _applyBrand(FTheme.neutral.light.desktop, touch: false);
-final FThemeData _darkDesktopTheme = _applyBrand(FTheme.neutral.dark.desktop, touch: false);
+final FThemeData _lightTouchTheme = _applyBrand(
+  FTheme.neutral.light.touch,
+  touch: true,
+);
+final FThemeData _darkTouchTheme = _applyBrand(
+  FTheme.neutral.dark.touch,
+  touch: true,
+);
+final FThemeData _lightDesktopTheme = _applyBrand(
+  FTheme.neutral.light.desktop,
+  touch: false,
+);
+final FThemeData _darkDesktopTheme = _applyBrand(
+  FTheme.neutral.dark.desktop,
+  touch: false,
+);
 
 /// Raiz do app ImuniKids (módulo do responsável — RF-102/RF-116).
 ///
@@ -52,7 +64,11 @@ class ImuniKidsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // Forui: tema "touch" para plataformas móveis, "desktop" para o restante.
     final (lightTheme, darkTheme) =
-        const <TargetPlatform>{.android, .iOS, .fuchsia}.contains(defaultTargetPlatform)
+        const <TargetPlatform>{
+          .android,
+          .iOS,
+          .fuchsia,
+        }.contains(defaultTargetPlatform)
         ? (_lightTouchTheme, _darkTouchTheme)
         : (_lightDesktopTheme, _darkDesktopTheme);
 
