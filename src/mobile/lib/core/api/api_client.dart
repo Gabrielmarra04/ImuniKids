@@ -26,6 +26,9 @@ class ApiClient {
   Future<Object?> post(String path, [Map<String, Object?>? corpo]) =>
       _enviar('POST', path, corpo);
 
+  Future<Object?> put(String path, [Map<String, Object?>? corpo]) =>
+      _enviar('PUT', path, corpo);
+
   Future<Object?> patch(String path, [Map<String, Object?>? corpo]) =>
       _enviar('PATCH', path, corpo);
 
