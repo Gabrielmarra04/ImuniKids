@@ -62,6 +62,24 @@ public sealed class CriancaRepository : ICriancaRepository
         return crianca;
     }
 
+    public async Task<bool> AtualizarAsync(Crianca crianca, CancellationToken cancellationToken)
+    {
+        var filtro = Builders<Crianca>.Filter.Eq(c => c.Id, crianca.Id);
+        var atualizacao = Builders<Crianca>.Update
+            .Set(c => c.NomeCompleto, crianca.NomeCompleto)
+            .Set(c => c.DataNascimento, crianca.DataNascimento)
+            .Set(c => c.Sexo, crianca.Sexo)
+            .Set(c => c.Cpf, crianca.Cpf)
+            .Set(c => c.Alergia, crianca.Alergia);
+
+        var resultado = await _context.Criancas.UpdateOneAsync(
+            filtro,
+            atualizacao,
+            cancellationToken: cancellationToken);
+
+        return resultado.MatchedCount > 0;
+    }
+
     public async Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken)
     {
     var filter = Builders<Crianca>.Filter.Eq(c => c.Id, criancaId);

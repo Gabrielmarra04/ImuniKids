@@ -71,6 +71,17 @@ internal sealed class CriancaRepositoryFake : ICriancaRepository
         return Task.FromResult(crianca);
     }
 
+    public Task<bool> AtualizarAsync(Crianca crianca, CancellationToken cancellationToken)
+    {
+        if (!_criancas.ContainsKey(crianca.Id!))
+        {
+            return Task.FromResult(false);
+        }
+
+        _criancas[crianca.Id!] = crianca;
+        return Task.FromResult(true);
+    }
+
     public Task AdicionarCrescimentoAsync(string criancaId, RegistroCrescimento registro, CancellationToken cancellationToken)
     {
         _criancas.GetValueOrDefault(criancaId)?.Crescimento.Add(registro);

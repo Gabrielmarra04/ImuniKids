@@ -60,6 +60,69 @@ public sealed class CriancaController : ControllerBase
         };
     }
 
+    [HttpGet]
+    [Authorize(Roles = TiposUsuario.Responsavel)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(typeof(List<CriancaResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> Listar(CancellationToken cancellationToken)
+    {
+        var responsavelId = User.ObterUsuarioId();
+        if (responsavelId is null)
+        {
+            return Unauthorized();
+        }
+
+        var criancas = await _criancaService.ListarAsync(responsavelId, cancellationToken);
+        return Ok(criancas);
+    }
+
+    [HttpPut("{criancaId}")]
+    [Authorize(Roles = TiposUsuario.Responsavel)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [ProducesResponseType(typeof(CriancaResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Atualizar(
+        string criancaId,
+        [FromBody] CadastroCriancaRequest request,
+        CancellationToken cancellationToken)
+    {
+        var responsavelId = User.ObterUsuarioId();
+        if (responsavelId is null)
+        {
+            return Unauthorized();
+        }
+
+        var resultado = await _criancaService.AtualizarAsync(criancaId, request, responsavelId, cancellationToken);
+
+        return resultado.Status switch
+        {
+            StatusAtualizacaoCrianca.Ok => Ok(resultado.Resposta),
+            StatusAtualizacaoCrianca.CpfInvalido => BadRequest(new ErroResponse(
+                "CPF_INVALIDO",
+                "O CPF deve conter 11 digitos e possuir digito verificador valido.")),
+            StatusAtualizacaoCrianca.CpfJaCadastrado => Conflict(new ErroResponse(
+                "CRIANCA_JA_CADASTRADA",
+                "Ja existe uma crianca cadastrada com este CPF.")),
+            StatusAtualizacaoCrianca.CriancaNaoEncontrada => NotFound(new ErroResponse(
+                "CRIANCA_NAO_ENCONTRADA",
+                "Crianca nao encontrada.")),
+            StatusAtualizacaoCrianca.SemPermissao => StatusCode(
+                StatusCodes.Status403Forbidden,
+                new ErroResponse(
+                    "ACESSO_NEGADO",
+                    "O usuario nao possui permissao para acessar os dados desta crianca.")),
+            _ => BadRequest(new ErroResponse(
+                "DADOS_INVALIDOS",
+                "Informe o nome, a data de nascimento, o sexo e o CPF da crianca."))
+        };
+    }
+
     [HttpGet("{criancaId}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [ProducesResponseType(typeof(CriancaDetalheResponse), StatusCodes.Status200OK)]

@@ -107,4 +107,143 @@ public class CriancaServiceTests
 
         Assert.Equal(StatusCadastroCrianca.DadosInvalidos, resultado.Status);
     }
+
+    private static Crianca CriancaExistente(
+        string id = Dados.CriancaId,
+        string cpf = Dados.Cpf,
+        string responsavelId = Dados.ResponsavelVinculado) => new()
+    {
+        Id = id,
+        NomeCompleto = "Helena Carvalho",
+        DataNascimento = new DateOnly(2024, 5, 10),
+        Sexo = "feminino",
+        Cpf = cpf,
+        Alergia = "lactose",
+        Responsaveis = new List<string> { responsavelId }
+    };
+
+    [Fact]
+    public async Task Atualizar_grava_novos_dados_da_crianca()
+    {
+        _criancas.Adicionar(CriancaExistente());
+
+        var resultado = await _servico.AtualizarAsync(
+            Dados.CriancaId,
+            Cadastro(nome: "Helena Souza", sexo: "FEMININO", cpf: "529.982.247-25", alergia: null),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.Ok, resultado.Status);
+        Assert.Equal("Helena Souza", resultado.Resposta!.NomeCompleto);
+        Assert.Equal("52998224725", resultado.Resposta.Cpf);
+        Assert.Null(resultado.Resposta.Alergia);
+
+        var persistida = _criancas.Obter(Dados.CriancaId);
+        Assert.Equal("Helena Souza", persistida.NomeCompleto);
+        Assert.Equal("52998224725", persistida.Cpf);
+        Assert.Contains(Dados.ResponsavelVinculado, persistida.Responsaveis);
+    }
+
+    [Fact]
+    public async Task Atualizar_crianca_inexistente_retorna_nao_encontrada()
+    {
+        var resultado = await _servico.AtualizarAsync(
+            "650000000000000000000999",
+            Cadastro(),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.CriancaNaoEncontrada, resultado.Status);
+    }
+
+    [Fact]
+    public async Task Atualizar_id_invalido_retorna_nao_encontrada()
+    {
+        var resultado = await _servico.AtualizarAsync(
+            "abc",
+            Cadastro(),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.CriancaNaoEncontrada, resultado.Status);
+    }
+
+    [Fact]
+    public async Task Atualizar_sem_vinculo_retorna_sem_permissao()
+    {
+        _criancas.Adicionar(CriancaExistente(responsavelId: Dados.OutroResponsavel));
+
+        var resultado = await _servico.AtualizarAsync(
+            Dados.CriancaId,
+            Cadastro(),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.SemPermissao, resultado.Status);
+        Assert.Equal("Helena Carvalho", _criancas.Obter(Dados.CriancaId).NomeCompleto);
+    }
+
+    [Fact]
+    public async Task Atualizar_com_cpf_de_outra_crianca_retorna_cpf_ja_cadastrado()
+    {
+        _criancas
+            .Adicionar(CriancaExistente(cpf: "12345678909"))
+            .Adicionar(CriancaExistente(id: "650000000000000000000102", cpf: "52998224725"));
+
+        var resultado = await _servico.AtualizarAsync(
+            Dados.CriancaId,
+            Cadastro(cpf: "529.982.247-25"),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.CpfJaCadastrado, resultado.Status);
+    }
+
+    [Fact]
+    public async Task Atualizar_mantendo_o_proprio_cpf_e_permitido()
+    {
+        _criancas.Adicionar(CriancaExistente());
+
+        var resultado = await _servico.AtualizarAsync(
+            Dados.CriancaId,
+            Cadastro(nome: "Helena Souza"),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.Ok, resultado.Status);
+        Assert.Equal("Helena Souza", _criancas.Obter(Dados.CriancaId).NomeCompleto);
+    }
+
+    [Fact]
+    public async Task Atualizar_com_dados_invalidos_retorna_dados_invalidos()
+    {
+        _criancas.Adicionar(CriancaExistente());
+
+        var resultado = await _servico.AtualizarAsync(
+            Dados.CriancaId,
+            Cadastro(nome: "He"),
+            Dados.ResponsavelVinculado,
+            CancellationToken.None);
+
+        Assert.Equal(StatusAtualizacaoCrianca.DadosInvalidos, resultado.Status);
+    }
+
+    [Fact]
+    public async Task Listar_retorna_somente_as_criancas_do_responsavel_em_ordem_alfabetica()
+    {
+        _criancas.Adicionar(CriancaExistente(id: "650000000000000000000101", cpf: "12345678909"));
+
+        var ana = CriancaExistente(id: "650000000000000000000102", cpf: "52998224725");
+        ana.NomeCompleto = "Ana Clara";
+        _criancas
+            .Adicionar(ana)
+            .Adicionar(CriancaExistente(
+                id: "650000000000000000000103",
+                cpf: "11144477735",
+                responsavelId: Dados.OutroResponsavel));
+
+        var lista = await _servico.ListarAsync(Dados.ResponsavelVinculado, CancellationToken.None);
+
+        Assert.Equal(new[] { "Ana Clara", "Helena Carvalho" }, lista.Select(c => c.NomeCompleto));
+    }
 }

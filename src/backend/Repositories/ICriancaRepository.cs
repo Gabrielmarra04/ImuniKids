@@ -16,6 +16,10 @@ public interface ICriancaRepository
 
     Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken);
 
+    /// Atualiza os dados de identificacao da crianca (nome, nascimento, sexo, CPF e alergia).
+    /// Devolve false quando a crianca nao existe mais.
+    Task<bool> AtualizarAsync(Crianca crianca, CancellationToken cancellationToken);
+
     Task AdicionarVacinacaoAsync(string criancaId, Vacinacao vacinacao, CancellationToken cancellationToken);
 
     Task AdicionarCrescimentoAsync(string criancaId, RegistroCrescimento registro, CancellationToken cancellationToken);

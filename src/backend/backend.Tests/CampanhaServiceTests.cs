@@ -72,6 +72,18 @@ file sealed class CriancaRepositoryFakeLocal : ICriancaRepository
     public Task<Crianca> CriarAsync(Crianca crianca, CancellationToken cancellationToken) =>
         Task.FromResult(crianca);
 
+    public Task<bool> AtualizarAsync(Crianca crianca, CancellationToken cancellationToken)
+    {
+        var indice = _criancas.FindIndex(c => c.Id == crianca.Id);
+        if (indice < 0)
+        {
+            return Task.FromResult(false);
+        }
+
+        _criancas[indice] = crianca;
+        return Task.FromResult(true);
+    }
+
     public Task AdicionarCrescimentoAsync(
         string criancaId, RegistroCrescimento registro, CancellationToken cancellationToken) =>
         Task.CompletedTask;
