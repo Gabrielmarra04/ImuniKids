@@ -295,6 +295,8 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `GET` | `/api/v1/responsavel/perfil` | Consulta do perfil do responsável autenticado (nome, e-mail, CPF, parentesco e telefone) - RF-117 | Sim (`responsavel`) | Gabriel Yuri |
 | `PUT` | `/api/v1/responsavel/perfil` | Edição do nome, do e-mail e do telefone do responsável autenticado - RF-117 | Sim (`responsavel`) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
+| `GET` | `/api/v1/crianca` | Lista todas as crianças vinculadas ao responsável autenticado, ordenadas pelo nome (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
+| `PUT` | `/api/v1/crianca/{criancaId}` | Atualiza os dados de identificação da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
 | `GET` | `/api/v1/crianca/{criancaId}` | Identificação da criança (CPF, nascimento, sexo, alergias e responsáveis) exibida junto aos dados de saúde (RF-111) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/{criancaId}/vacinacao` | Registro de aplicação de dose de vacina pelo profissional (RF-103) | Sim (`profissional, com autorização do responsável`) | Luiz Felipe R. Liquer |
 | `GET` | `/api/v1/crianca/{criancaId}/vacinacao` | Histórico das vacinas aplicadas na criança, da mais recente para a mais antiga (RF-104) | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
