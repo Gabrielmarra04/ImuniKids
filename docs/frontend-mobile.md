@@ -66,7 +66,7 @@ Evidências capturadas em aparelho real (realme RMX3081, Android 13):
 | <img src="img/mobile-login.png" width="220" alt="Tela de login do responsável: marca ImuniKids, campos de e-mail e senha, botão Entrar e link Criar conta"> | <img src="img/mobile-cadastro.png" width="220" alt="Tela Criar conta: app bar com voltar e título, formulário de nome, CPF, parentesco, e-mail, telefone e senhas"> | <img src="img/mobile-cadastro-parentesco.png" width="220" alt="Select de parentesco aberto com as opções Mãe, Pai, Avó, Avô, Tia, Tio e Irmã"> |
 
 
-* **Página 3: Perfil do responsável (RF-117)**: aberta pelo ícone de perfil no cabeçalho da tela inicial. A tela **Meu perfil** chama `GET /api/v1/responsavel/perfil` com o token da sessão e mostra nome, e-mail, CPF, parentesco e telefone (CPF e telefone formatados). O botão **Editar dados** abre um modal com **nome**, **e-mail** e **telefone** já preenchidos: o app valida os campos (nome de 3 a 120 caracteres, e-mail válido, telefone com DDD de 10 ou 11 dígitos, enviado só com os dígitos), envia `PUT /api/v1/responsavel/perfil` e, com sucesso, fecha o modal, atualiza a tela e exibe o aviso "Perfil atualizado". Se o e-mail já pertence a outra conta (`409`), o erro aparece no próprio campo e o modal continua aberto; **Cancelar** fecha sem salvar; com a sessão expirada (`401`), o app limpa a sessão e volta ao login. CPF e parentesco são somente leitura.
+* **Página 3: Perfil do responsável (RF-117)**: aberta pelo **menu** de três barras da tela inicial, na opção **Meu perfil**. A tela **Meu perfil** chama `GET /api/v1/responsavel/perfil` com o token da sessão e mostra nome, e-mail, CPF, parentesco e telefone (CPF e telefone formatados). O botão **Editar dados** abre um modal com **nome**, **e-mail** e **telefone** já preenchidos: o app valida os campos (nome de 3 a 120 caracteres, e-mail válido, telefone com DDD de 10 ou 11 dígitos, enviado só com os dígitos), envia `PUT /api/v1/responsavel/perfil` e, com sucesso, fecha o modal, atualiza a tela e exibe o aviso "Perfil atualizado". Se o e-mail já pertence a outra conta (`409`), o erro aparece no próprio campo e o modal continua aberto; **Cancelar** fecha sem salvar; com a sessão expirada (`401`), o app limpa a sessão e volta ao login. CPF e parentesco são somente leitura.
 
 Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend local com MongoDB:
 
@@ -98,6 +98,24 @@ Cadastro da criança, no aparelho real (realme RMX3081, Android 13) contra o bac
 | :---------------------------------------------------------------------------------------------------------------------------------: |
 | <img src="img/mobile-cadastro-crianca.png" width="220" alt="Tela Cadastro - Nova criança com foto, nome, data de nascimento, sexo, CPF, alergia e botão Continuar"> |
 
+
+- **Página 7: Crescimento (RF-108)**: na aba **Início** da Home, o cartão **Crescimento** mostra a curva de **peso** da criança selecionada, com um ponto por medição registrada e a data da consulta no eixo horizontal, e o resumo da **última medição** (data, peso e altura). Os dados vêm de `GET /api/v1/crianca/{criancaId}/crescimento`. Enquanto carrega, mostra um indicador de progresso; sem criança, convida a cadastrar uma; sem medições, explica que elas são registradas pelo profissional de saúde na consulta; em caso de erro, mostra a mensagem e o botão **Tentar novamente**. O botão **Detalhes do crescimento**, no canto inferior direito do cartão, abre a tela de detalhes, **somente leitura**: nome da criança, botões **Peso**, **Altura**, **IMC** e **Perímetro cefálico** que trocam o gráfico, a **última medição** completa (idade, peso, altura, IMC e perímetro cefálico) e o **histórico de medições**, da mais recente para a mais antiga. O responsável só visualiza; as medidas são registradas pelo profissional de saúde na versão web.
+
+Cartão e tela de detalhes do crescimento (RF-108):
+
+|                                          Cartão na Home                                          |                                    Detalhes: gráfico e última medição                                     
+| :----------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------: 
+| <img width="500" height="746" alt="Captura de Tela 2026-11-20 às 21 02 36" src="https://github.com/user-attachments/assets/7cfcf994-02e0-42ee-80fb-02484c8e1acc" /> |  <img width="500" height="746" alt="Captura de Tela 2026-11-20 às 21 02 44" src="https://github.com/user-attachments/assets/bb2f43df-03d1-4b95-980c-597bb0c14706" />
+
+
+
+- **Página 8: Barra de cima, menu e barra de baixo da Home (RF-116)**: a barra de cima mostra a saudação "Olá, [primeiro nome]!", com o nome do responsável vindo de `GET /api/v1/responsavel/home`, o **sino** de notificações, que ganha uma bolinha quando há notificações não lidas, e o **menu** de três barras. Ao tocar no menu, abre uma caixa logo abaixo do ícone com **Meu perfil**, que abre a tela do RF-117, e **Sair**, que encerra a sessão e volta ao login; novos botões entram nessa lista. A barra de baixo tem as abas **Início**, **Carteira**, **Histórico** e **Anexos**
+
+Barra de cima, menu e barra de baixo da Home (RF-116), na pré-visualização local do app com dados de exemplo:
+
+| Home com as barras 
+| :----------------: 
+| <img width="500" height="746" alt="Captura de Tela 2026-11-20 às 21 02 36" src="https://github.com/user-attachments/assets/d299cd4c-9144-4337-8284-924fce0ba629" /> |   
 
 ## 2.2. Integração de Hardware e Recursos Nativos
 
@@ -158,6 +176,15 @@ A `VacinacaoApi` usa o `ApiClient` para buscar as vacinas aplicadas da criança 
 - `situacao_calendario.dart` calcula a data prevista de cada dose a partir da data de nascimento e compara com o histórico vindo da `VacinacaoApi` (pelo nome da vacina e da dose);
 - cada dose fica como `aplicada`, `atrasada` (data prevista já passou) ou `pendente` (data ainda vai chegar), e a lista é ordenada pela data prevista;
 - a próxima dose é a primeira da lista que ainda não foi aplicada. Se houver dose atrasada, ela vem primeiro. Se todas estiverem aplicadas, não há próxima dose.
+
+
+**CrescimentoApi (T4.5, RF-108).** O cartão e a tela de detalhes leem as medições da criança pela `CrescimentoApi` (`lib/core/api/crescimento_api.dart`), que usa o `ApiClient` (JWT no `Authorization: Bearer`, timeout de 30 s):
+
+- `GET /api/v1/crianca/{criancaId}/crescimento` lista as medições (data da consulta, idade em meses, peso, altura, perímetro cefálico e IMC);
+- o back-end responde da mais recente para a mais antiga, e o app reordena da mais antiga para a mais recente para desenhar o gráfico, mantendo a ordem recebida quando duas medições têm a mesma data;
+- o gráfico tem um ponto por medição, e o eixo horizontal mostra a data da consulta;
+- `401` encerra a sessão; `403` mostra "Você não tem acesso aos dados desta criança."; `404` mostra "Criança não encontrada."; falha de conexão mostra aviso e o botão **Tentar novamente**;
+- o app só lê: as medidas são registradas pelo profissional de saúde na versão web, por isso o responsável não tem formulário de registro.
 
 ---
 
