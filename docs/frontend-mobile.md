@@ -76,6 +76,8 @@ Perfil do responsável (RF-117), no emulador Android (API 37) contra o backend l
 
 - **Página 4: Próxima dose (RF-105)**: recebe o id da criança e mostra o nome, a data de nascimento e um cartão com a próxima dose (vacina, dose, data prevista e se está atrasada ou no prazo). Abaixo, lista o calendário de vacinação com a situação de cada dose (aplicada, atrasada ou prevista). Enquanto carrega, mostra um indicador de progresso e se houver erro, mostra a mensagem e o botão **Tentar novamente**.
 
+O mesmo conteúdo foi reaproveitado (`carteira_vacinal.dart`) na aba **Carteira** da home, para a criança selecionada no card "Minhas crianças".
+
 Próxima dose (RF-105), no emulador Android (Pixel 8 Pro) contra o backend local com MongoDB:
 
 |                                              Próxima dose                                               |                                              Calendário de vacinação                                               |
@@ -176,6 +178,10 @@ A `VacinacaoApi` usa o `ApiClient` para buscar as vacinas aplicadas da criança 
 - `situacao_calendario.dart` calcula a data prevista de cada dose a partir da data de nascimento e compara com o histórico vindo da `VacinacaoApi` (pelo nome da vacina e da dose);
 - cada dose fica como `aplicada`, `atrasada` (data prevista já passou) ou `pendente` (data ainda vai chegar), e a lista é ordenada pela data prevista;
 - a próxima dose é a primeira da lista que ainda não foi aplicada. Se houver dose atrasada, ela vem primeiro. Se todas estiverem aplicadas, não há próxima dose.
+
+A tela fica em `carteira_vacinal.dart` e é usada pela `ProximaDoseScreen` e pela aba **Carteira** da home.
+
+
 
 
 **CrescimentoApi (T4.5, RF-108).** O cartão e a tela de detalhes leem as medições da criança pela `CrescimentoApi` (`lib/core/api/crescimento_api.dart`), que usa o `ApiClient` (JWT no `Authorization: Bearer`, timeout de 30 s):
