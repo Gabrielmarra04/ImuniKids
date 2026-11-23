@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:public_file_saver/public_file_saver.dart';
 
 import '../../core/api/anexo_api.dart';
 import '../../core/api/api_exception.dart';
@@ -261,6 +262,62 @@ class _AnexosScreenState extends State<AnexosScreen> {
     }
   }
 
+  // BAIXAR ANEXO PARA O DISPOSITIVO
+  Future<void> _baixarAnexo(Anexo anexo) async {
+    try {
+      if (_api == null) {
+        throw Exception('Conexão com o servidor não disponível.');
+      }
+
+      setState(() {
+        _enviando = true;
+      });
+
+      final resposta = await _api!.baixar(widget.criancaId, anexo.id);
+      final bytes = resposta.bodyBytes;
+
+      if (bytes.isEmpty) {
+        throw Exception('O arquivo recebido está vazio.');
+      }
+
+      final arquivoSalvo = await PublicFileSaver().save(
+        bytes: bytes,
+        fileName: anexo.nomeArquivo,
+        mimeType: anexo.tipoConteudo,
+        useDialog: true,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            arquivoSalvo == null
+                ? 'Download cancelado.'
+                : 'Documento salvo com sucesso!',
+          ),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível baixar o documento.')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _enviando = false;
+        });
+      }
+    }
+  }
+
   // VISUALIZAR / BAIXAR CONTEÚDO DO ANEXO
   Future<void> _visualizarAnexo(Anexo anexo) async {
     try {
@@ -494,6 +551,8 @@ class _AnexosScreenState extends State<AnexosScreen> {
                 onSelected: (opcao) {
                   if (opcao == 'visualizar') {
                     _visualizarAnexo(anexo);
+                  } else if (opcao == 'baixar') {
+                    _baixarAnexo(anexo);
                   } else if (opcao == 'editar') {
                     _editarAnexo(anexo);
                   } else if (opcao == 'excluir') {
@@ -508,6 +567,16 @@ class _AnexosScreenState extends State<AnexosScreen> {
                         Icon(Icons.visibility_outlined),
                         SizedBox(width: 8),
                         Text('Visualizar'),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'baixar',
+                    child: Row(
+                      children: [
+                        Icon(Icons.download_outlined),
+                        SizedBox(width: 8),
+                        Text('Baixar'),
                       ],
                     ),
                   ),

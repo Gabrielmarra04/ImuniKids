@@ -42,6 +42,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.6
   file_picker: ^13.4.1
+  public_file_saver: 1.2.2
 
 dev_dependencies:
   flutter_test:
