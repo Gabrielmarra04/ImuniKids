@@ -7,6 +7,7 @@ import '../../core/config/api_config.dart';
 import '../../core/models/perfil_models.dart';
 import '../../core/session/app_session.dart';
 import '../login/login_screen.dart';
+import 'recuperar_senha_screen.dart';
 
 /// RF-117: o responsável consulta e edita os dados do seu perfil.
 
@@ -161,6 +162,20 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
   }
 
+  Future<void> _alterarSenha() async {
+    final perfil = _perfil;
+    final servidor = _servidor;
+
+    if (perfil == null || servidor == null) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            RecuperarSenhaScreen(emailInicial: perfil.email, baseUrl: servidor),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FScaffold(
@@ -244,6 +259,11 @@ class _PerfilScreenState extends State<PerfilScreen> {
             ),
           ),
           FButton(onPress: _editar, child: const Text('Editar dados')),
+          FButton(
+            onPress: _alterarSenha,
+            variant: .outline,
+            child: const Text('Alterar senha'),
+          ),
           Text(
             'O novo e-mail passa a ser usado no login.',
             textAlign: .center,
