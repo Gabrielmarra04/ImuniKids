@@ -11,6 +11,7 @@ import '../../core/models/login_models.dart';
 import '../../core/session/app_session.dart';
 import '../crescimento/crescimento_card.dart';
 import '../crescimento/crescimento_comum.dart';
+import '../anexos/anexos_screen.dart';
 import '../crianca/cadastro_crianca_screen.dart';
 import '../vacinacao/carteira_vacinal.dart';
 import 'minhas_criancas_card.dart';
@@ -341,7 +342,21 @@ class _HomeScreenState extends State<HomeScreen> {
               child: switch (_aba) {
                 0 => _inicio(context, selecionada),
                 1 => _carteira(context, selecionada),
-                _ => _emBreve(context, _abas[_aba]),
+                2 => _emBreve(context, _abas[_aba]),
+                3 =>
+                  selecionada == null
+                      ? const Center(
+                          child: Text(
+                            'Selecione uma criança para ver seus anexos.',
+                          ),
+                        )
+                      : AnexosScreen(
+                          token: widget.login.token,
+                          criancaId: selecionada.id,
+                          nomeCrianca: selecionada.nomeCompleto,
+                          resolverServidor: widget.resolverServidor,
+                        ),
+                _ => const SizedBox.shrink(),
               },
             ),
           ],
