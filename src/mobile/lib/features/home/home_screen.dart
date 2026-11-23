@@ -11,6 +11,7 @@ import '../../core/models/login_models.dart';
 import '../../core/session/app_session.dart';
 import '../crescimento/crescimento_card.dart';
 import '../crescimento/crescimento_comum.dart';
+import '../marcos_desenvolvimento/marcos_desenvolvimento_card.dart';
 import '../anexos/anexos_screen.dart';
 import '../crianca/cadastro_crianca_screen.dart';
 import '../vacinacao/carteira_vacinal.dart';
@@ -468,6 +469,17 @@ class _HomeScreenState extends State<HomeScreen> {
               aoSessaoExpirada: _deslogar,
               resolverServidor: widget.resolverServidor,
               criarApi: widget.criarCrescimentoApi,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: MarcosDesenvolvimentoCard(
+              key: ValueKey('marcos-${selecionada?.id}'),
+              token: widget.login.token,
+              criancaId: selecionada?.id,
+              nomeCrianca: selecionada?.nomeCompleto,
+              aoSessaoExpirada: _deslogar,
+              resolverServidor: widget.resolverServidor,
             ),
           ),
         ],
