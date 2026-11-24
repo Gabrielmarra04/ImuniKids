@@ -108,6 +108,15 @@ public sealed class AnexoService
             EnviadoPor = usuario.Id
         };
 
+        if (usuario.EhProfissional)
+        {
+            var origem = OrigemDaConsulta.Do(crianca, usuario.Id);
+            anexo.ProfissionalNome = origem.ProfissionalNome;
+            anexo.AutorizacaoId = origem.AutorizacaoId;
+            anexo.Cnes = origem.Cnes;
+            anexo.Estabelecimento = origem.Estabelecimento;
+        }
+
         try
         {
             await _criancas.AdicionarAnexoAsync(

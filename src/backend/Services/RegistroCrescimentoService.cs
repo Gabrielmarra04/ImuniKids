@@ -50,6 +50,8 @@ public sealed class RegistroCrescimentoService
                 "A data da consulta nao pode ser anterior ao nascimento da crianca.");
         }
 
+        var origem = OrigemDaConsulta.Do(crianca, usuarioId);
+
         var registro = new RegistroCrescimento
         {
             Id = ObjectId.GenerateNewId().ToString(),
@@ -57,7 +59,11 @@ public sealed class RegistroCrescimentoService
             Peso = request.Peso!.Value,
             Altura = request.Altura!.Value,
             PerimetroCefalico = request.PerimetroCefalico!.Value,
-            ProfissionalId = usuarioId
+            ProfissionalId = usuarioId,
+            ProfissionalNome = origem.ProfissionalNome,
+            AutorizacaoId = origem.AutorizacaoId,
+            Cnes = origem.Cnes,
+            Estabelecimento = origem.Estabelecimento
         };
 
         await _criancas.AdicionarCrescimentoAsync(criancaId, registro, cancellationToken);

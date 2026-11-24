@@ -51,6 +51,11 @@ public sealed class VacinacaoService
             return ResultadoRegistroVacinacao.SemAcesso(acesso.Status);
         }
 
+        var ehProfissional = tipoUsuario == TiposUsuario.Profissional;
+        var origem = ehProfissional
+            ? OrigemDaConsulta.Do(acesso.Crianca!, usuarioId)
+            : OrigemDaConsulta.Vazia;
+
         var novaVacinacao = new Vacinacao
         {
             Id = ObjectId.GenerateNewId().ToString(),
@@ -58,8 +63,11 @@ public sealed class VacinacaoService
             DataAplicacao = request.DataAplicacao,
             Lote = request.Lote,
             Dose = request.Dose,
-            ProfissionalId = tipoUsuario == "profissional" ? usuarioId : string.Empty,
-            ProfissionalNome = tipoUsuario == "profissional" ? profissionalNome : null
+            ProfissionalId = ehProfissional ? usuarioId : string.Empty,
+            ProfissionalNome = ehProfissional ? profissionalNome ?? origem.ProfissionalNome : null,
+            AutorizacaoId = origem.AutorizacaoId,
+            Cnes = origem.Cnes,
+            Estabelecimento = origem.Estabelecimento
         };
 
         await _criancaRepository.AdicionarVacinacaoAsync(criancaId, novaVacinacao, cancellationToken);

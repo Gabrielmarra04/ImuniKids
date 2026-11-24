@@ -19,4 +19,13 @@ public sealed class RegistroCrescimento
 
     [BsonRepresentation(BsonType.ObjectId)]
     public string ProfissionalId { get; set; } = string.Empty;
+
+    public string? ProfissionalNome { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? AutorizacaoId { get; set; }
+
+    public string? Cnes { get; set; }
+
+    public string? Estabelecimento { get; set; }
 }

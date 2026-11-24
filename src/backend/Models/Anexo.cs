@@ -24,4 +24,13 @@ public sealed class Anexo
     public string EnviadoPor { get; set; } = string.Empty;
 
     public DateTime DataUpload { get; set; } = DateTime.UtcNow;
+
+    public string? ProfissionalNome { get; set; }
+
+    [BsonRepresentation(BsonType.ObjectId)]
+    public string? AutorizacaoId { get; set; }
+
+    public string? Cnes { get; set; }
+
+    public string? Estabelecimento { get; set; }
 }

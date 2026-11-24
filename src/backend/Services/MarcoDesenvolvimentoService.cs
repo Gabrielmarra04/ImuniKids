@@ -78,6 +78,8 @@ public sealed class MarcoDesenvolvimentoService
             return ResultadoMarcoDesenvolvimento.SemAcesso(acesso);
         }
 
+        var origem = OrigemDaConsulta.Do(crianca, usuario.Id);
+
         var marco = new MarcoDesenvolvimento
         {
             FaixaEtaria = request.FaixaEtaria,
@@ -88,7 +90,11 @@ public sealed class MarcoDesenvolvimentoService
                 Atingido = m.Atingido
             }).ToList(),
             Observacoes = request.Observacoes,
-            ProfissionalId = usuario.Id
+            ProfissionalId = usuario.Id,
+            ProfissionalNome = origem.ProfissionalNome,
+            AutorizacaoId = origem.AutorizacaoId,
+            Cnes = origem.Cnes,
+            Estabelecimento = origem.Estabelecimento
         };
 
         await _criancas.AdicionarMarcoDesenvolvimentoAsync(
