@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../lib/core/api/api_exception.dart';
-import '../lib/core/api/recuperar_senha_api.dart';
+import 'package:imunikids/core/api/api_exception.dart';
+import 'package:imunikids/core/api/recuperar_senha_api.dart';
 
 void main() {
   group('RecuperarSenhaApi', () {

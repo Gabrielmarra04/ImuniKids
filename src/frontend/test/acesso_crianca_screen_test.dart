@@ -78,8 +78,9 @@ void main() {
       var consultas = 0;
       final client = MockClient((request) async {
         final path = request.url.path;
-        if (path.endsWith('/crianca/busca'))
+        if (path.endsWith('/crianca/busca')) {
           return http.Response(_busca('null'), 200);
+        }
         if (path.endsWith('/vacinacao')) return http.Response(_vacinas, 200);
         if (request.method == 'POST' && path.endsWith('/autorizacao')) {
           return http.Response(_autorizacao('pendente'), 201);
