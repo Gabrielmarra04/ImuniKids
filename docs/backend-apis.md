@@ -309,6 +309,7 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 |`POST`| `/api/v1/campanha/alerta` | Cria alertas personalizados para campanhas de vacinas - RF-110 | Sim | Nathaliene Cristina|
 | `GET` | `/api/v1/crianca/{criancaId}/crescimento` | Histórico de crescimento da criança (peso, altura, perímetro cefálico, IMC e idade em meses) - RF-108 | Sim | João Vitor (`joaomacedo02`) |
 | `POST` | `/api/v1/crianca/{criancaId}/crescimento` | Registro de crescimento da criança em cada consulta (peso, altura e perímetro cefálico) - RF-107 | Sim (`profissional`, com autorização do responsável) | João Vitor (`joaomacedo02`) |
+| `GET` | `/api/v1/crianca/{criancaId}/historico` | Histórico de consultas da criança (profissional, CNES, data e horário da liberação), com vacinas, crescimento, marcos e anexos de cada consulta - RF-119, Endpoint 16 | Sim (`responsavel` vinculado ou `profissional` com autorização do responsável) | Gabriel Yuri |
 
 ---
 
@@ -766,6 +767,14 @@ Regras: todos os campos são obrigatórios; peso entre 0,3 e 200 kg; altura entr
 | `403` | `ACESSO_NEGADO` / `AUTORIZACAO_NAO_CONCEDIDA` / `AUTORIZACAO_EXPIRADA` | Profissional sem autorização válida para a criança |
 | `404` | `CRIANCA_NAO_ENCONTRADA` | Criança inexistente ou identificador em formato inválido |
 
+
+#### Endpoint: `/api/v1/crianca/{criancaId}/historico` (Histórico de consultas - RF-119)
+
+- **Método:** `GET` · **Perfil:** `responsavel` vinculado ou `profissional` com autorização aprovada.
+- **Agrupamento:** a consulta é montada pelo `HistoricoConsultasService`, juntando vacinas, crescimento, marcos e anexos do profissional por **data + profissional + CNES**, da mais recente para a mais antiga.
+- **Origem gravada nos registros:** ao registrar vacina, crescimento, marco ou anexo, o profissional grava no subdocumento `autorizacaoId`, `profissionalNome`, `cnes` e `estabelecimento`, copiados da autorização de acesso aprovada em vigor (`OrigemDaConsulta`). Registros antigos, sem esses campos, usam a aprovação do profissional mais próxima da data.
+- **Horário:** `liberadoEm` é a `dataResposta` (UTC) da aprovação do profissional no dia da consulta (horário de Brasília), ou `null`.
+- **Resposta e códigos:** ver Endpoint 16 em [contexto.md](contexto.md).
 
 #### Endpoint: `/api/v1/auth/responsavel/recuperar-senha` (Recuperação de senha do responsável - RF-118)
 - **Verbo**: `POST`

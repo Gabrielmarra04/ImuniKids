@@ -146,6 +146,7 @@ Esse cenário evidencia a importância de ferramentas que facilitem o acompanham
 | `RF-116` | Exibir ao responsável, na tela inicial do aplicativo, as crianças vinculadas à sua conta e o acesso à carteira, ao histórico, às notificações e ao perfil                                               |          Móvel/API           |   Média    |      `H38a`       |
 | `RF-117` | Permitir que o responsável consulte e edite os dados do seu perfil (nome e e-mail)                                                                                                                      |          Móvel/API           |   Média    |      `H38a`       |
 | `RF-118` | Permitir que o responsável recupere o acesso à conta quando esquecer a senha                                                                                                                            |          Móvel/API           |   Média    |      `H38a`       |
+| `RF-119` | Exibir ao responsável o histórico de consultas da criança (profissional, estabelecimento de saúde pelo CNES, data e horário), da mais recente para a mais antiga, com o resumo do que foi registrado em cada uma |          Móvel/API           |    Alta    |      `H38a`       |
 
 ### Requisitos Não Funcionais (RNF)
 
@@ -838,6 +839,42 @@ O subdocumento `autorizacoesAcesso` da coleção `criancas` ganha os campos `pra
 401 Unauthorized: usuário não autenticado.
 
 403 Forbidden: usuário autenticado, mas não é profissional (`ACESSO_NEGADO`).
+
+### Endpoint 16: Histórico de Consultas (/crianca/{criancaId}/historico)
+
+- **Método**: `GET`
+- **Objetivo**: Mostrar ao responsável, na aba **Histórico** do aplicativo, as consultas da criança (RF-119), da mais recente para a mais antiga.
+- **Perfil autorizado**: responsável vinculado ou profissional com autorização aprovada (mesmas regras dos Endpoints 3 a 8).
+- **Como a consulta é montada**: não há uma entidade "consulta". Os registros do profissional (vacinas, crescimento, marcos do desenvolvimento e anexos que ele enviou) são agrupados por **data + profissional + CNES**. Ao registrar, o backend grava em cada item a autorização de acesso em vigor (`autorizacaoId`) e copia dela o nome do profissional, o CNES e o estabelecimento. Em registros antigos, sem esses campos, a unidade vem da aprovação daquele profissional mais próxima da data do registro. Registros feitos pelo responsável e anexos enviados por ele não entram no histórico.
+- **Horário (`liberadoEm`)**: momento, em UTC, em que o responsável aprovou o acesso do profissional naquele dia (horário de Brasília). Fica `null` quando não há aprovação na data da consulta, como em registros antigos ou com data retroativa.
+- **Parâmetro de Rota**: `criancaId`.
+- **Payload de Requisição**: Não possui.
+- **Resposta Sucesso (`200 OK`)**:
+  ```json
+  [
+    {
+      "data": "2026-08-14",
+      "liberadoEm": "2026-08-14T12:42:00Z",
+      "idadeMeses": 60,
+      "profissional": { "id": "profissionalId", "nome": "Ana Ribeiro" },
+      "cnes": "2105160",
+      "estabelecimento": "UBS Centro",
+      "vacinas": [{ "id": "vacinaId", "vacina": "DTP", "dose": "2º reforço", "lote": "DTP2507A" }],
+      "crescimento": { "id": "registroId", "peso": 18.4, "altura": 108.0, "perimetroCefalico": 50.5, "imc": 15.8 },
+      "marcos": [{ "id": "marcoId", "faixaEtaria": "5 anos", "atingidos": 6, "total": 7, "naoAtingidos": ["Escreve o próprio nome"], "observacoes": "Reforçar escrita." }],
+      "anexos": [{ "id": "anexoId", "nomeArquivo": "receita.pdf", "descricaoAnexo": null, "tipoConteudo": "application/pdf", "tamanhoBytes": 219136 }]
+    }
+  ]
+  ```
+- **Códigos de Resposta**:
+
+200 OK: histórico consultado com sucesso (lista vazia quando não há consultas).
+
+401 Unauthorized: usuário não autenticado.
+
+403 Forbidden: sem vínculo com a criança ou sem autorização aprovada (`ACESSO_NEGADO`, `AUTORIZACAO_NAO_CONCEDIDA`, `AUTORIZACAO_EXPIRADA`).
+
+404 Not Found: criança não encontrada (`CRIANCA_NAO_ENCONTRADA`).
 
 # 6. Projeto do Frontend Web
 

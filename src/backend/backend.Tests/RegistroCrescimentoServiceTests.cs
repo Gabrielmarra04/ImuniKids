@@ -59,6 +59,21 @@ public class RegistroCrescimentoServiceTests
     }
 
     [Fact]
+    public async Task Grava_a_consulta_de_origem_a_partir_da_autorizacao_aprovada()
+    {
+        var crianca = CriancaComAcessoDoProfissional();
+        var autorizacao = Assert.Single(crianca.AutorizacoesAcesso);
+
+        await Registrar();
+
+        var gravado = Assert.Single(crianca.Crescimento);
+        Assert.Equal(autorizacao.Id, gravado.AutorizacaoId);
+        Assert.Equal(Dados.Cnes, gravado.Cnes);
+        Assert.Equal(Dados.Estabelecimento, gravado.Estabelecimento);
+        Assert.Equal(Dados.NomeDoProfissional, gravado.ProfissionalNome);
+    }
+
+    [Fact]
     public async Task Devolve_o_registro_com_idade_em_meses_e_imc_calculados()
     {
         var crianca = CriancaComAcessoDoProfissional();
