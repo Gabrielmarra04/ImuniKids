@@ -117,7 +117,7 @@ Barra de cima, menu e barra de baixo da Home (RF-116), na pré-visualização lo
 
 - **Página 9: Histórico de consultas (RF-119)**: a aba **Histórico** mostra, para a criança selecionada no card fixo, o título **Histórico**, o primeiro nome e a idade atual, e uma **linha do tempo** com as consultas da mais recente para a mais antiga: data (ex.: "14 AGO 2026"), nome do profissional, estabelecimento de saúde (pelo CNES) e um resumo do que foi registrado (ex.: "1 vacina · crescimento · 1 anexo"). Os dados vêm de `GET /api/v1/crianca/{criancaId}/historico`. Puxar a lista para baixo recarrega; sem consultas, explica que elas aparecem quando o profissional registra dados; em erro, mostra a mensagem e **Tentar novamente**. Tocar numa consulta abre a **tela de detalhes** (somente leitura): botão **Histórico** para voltar, título com a data e o horário em que o responsável liberou o acesso (ex.: "14 de agosto de 2026 às 09:42"; só a data quando não há horário), a idade da criança na consulta, um cartão com o profissional e o estabelecimento (com CNES) e as seções que tiverem dados: **Vacinas aplicadas** (vacina, dose e lote), **Crescimento** (peso, altura, IMC e perímetro cefálico), **Marcos do desenvolvimento** (marcos atingidos, os não atingidos e a observação) e **Anexos** do profissional, com botão para baixar. Os ícones das seções são os mesmos do painel web.
 
-Histórico de consultas (RF-119), no emulador Android com os dados fictícios de `src/backend/dados-teste`:
+Histórico de consultas (RF-119), no emulador Android:
 
 | Aba Histórico | Visualização da consulta | Consulta com vacinas |
 | :-----------: | :----------------------: | :------------------: |
