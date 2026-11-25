@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:imunikids/core/api/crescimento_api.dart';
 import 'package:imunikids/core/api/crianca_api.dart';
+import 'package:imunikids/core/api/historico_api.dart';
 import 'package:imunikids/core/api/home_api.dart';
 import 'package:imunikids/core/models/login_models.dart';
 import 'package:imunikids/features/home/home_screen.dart';
@@ -96,6 +97,18 @@ Future<List<http.Request>> _abrir(
             }
             return criancaHandler(request);
           }),
+        ),
+        // histórico vazio: a aba Histórico tem testes próprios
+        criarHistoricoApi: (baseUrl, token) => HistoricoApi(
+          baseUrl: baseUrl,
+          token: token,
+          client: MockClient(
+            (_) async => http.Response(
+              '[]',
+              200,
+              headers: {'content-type': 'application/json'},
+            ),
+          ),
         ),
         // medições vazias: o teste da Home não depende do gráfico
         criarCrescimentoApi: (baseUrl, token) => CrescimentoApi(
@@ -215,7 +228,7 @@ void main() {
   });
 
   testWidgets(
-    'Barra de baixo tem as quatro abas; Carteira mostra a carteira e as demais "Em breve"',
+    'Barra de baixo tem as quatro abas; Carteira mostra a carteira e Histórico as consultas',
     (tester) async {
       await _abrir(
         tester,
@@ -237,15 +250,17 @@ void main() {
       expect(find.text('Olá, Maria!'), findsOneWidget);
       expect(find.text('Em breve'), findsNothing);
 
+      // Histórico: consultas da criança selecionada (vazio neste teste).
       await tester.tap(find.text('Histórico'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Em breve'), findsOneWidget);
+      expect(find.textContaining('Nenhuma consulta registrada'), findsOneWidget);
+      expect(find.text('Em breve'), findsNothing);
 
       await tester.tap(find.text('Início'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Em breve'), findsNothing);
+      expect(find.textContaining('Nenhuma consulta registrada'), findsNothing);
     },
   );
 
