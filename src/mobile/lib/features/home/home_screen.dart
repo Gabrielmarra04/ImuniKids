@@ -14,6 +14,8 @@ import '../crescimento/crescimento_comum.dart';
 import '../marcos_desenvolvimento/marcos_desenvolvimento_card.dart';
 import '../anexos/anexos_screen.dart';
 import '../crianca/cadastro_crianca_screen.dart';
+import '../historico/historico_comum.dart';
+import '../historico/historico_screen.dart';
 import '../vacinacao/carteira_vacinal.dart';
 import 'minhas_criancas_card.dart';
 import '../login/login_screen.dart';
@@ -33,6 +35,7 @@ class HomeScreen extends StatefulWidget {
     this.criarCrescimentoApi = criarCrescimentoApiPadrao,
     this.criarCriancaApi = _criarCriancaApiPadrao,
     this.criarCarteira = _criarCarteiraPadrao,
+    this.criarHistoricoApi = criarHistoricoApiPadrao,
     this.abrirCadastroCrianca,
   });
 
@@ -56,6 +59,9 @@ class HomeScreen extends StatefulWidget {
   final Widget Function(String baseUrl, String token, String criancaId)
   criarCarteira;
 
+  /// Cliente do histórico de consultas (aba Histórico, RF-119)
+  final CriarHistoricoApi criarHistoricoApi;
+
   // tela de cadastro de criança (de outro grupo); sem ela o botão avisa "em breve"
   final Widget Function(String token)? abrirCadastroCrianca;
 
@@ -78,8 +84,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _abas = ['Início', 'Carteira', 'Histórico', 'Anexos'];
-
   String? _servidor;
   HomeResponsavel? _home;
   String? _erro;
@@ -343,7 +347,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: switch (_aba) {
                 0 => _inicio(context, selecionada),
                 1 => _carteira(context, selecionada),
-                2 => _emBreve(context, _abas[_aba]),
+                2 => _historico(context, selecionada),
                 3 =>
                   selecionada == null
                       ? const Center(
@@ -513,28 +517,34 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _emBreve(BuildContext context, String titulo) {
-    final theme = context.theme;
-    return Center(
-      child: Column(
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [
-          Text(
-            titulo,
-            style: theme.typography.display.md.copyWith(
-              color: ImuniColors.primaryDark,
-              fontWeight: .w700,
-            ),
+  // Aba Histórico (RF-119)
+  Widget _historico(BuildContext context, CriancaHome? selecionada) {
+    if (_carregando && _home == null) {
+      return const Center(child: FCircularProgress());
+    }
+
+    final servidor = _servidor;
+    if (servidor == null || selecionada == null) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Selecione uma criança para ver o histórico de consultas.',
+            textAlign: .center,
           ),
-          Text(
-            'Em breve',
-            style: theme.typography.body.md.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ],
-      ),
+        ),
+      );
+    }
+
+    return HistoricoScreen(
+      key: ValueKey('historico-${selecionada.id}'),
+      token: widget.login.token,
+      criancaId: selecionada.id,
+      nomeCrianca: selecionada.nomeCompleto,
+      dataNascimento: selecionada.dataNascimento,
+      resolverServidor: () async => servidor,
+      criarApi: widget.criarHistoricoApi,
+      aoSessaoExpirada: _deslogar,
     );
   }
 }
