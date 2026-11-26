@@ -20,6 +20,8 @@ import '../vacinacao/carteira_vacinal.dart';
 import 'minhas_criancas_card.dart';
 import '../login/login_screen.dart';
 import '../perfil/perfil_screen.dart';
+import '../notificacoes/notificacoes_screen.dart';
+
 
 /// RF-116 (esqueleto): tela inicial do aplicativo do **responsável**.
 ///
@@ -423,10 +425,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           semanticsLabel: 'Notificações',
-          onPress: () => showFToast(
-            context: context,
-            title: const Text('Notificações em breve'),
-          ),
+          onPress: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NotificacoesScreen(
+                  token: widget.login.token,
+                  responsavelId: home?.responsavelId ?? '',
+                ),
+              ),
+            );
+            if (mounted) await _carregar();
+          },
         ),
         FHeaderAction(
           icon: Icon(FLucideIcons.menu, key: _menuKey),
