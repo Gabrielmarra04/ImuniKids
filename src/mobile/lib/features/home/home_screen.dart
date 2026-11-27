@@ -358,6 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         )
                       : AnexosScreen(
+                          key: ValueKey('anexos-${selecionada.id}'),
                           token: widget.login.token,
                           criancaId: selecionada.id,
                           nomeCrianca: selecionada.nomeCompleto,
