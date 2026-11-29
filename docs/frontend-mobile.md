@@ -123,11 +123,22 @@ Histórico de consultas (RF-119), no emulador Android:
 | :-----------: | :----------------------: | :------------------: |
 | <img src="img/mobile-rf119-historico.png" width="220" alt="Aba Histórico do João: linha do tempo com data, profissional, unidade e resumo de cada consulta, da mais recente para a mais antiga"> | <img src="img/mobile-rf119-consulta.png" width="220" alt="Consulta de 14 de agosto de 2026 às 09:42 com a Dra. Ana Ribeiro na UBS Centro: crescimento, marcos do desenvolvimento e anexo para baixar"> | <img src="img/mobile-rf119-consulta-vacinas.png" width="220" alt="Consulta de 5 de setembro de 2025 às 08:30 na Policlínica Regional Leste: três vacinas aplicadas com dose e lote, crescimento e anexo"> |
 
+- **Página 10: Notificações (RF-106)**: aberta pelo **sino** no cabeçalho da Home (que mostra uma bolinha quando há notificações não lidas). A tela chama `GET /api/v1/responsavel/notificacoes` e lista os avisos do responsável: **alertas de campanha de vacinação** (dose pendente, campanhas) e **pedidos de acesso** de profissionais de saúde aos dados da criança (RF-111). Cada notificação mostra o ícone de sino, o título, a mensagem e uma bolinha quando não lida. Ao tocar numa notificação, ela é marcada como lida (`PATCH /api/v1/responsavel/notificacoes/{id}/lida`). Nos **pedidos de acesso**, a notificação traz a dica "Toque para responder": ao tocar, o app busca a solicitação pendente da criança (`GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente`) e abre um modal **Permitir / Não permitir**; a resposta é enviada por `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` com o status `aprovado` ou `negado`, e um aviso confirma o resultado. Se o pedido já foi respondido ou expirou, mostra "Pedido indisponível".
+
+Notificações (RF-106), no aparelho real (Samsung, Android):
+
+| Lista de notificações | Modal Permitir / Não permitir | Acesso liberado |
+| :-------------------: | :---------------------------: | :-------------: |
+| <img src="https://github.com/user-attachments/assets/6a7171ad-d83a-4692-ba49-164761f89f5d" width="220" alt="Lista de notificações com o sininho aberto"> | <img src="https://github.com/user-attachments/assets/506b7057-c685-4193-9b1b-a4523e709b09" width="220" alt="Modal perguntando se permite o acesso do profissional aos dados da criança"> | <img src="https://github.com/user-attachments/assets/ec025475-6211-41d9-82cb-727882014858" width="220" alt="Aviso de acesso liberado após permitir"> |
+
+
+
+
 ## 2.2. Integração de Hardware e Recursos Nativos
 
 [Descreva de forma detalhada de que maneira o aplicativo faz uso ou integra componentes físicos do smartphone. Explique a lógica de códigos para ler dados de: Geolocalização/GPS (como rastreio em tempo real), Câmera/Leitor de código de barras, Armazenamento local leve para modo offline (AsyncStorage, SQLite) ou notificações push.]
 
----
+---.
 
 # 3. Conectividade e Integração de Dados Móveis
 
