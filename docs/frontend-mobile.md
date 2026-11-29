@@ -137,6 +137,32 @@ Notificações (RF-106), no aparelho real (Samsung, Android):
 | :-------------------: | :---------------------------: | :-------------: |
 | <img src="https://github.com/user-attachments/assets/6a7171ad-d83a-4692-ba49-164761f89f5d" width="220" alt="Lista de notificações com o sininho aberto"> | <img src="https://github.com/user-attachments/assets/506b7057-c685-4193-9b1b-a4523e709b09" width="220" alt="Modal perguntando se permite o acesso do profissional aos dados da criança"> | <img src="https://github.com/user-attachments/assets/ec025475-6211-41d9-82cb-727882014858" width="220" alt="Aviso de acesso liberado após permitir"> |
 
+- **Página 11: Alteração de senha do responsavel (RF-118)**: acessada pelo botão Alterar senha na tela de Perfil do responsável. A tela permite que o responsável altere a senha de sua própria conta, informando seu e-mail, a nova senha e a confirmação da nova senha. O e-mail é preenchido inicialmente com o endereço cadastrado no perfil, mas pode ser editado. Os campos de senha possuem opção para visualizar ou ocultar os caracteres digitados. Antes do envio, o aplicativo valida o preenchimento dos campos, verifica se a nova senha possui pelo menos 6 caracteres e confirma se as duas senhas são iguais. Ao confirmar, o aplicativo envia uma requisição POST /api/v1/auth/responsavel/recuperar-senha, com os campos email e novaSenha.
+
+Alteração de senha (RF-118), no aparelho real (Samsung, Android):
+
+| Aleterar senha 
+| :-------------------: |
+|<img width="431" height="846" alt="Captura de tela 2026-11-29 192205" src="https://github.com/user-attachments/assets/f7e12b2f-3819-4aab-9629-e32c0eca045b" /> | 
+
+- **Página 12: Anexos e documentos da criança (RF-112)**: acessada pela opção Anexos na área de informações da criança. A tela permite que o usuário consulte e gerencie os documentos vinculados à criança. São apresentados os arquivos já cadastrados, com opções para visualizar, baixar, editar e excluir cada anexo. Para adicionar um novo documento, o usuário seleciona um arquivo disponível no dispositivo e realiza o envio pelo aplicativo. Ao visualizar um anexo, o aplicativo apresenta seu conteúdo quando compatível. A opção de download permite salvar o arquivo no dispositivo, mantendo seu nome e tipo de conteúdo. Na exclusão, o usuário pode remover o documento da lista de anexos da criança.
+
+Anexos e documentos da criança (RF-112), no aparelho real (Samsung, Android):
+
+| Tela de anexos | Opções na tela de anexos |  
+| :-------------------: |:-------------------: |
+| <img width="426" height="860" alt="Captura de tela 2026-11-29 193259" src="https://github.com/user-attachments/assets/4ca1d875-0160-4e0a-8e70-e270cba5e329" /> |<img width="428" height="860" alt="Captura de tela 2026-11-29 193519" src="https://github.com/user-attachments/assets/a0f838d2-9af3-4355-8bcb-3e7a2f88ddb0" />
+
+- **Página 13: Marcos do desenvolvimento (RF-109)**: acessada pelo botão Ver avaliações no card Marcos do desenvolvimento, localizado na tela inicial (Home), abaixo do card de Crescimento. O card apresenta um resumo da última avaliação registrada para a criança selecionada, exibindo a faixa etária avaliada e a quantidade de marcos atingidos em relação ao total de marcos avaliados. Ao selecionar a opção Ver avaliações, o aplicativo abre a tela de detalhes, que apresenta o histórico das avaliações de desenvolvimento registradas pelo profissional de saúde. Cada avaliação exibe a faixa etária, a data de realização, a descrição dos marcos avaliados e seus respectivos resultados, indicando quais foram atingidos e quais não foram atingidos. A tela também apresenta as observações registradas pelo profissional de saúde. As informações são consultadas por meio de uma requisição `GET /api/v1/crianca/{criancaId}/marcos-desenvolvimento` , considerando a criança selecionada na Home. O responsável possui acesso somente à visualização dos registros, não podendo cadastrar ou alterar avaliações.
+
+Marcos do desenvolvimento (RF-109), no aparelho real (Samsung, Android):
+
+| Card de marcos de desenvolvimento | Tela de marco de desenvolvimento |  
+| :-------------------: | :-------------------: |
+| <img width="419" height="863" alt="Captura de tela 2026-11-29 194206" src="https://github.com/user-attachments/assets/300b9665-d9a8-4544-b81d-7ee1cd82eed4" />  | <img width="421" height="839" alt="Captura de tela 2026-11-29 194218" src="https://github.com/user-attachments/assets/4705a300-8a29-4bc4-b4cf-a278afeae173" />
+
+
+
 ## 2.2. Integração de Hardware e Recursos Nativos
 
 O aplicativo mobile utiliza recursos nativos do dispositivo para seleção, armazenamento e gerenciamento de arquivos, além de recursos de persistência local e comunicação em rede.
