@@ -30,19 +30,25 @@ Ao final desta Etapa, cada aluno será avaliado individualmente nestas 6 compet�
 | Rubrica Curricular | ID Tarefa | Atividade Semanal | Descrição Detalhada da Tarefa                                        | Estudante Responsável | GitHub Username | Status de Entrega | Evidência/Seção Temática                                                | Autoria Git |
 | :----------------: | :-------: | :---------------: | :------------------------------------------------------------------- | :-------------------- | :-------------: | :---------------: | :---------------------------------------------------------------------- | :---------: |
 |      **H38b**      |  `T4.1`   |     `ATV4.1`      | Configuração Inicial e Estrutura do App (Expo, Flutter CLI, etc.)    | Melquizedeque S. Lobo |    `zdekdev`    |   `✔️ Entregue`   | [Instalação/README](../src/mobile/README.md)                            |     [ ]     |
-|      **H38b**      |  `T4.2`   |     `ATV4.1`      | Desenvolvimento da Navegação Nativa (Tabs, Drawer, Stack)            | [Nome do Aluno 2]     |   `username2`   | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos)                 |     [ ]     |
-|      **H38b**      |  `T4.3`   |     `ATV4.1`      | Implementação das Interfaces de Usuário Principais do App            | [Nome do Aluno 3]     |   `username3`   | `⌛ Não Iniciado` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos)                 |     [ ]     |
-|      **H38b**      |  `T4.4`   |     `ATV4.1`      | Integração com Recursos Físicos (GPS, Câmera, Local Storage)         | [Nome do Aluno 4]     |   `username4`   | `⌛ Não Iniciado` | [Seção 2.2](#22-integracao-de-hardware-e-recursos-nativos)              |     [ ]     |
-|      **H35b**      |  `T4.5`   |     `ATV4.1`      | Sincronismo Remoto das Rota de APIs no Mobile (Axios, Offline-First) | [Nome do Aluno 5]     |   `username5`   | `⌛ Não Iniciado` | [Seção 3.2](#32-servico-de-integracao-de-rede)                          |     [ ]     |
-|      **H38c**      |  `T4.6`   |     `ATV4.2`      | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade       | [Nome do Aluno 6]     |   `username6`   | `⌛ Não Iniciado` | [Seção 4.1](#41-suite-de-testes-mobile)                                 |     [ ]     |
-|      **H35c**      |  `T4.7`   |     `ATV4.1`      | Proposta de Pipeline de Build Móvel e Provisionamento                | [Nome do Aluno 1]     |   `username1`   | `⌛ Não Iniciado` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo)   |     [ ]     |
-|      **H38c**      |  `T4.8`   |     `ATV4.2`      | Roteiro de Emulação e Instruções de Execução Local do App            | [Nome do Aluno 5]     |   `username5`   | `⌛ Não Iniciado` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) |     [ ]     |
+|      **H38b**      |  `T4.2`   |     `ATV4.1`      | Desenvolvimento da Navegação Nativa (Tabs, Drawer, Stack)            | Todos     |   `username2`   |  `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos)                 |     [ ]     |
+|      **H38b**      |  `T4.3`   |     `ATV4.1`      | Implementação das Interfaces de Usuário Principais do App            | Todos     |   `username3`   |  `✔️ Entregue` | [Seção 2.1](#21-telas-desenvolvidas-e-fluxos-de-gestos)                 |     [ ]     |
+|      **H38b**      |  `T4.4`   |     `ATV4.1`      | Integração com Recursos Físicos (GPS, Câmera, Local Storage)         | Todos    |   `username4`   |  `✔️ Entregue` | [Seção 2.2](#22-integracao-de-hardware-e-recursos-nativos)              |     [ ]     |
+|      **H35b**      |  `T4.5`   |     `ATV4.1`      | Sincronismo Remoto das Rota de APIs no Mobile (Axios, Offline-First) | Todos     |   `username5`   |  `✔️ Entregue` | [Seção 3.2](#32-servico-de-integracao-de-rede)                          |     [ ]     |
+|      **H38c**      |  `T4.6`   |     `ATV4.2`      | Desenvolvimento de Testes Móveis de Componentes ou Usabilidade       | Todos     |   `username6`   | `✔️ Entregue` | [Seção 4.1](#41-suite-de-testes-mobile)                                 |     [ ]     |
+|      **H35c**      |  `T4.7`   |     `ATV4.1`      | Proposta de Pipeline de Build Móvel e Provisionamento                | Todos     |   `username1`   |  `✔️ Entregue` | [Seção 5.1](#51-proposta-de-pipeline-de-build-e-empacotamento-nativo)   |     [ ]     |
+|      **H38c**      |  `T4.8`   |     `ATV4.2`      | Roteiro de Emulação e Instruções de Execução Local do App            | Todos     |   `username5`   |  `✔️ Entregue` | [Seção 5.2](#52-disponibilizacao-de-ambiente-de-teste-e-emulacao-local) |     [ ]     |
 
 ---
 
 # 1. Escopo e Diretrizes da Interface Móvel
 
-[Insira aqui uma breve descrição do escopo técnico do produto móvel que foi entregue. Qual tecnologia de desenvolvimento híbrido ou nativo foi adotada (ex: React Native com Expo, Flutter), como o aplicativo móvel interage com o ecossistema distribuído de APIs e quais foram os pilares de usabilidade focados no contexto touch (gestos, acessibilidade, facilidade de uso com uma mão).]
+O aplicativo móvel ImuniKids foi desenvolvido utilizando Flutter, com a linguagem Dart, permitindo sua execução em dispositivos Android e iOS a partir de uma única base de código.
+
+A aplicação é destinada exclusivamente aos responsáveis pelas crianças, permitindo o acesso às informações de saúde, acompanhamento do desenvolvimento infantil, gerenciamento de anexos e documentos e demais funcionalidades disponíveis ao perfil.
+
+A comunicação com o backend, desenvolvido em ASP.NET Core 8, ocorre por meio de APIs REST, responsáveis pela troca e atualização de dados.
+
+A interface prioriza a navegação intuitiva, a facilidade de interação por toque, a padronização visual, a responsividade e a apresentação de mensagens de orientação ao usuário.
 
 ---
 
@@ -131,18 +137,139 @@ Notificações (RF-106), no aparelho real (Samsung, Android):
 | :-------------------: | :---------------------------: | :-------------: |
 | <img src="https://github.com/user-attachments/assets/6a7171ad-d83a-4692-ba49-164761f89f5d" width="220" alt="Lista de notificações com o sininho aberto"> | <img src="https://github.com/user-attachments/assets/506b7057-c685-4193-9b1b-a4523e709b09" width="220" alt="Modal perguntando se permite o acesso do profissional aos dados da criança"> | <img src="https://github.com/user-attachments/assets/ec025475-6211-41d9-82cb-727882014858" width="220" alt="Aviso de acesso liberado após permitir"> |
 
-
-
-
 ## 2.2. Integração de Hardware e Recursos Nativos
 
-[Descreva de forma detalhada de que maneira o aplicativo faz uso ou integra componentes físicos do smartphone. Explique a lógica de códigos para ler dados de: Geolocalização/GPS (como rastreio em tempo real), Câmera/Leitor de código de barras, Armazenamento local leve para modo offline (AsyncStorage, SQLite) ou notificações push.]
+O aplicativo mobile utiliza recursos nativos do dispositivo para seleção, armazenamento e gerenciamento de arquivos, além de recursos de persistência local e comunicação em rede.
+
+## 2.2.1. Seleção e gerenciamento de arquivos
+
+A biblioteca `file_picker` permite selecionar arquivos armazenados no dispositivo nos formatos PDF, JPG, JPEG e PNG, respeitando o limite
+de 10 MB por arquivo. Os documentos selecionados podem ser enviados ao backend por meio da API REST.
+
+O aplicativo também disponibiliza as seguintes operações:
+
+- Listagem, edição e exclusão de anexos;
+- Download de arquivos disponibilizados pelo backend;
+- Salvamento dos arquivos baixados em um local escolhido pelo usuário;
+- Visualização de imagens diretamente na interface, com possibilidade
+  de ampliação.
+  
+## 2.2.2. Persistência local de sessão
+
+A biblioteca shared_preferences, utilizada por meio de `SharedPreferencesAsync`, armazena localmente as informações necessárias
+à manutenção da sessão:
+
+- Token de autenticação JWT;
+- Tipo de usuário;
+- Data e horário de expiração do token;
+- Endereço do servidor da API.
+  
+A senha do usuário não é armazenada localmente. Os dados da sessão são removidos quando ocorre o encerramento ou a invalidação da sessão.
+
+## 2.2.3. Descoberta automática do servidor
+
+O aplicativo possui um mecanismo de descoberta automática do backend na rede local. Por meio de `NetworkInterface.list()`, identifica os
+endereços IPv4 privados do dispositivo, priorizando interfaces Wi-Fi, e verifica os hosts da sub-rede na porta 5050.
+
+A identificação do servidor ocorre por meio de uma requisição à rota de autenticação. Também é possível configurar manualmente o endereço da API utilizando a variável `IMUNIKIDS_API_URL`.
+
+## 2.2.4. Permissão e configuração de rede no Android
+
+O aplicativo declara a permissão INTERNET no `AndroidManifest.xml`, necessária para a comunicação com o backend.
+
+Nos arquivos de configuração dos ambientes debug e profile, o atributo `android:usesCleartextTraffic="true"` permite o tráfego HTTP,
+utilizado durante os testes com o servidor local.
 
 ---.
 
 # 3. Conectividade e Integração de Dados Móveis
 
 _(Esta seção atende diretamente à rubrica **H35b**)_
+
+## .Arquitetura de Comunicação
+
+O front-end mobile do ImuniKids foi desenvolvido em Flutter, utilizando Dart, e realiza a comunicação com o backend ASP.NET Core 8 por meio de APIs REST.
+
+A integração foi organizada em uma camada de serviços de API, localizada em `lib/core/api`, responsável por concentrar as operações de comunicação com o servidor. Foram implementados serviços específicos para os diferentes módulos do aplicativo, como autenticação, cadastro e consulta de crianças, vacinação, crescimento, marcos do desenvolvimento, histórico, notificações, anexos e perfil do responsável.
+
+Essa organização separa as operações de acesso aos dados da construção das interfaces, permitindo que cada funcionalidade utilize os serviços correspondentes.
+
+## .Configuração da Conexão e Consumo das APIs
+
+A comunicação com o backend utiliza o pacote `http`, declarado nas dependências do projeto. Para padronizar as requisições, foi implementada a classe `ApiClient`, responsável por:
+
+- Construir as requisições a partir do endereço do servidor e da rota da API;
+- Executar operações utilizando os métodos HTTP GET, POST, PUT, PATCH e DELETE;
+- Configurar os cabeçalhos das requisições;
+- Serializar os dados enviados em formato JSON;
+- Processar e decodificar as respostas recebidas;
+- Aplicar limites de tempo para a execução das requisições;
+- Centralizar o tratamento das respostas e dos erros HTTP.
+
+O endereço do backend é obtido por meio da classe `ApiConfig`. O aplicativo possui um mecanismo de descoberta do servidor na rede local, que identifica endereços IPv4 privados e verifica a disponibilidade do serviço na porta 5050. Também existe a possibilidade de configurar diretamente o endereço por meio da variável de ambiente `IMUNIKIDS_API_URL`.
+
+Após a identificação do servidor, seu endereço é utilizado pelas classes responsáveis pelas chamadas às APIs.
+
+## .Integração dos Dados entre o Aplicativo e o Backend
+
+Cada módulo do aplicativo possui serviços responsáveis pelas operações correspondentes às suas funcionalidades. Entre as integrações implementadas estão:
+
+- **Autenticação:** cadastro e login do responsável, com envio das credenciais ao backend.
+- **Crianças:** cadastro, edição, consulta individual e listagem das crianças vinculadas ao responsável.
+- **Vacinação:** consulta dos registros de vacinação associados à criança.
+- **Crescimento:** consulta do histórico de medições e organização dos registros por data.
+- **Marcos do desenvolvimento:** consulta das avaliações dos marcos do desenvolvimento infantil.
+- **Histórico:** consulta dos registros de histórico da criança.
+- **Notificações:** consulta das notificações e envio de respostas às solicitações de autorização de acesso.
+- **Anexos e documentos:** envio, listagem, edição, exclusão e download de arquivos vinculados à criança.
+- **Perfil:** consulta e atualização dos dados do responsável.
+
+As informações estruturadas são transmitidas em JSON. Para operações com arquivos, como o envio de documentos, é utilizada a comunicação multipart, com identificação do tipo de conteúdo do arquivo.
+
+As respostas recebidas são convertidas em modelos Dart por meio de métodos como `fromJson` e `toJson`, permitindo que os dados sejam utilizados pelas respectivas funcionalidades do aplicativo.
+
+## .Autenticação e Gerenciamento da Sessão
+
+A autenticação do responsável é realizada por meio dos serviços de cadastro e login. Após o login, o aplicativo armazena as informações necessárias para manter a sessão, incluindo o token JWT, o tipo de usuário, a validade do token e o endereço do servidor.
+
+Essa persistência é realizada utilizando o pacote `shared_preferences`, por meio da implementação `SharedPreferencesAsync`.
+
+Nas requisições que exigem autenticação, o token é enviado no cabeçalho HTTP:
+
+`Authorization: Bearer {token}`
+
+O cliente HTTP também permite configurar um callback para identificar respostas HTTP 401, indicando uma sessão expirada ou inválida.
+
+Quando isso ocorre, o aplicativo executa o fluxo de encerramento da sessão, limpa os dados armazenados e direciona o responsável novamente para a tela de login.
+
+A senha do usuário não é armazenada na persistência local da sessão.
+
+## .Tratamento de Respostas e Erros
+
+O tratamento das respostas do servidor é realizado principalmente pela classe `ApiClient`, com a utilização da classe `ApiException` para representar erros retornados pelas APIs.
+
+As respostas HTTP são verificadas de acordo com seus códigos de status. Respostas de sucesso são processadas pelo aplicativo, enquanto respostas de erro são interpretadas para identificar informações como código e mensagem retornados pelo backend.
+
+A estrutura de tratamento contempla:
+
+- Respostas HTTP de sucesso, incluindo operações sem conteúdo de retorno, como HTTP 204;
+- Erros de autenticação e autorização;
+- Dados inválidos ou respostas inesperadas;
+- Mensagens de erro disponibilizadas pelo backend;
+- Falhas de comunicação e tempo limite excedido;
+- Encerramento da sessão quando identificada uma resposta HTTP 401.
+
+As telas utilizam essas informações para apresentar mensagens de orientação ao responsável, além de controlar estados de carregamento e falha durante as operações de comunicação.
+
+## .Atualização e Apresentação dos Dados
+
+O fluxo de integração entre o front-end e o backend ocorre conforme a operação realizada pelo usuário. Nas consultas, o aplicativo solicita os dados ao servidor, processa as respostas e converte as informações para os modelos utilizados pelas interfaces.
+
+Nas operações de cadastro, edição, exclusão e atualização, o aplicativo envia os dados correspondentes à API e trata o resultado retornado pelo backend.
+
+As telas também realizam novas consultas quando necessário para atualizar as informações apresentadas. Na tela inicial, por exemplo, a seleção de uma criança permite carregar os dados relacionados ao registro selecionado, atualizando os componentes correspondentes.
+
+Dessa forma, a comunicação entre o aplicativo mobile e o backend integra as operações de consulta e alteração de dados às interfaces do ImuniKids, permitindo que as informações sejam apresentadas conforme as respostas dos serviços disponibilizados pela API.
 
 ## 3.1. Arquitetura de Comunicação Síncrona / Assíncrona
 
@@ -256,6 +383,9 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 | **Próxima dose (ponta a ponta)**             | Instrumentado (manual)                 | Emulador Android 17 + backend local com MongoDB: a tela abre para a criança de teste, lê os dados e o histórico pela API e mostra a próxima dose e o calendário                                                                                                                                                                                                                                                            |    ✔️ Passou    |
 | **NotificacaoApi (RF-106)**                  | Unitário                               | `notificacao_api_test.dart` (15 casos): `GET /notificacoes` com `Authorization: Bearer`, leitura do `tipo` como número e texto, filtro `somenteNaoLidas`, lista vazia; `PATCH .../lida`; busca da autorização pendente da criança; `PATCH` de resposta (aprovar/negar); `401` e `403` viram `ApiException` | ✔️ Passou |
 | **Tela de Notificações (RF-106)**            | Componente (widget test)               | `notificacoes_screen_test.dart` (6 casos): lista as notificações com título e mensagem; estado vazio; erro com **Tentar novamente**; tocar numa campanha marca como lida; tocar no pedido de acesso abre o modal **Permitir / Não permitir**; pedido sem pendência avisa "Pedido indisponível" | ✔️ Passou |
+| **Módulo alteração de senha do responsavel (RF-118)**            | Unitário               | `recuperar_senha_api_test.dart` (4 casos): Valida a solicitação de alteração de senha, incluindo envio dos dados, sucesso (HTTP 204), dados inválidos (HTTP 400), conta não encontrada (HTTP 404) e erro inesperado (HTTP 500). | ✔️ Passou |
+| **Módulo Marcos do Desenvolvimento (RF-109)**            | Unitário               | `marcos_desenvolvimento_api_test.dart` (4 casos): (3 casos): Valida o retorno de avaliações de marcos do desenvolvimento, incluindo resposta válida com dados da avaliação, retorno de lista vazia quando não existem avaliações e tratamento de resposta em formato inválido (ApiException). | ✔️ Passou |
+| **Módulo de anexos e documentos da criança (RF-112)**            | Unitário               | `anexo_api_test.dart` anexo_api_test.dart (15 casos): Valida a listagem de anexos, incluindo retorno de dados e lista vazia; envio de arquivos por requisição multipart; atualização de nome e descrição; exclusão; download de arquivos; tratamento de erros HTTP 401, 403 e resposta inválida; conversão de dados JSON e formatação do tamanho dos arquivos. | ✔️ Passou |
 
 ---
 
@@ -263,20 +393,97 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 
 _(Esta seção atende diretamente à rubrica **H35c**)_
 
-Abaixo detalhe conceitualmente como o aplicativo móvel é empacotado e disponibilizado para testes locais. **Nota:** Não há cobrança de envio do aplicativo móvel para lojas reais (App Store / Google Play); a avaliação baseia-se na proposta teórica de automação de builds e nas instruções de execução local/emulação.
+Esta seção apresenta os procedimentos utilizados para preparar o ambiente de desenvolvimento, executar e testar o aplicativo móvel ImuniKids. O aplicativo foi desenvolvido em Flutter e sua execução local é realizada por meio do Flutter SDK, utilizando emuladores ou dispositivos Android.
 
 ## 5.1. Proposta de Pipeline de Build e Empacotamento Nativo
 
 [Instruções teóricas de como configurar o empacotamento automatizado do app. Explique como seria planejado o pipeline de automação para gerar artefatos de teste (.apk, .ipa) ou usar canais modernos de nuvem para compilação.]
 
-- **Modelo de Pipeline de Build Móvel**: (Ex: Configuração de build utilizando `Expo Application Services (EAS Build)`, `Fastlane` ou workflows do `GitHub Actions` compilando com Gradle locais/nuvem).
+O aplicativo ImuniKids utiliza Flutter e Dart para o desenvolvimento mobile. O processo de compilação é realizado por meio das ferramentas disponibilizadas pelo próprio Flutter SDK.
+
+As dependências necessárias para a execução do aplicativo estão declaradas no arquivo pubspec.yaml, sendo instaladas por meio do comando: flutter pub get
+
+A verificação do código e a execução dos testes automatizados são realizadas utilizando os comandos: flutter analyze e flutter test
+
+Esses procedimentos permitem verificar a integridade do código e validar as funcionalidades implementadas durante o desenvolvimento.
+
+## 5.2.1. Pré-requisitos
+
+Para preparar o ambiente de desenvolvimento, são necessários: 
+
+- Flutter SDK; Dart SDK compatível com a versão declarada no projeto;
+- Android Studio;
+- Android SDK e ferramentas de emulação;
+- Git;
+- Docker e Docker Compose para execução do backend.
+
+## 5.2.2. Obtenção do Código-Fonte
+
+Após clonar o repositório do projeto, acessar o diretório do aplicativo mobile: 
+
+cd pmv-ads-2026-2-e4-proj-infra-t4-ImuniKids/src/mobile
+
+Instalar as dependências declaradas no projeto: flutter pub get
+
+Verificar a configuração do ambiente Flutter: flutter doctor
+
+## 5.2.3. Inicialização do Backend
+
+Para realizar os testes integrados, o backend e o banco de dados devem estar em execução.
+
+Na pasta raiz do repositório, executar:
+
+docker compose up -d
+
+Verificar o estado dos containers:
+
+docker compose ps
+
+A API do ImuniKids é disponibilizada na porta 5050 do computador host, por meio do mapeamento configurado no Docker.
 
 ---
 
 ## 5.2. Disponibilização de Ambiente de Teste e Emulação Local
 
-- **Canal de Execução de Teste**: (Ex: Como rodar localmente com `Expo Go QR Code` ou gerando builds de desenvolvimento locais).
-- **Instruções de Emulação**: Descreva o passo a passo necessário para que um desenvolvedor consiga clonar o projeto a partir de `[src/mobile/](../src/mobile/)`, configurar as variáveis de backend no emulador local e testar o app em dispositivos ou emuladores locais (Android Studio / iOS Simulator).
+A execução do aplicativo em ambiente de emulação utiliza o Android Studio.
+
+O procedimento consiste em:
+
+1- Abrir o Android Studio.
+2- Iniciar um emulador Android configurado.
+3- Aguardar a inicialização completa do dispositivo.
+4- Acessar o diretório src/mobile pelo terminal.
+5- Verificar se o Flutter reconhece o emulador: flutter devices
+
+Com o emulador iniciado, executar o aplicativo utilizando:
+
+flutter run --dart-define=IMUNIKIDS_API_URL=http://10.0.2.2:5050
+
+O endereço 10.0.2.2 permite que o emulador Android acesse o computador host, onde o backend está disponibilizado na porta 5050.
+
+O parâmetro IMUNIKIDS_API_URL permite configurar diretamente o endereço do servidor utilizado pelo aplicativo, dispensando a descoberta automática do backend.
+
+## 5.2.5. Configuração da Conexão com o Backend
+
+O aplicativo possui um mecanismo de descoberta automática do servidor, implementado na classe ApiConfig.
+
+Esse mecanismo identifica endereços IPv4 privados disponíveis na rede local e verifica a presença do backend na porta 5050.
+
+Quando necessário, o endereço do servidor também pode ser informado diretamente por meio da variável IMUNIKIDS_API_URL.
+
+Dessa forma, o aplicativo consegue estabelecer a comunicação com o backend durante os testes locais, conforme a configuração de rede utilizada.
+
+## 5.2.6. Execução dos Testes e Encerramento do Ambiente
+
+Com o aplicativo e o backend em execução, são realizados testes de navegação, autenticação, consulta e atualização das informações disponibilizadas pelas APIs.
+
+Os testes automatizados do aplicativo mobile são executados por meio do comando: flutter test
+
+Para acompanhar os registros de execução da API, utilizar: docker compose logs -f api
+
+Ao finalizar os testes, a execução do aplicativo pode ser interrompida pelo terminal com Ctrl + C.
+
+Para interromper os containers do backend: docker compose stop
 
 ---
 
