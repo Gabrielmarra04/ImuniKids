@@ -226,7 +226,7 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 
 - **Ferramenta de Teste Utilizada**: `flutter_test` (SDK do Flutter), com `MockClient` do pacote `http` e `InMemorySharedPreferencesAsync` para isolar rede e armazenamento.
 - **Comando de Execução**: `flutter test` (análise estática com `flutter analyze`).
-- **Resultado da última execução**: 98 testes, todos passando; `flutter analyze` sem issues.
+- **Resultado da última execução**: 119 testes, todos passando; `flutter analyze` sem issues.
 
 ### Tabela de Cobertura de Testes Mobile:
 
