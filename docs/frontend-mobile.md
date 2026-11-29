@@ -204,6 +204,14 @@ A tela fica em `carteira_vacinal.dart` e é usada pela `ProximaDoseScreen` e pel
 - `401` encerra a sessão; `403` mostra "Você não tem acesso aos dados desta criança."; `404` mostra "Criança não encontrada."; falha de conexão mostra aviso e o botão **Tentar novamente**;
 - o app só lê: as medidas são registradas pelo profissional de saúde na versão web, por isso o responsável não tem formulário de registro.
 
+**NotificacaoApi (T4.6, RF-106).** A tela de notificações usa a `NotificacaoApi` (`lib/core/api/notificacao_api.dart`), que passa pelo `ApiClient` (JWT no `Authorization: Bearer`, timeout de 15 s):
+
+- `GET /api/v1/responsavel/notificacoes` lista as notificações do responsável (aceita o filtro `?somenteNaoLidas=true`), convertidas em `Notificacao` (`lib/core/models/notificacao_models.dart`), com o `tipo` lido como número (0 = vacina atrasada, 1 = campanha, 2 = pedido de acesso);
+- `PATCH /api/v1/responsavel/notificacoes/{id}/lida` marca uma notificação como lida;
+- `GET /api/v1/responsavel/{responsavelId}/autorizacao?status=pendente` encontra a solicitação de acesso pendente de uma criança, para responder ao pedido;
+- `PATCH /api/v1/crianca/{criancaId}/autorizacao/{autorizacaoId}` responde o pedido com `{ "status": "aprovado" }` ou `{ "status": "negado" }`.
+- `401` encerra a sessão; demais erros viram `ApiException` com a mensagem do backend, exibida em aviso na tela. Não há retry automático nem fila offline: a lista é recarregada ao puxar para baixo ou ao reabrir a tela.
+
 ---
 
 # 4. Estratégia e Relatório de Testes Móveis
@@ -246,6 +254,8 @@ A estratégia combina testes automatizados no Flutter com validação instrument
 | **Perfil (ponta a ponta)**                   | Instrumentado (manual, via adb)        | Emulador Android 17 + backend local com MongoDB: abrir o perfil pelo cabeçalho, editar o nome, salvar e conferir a alteração gravada no banco                                                                                                                                                                                                                                                                              |    ✔️ Passou    |
 | **Tela Próxima dose (RF-105)**               | Componente (widget test)               | `proxima_dose_screen_test.dart` (4 casos): mostra o nome, o nascimento, a próxima dose atrasada e as doses aplicadas; sem vacinas aplicadas, a próxima é a primeira do calendário; erro `403` mostra a mensagem e **Tentar novamente** busca de novo; sem conexão mostra aviso amigável                                                                                                                                    |    ✔️ Passou    |
 | **Próxima dose (ponta a ponta)**             | Instrumentado (manual)                 | Emulador Android 17 + backend local com MongoDB: a tela abre para a criança de teste, lê os dados e o histórico pela API e mostra a próxima dose e o calendário                                                                                                                                                                                                                                                            |    ✔️ Passou    |
+| **NotificacaoApi (RF-106)**                  | Unitário                               | `notificacao_api_test.dart` (15 casos): `GET /notificacoes` com `Authorization: Bearer`, leitura do `tipo` como número e texto, filtro `somenteNaoLidas`, lista vazia; `PATCH .../lida`; busca da autorização pendente da criança; `PATCH` de resposta (aprovar/negar); `401` e `403` viram `ApiException` | ✔️ Passou |
+| **Tela de Notificações (RF-106)**            | Componente (widget test)               | `notificacoes_screen_test.dart` (6 casos): lista as notificações com título e mensagem; estado vazio; erro com **Tentar novamente**; tocar numa campanha marca como lida; tocar no pedido de acesso abre o modal **Permitir / Não permitir**; pedido sem pendência avisa "Pedido indisponível" | ✔️ Passou |
 
 ---
 
