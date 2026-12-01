@@ -139,4 +139,45 @@ void main() {
       expect(perfil.telefoneFormatado, '(31) 3333-4444');
     });
   });
+
+  group('PerfilApi.alterarSenha', () {
+    test('PUT /perfil/senha com Bearer token; HTTP 204 conclui', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'PUT');
+        expect(request.url.toString(), '$_base/api/v1/responsavel/perfil/senha');
+        expect(request.headers['Authorization'], 'Bearer jwt-teste');
+        expect(jsonDecode(request.body), {'senhaAtual': 'antiga1', 'novaSenha': 'nova123'});
+        return http.Response('', 204);
+      });
+
+      await expectLater(
+        PerfilApi(baseUrl: _base, client: client)
+            .alterarSenha(token: 'jwt-teste', senhaAtual: 'antiga1', novaSenha: 'nova123'),
+        completes,
+      );
+    });
+
+    test('HTTP 400 SENHA_ATUAL_INCORRETA lança mensagem específica', () async {
+      final client = MockClient((_) async =>
+          _json('{"errorCode":"SENHA_ATUAL_INCORRETA","message":"A senha atual esta incorreta."}', 400));
+
+      await expectLater(
+        PerfilApi(baseUrl: _base, client: client)
+            .alterarSenha(token: 'jwt-teste', senhaAtual: 'errada', novaSenha: 'nova123'),
+        throwsA(isA<ApiException>()
+            .having((e) => e.errorCode, 'errorCode', 'SENHA_ATUAL_INCORRETA')
+            .having((e) => e.message, 'message', 'A senha atual está incorreta.')),
+      );
+    });
+
+    test('HTTP 401 lança ApiException de sessão expirada', () async {
+      final client = MockClient((_) async => _json('{"errorCode":"TOKEN_EXPIRADO"}', 401));
+
+      await expectLater(
+        PerfilApi(baseUrl: _base, client: client)
+            .alterarSenha(token: 'velho', senhaAtual: 'antiga1', novaSenha: 'nova123'),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 401)),
+      );
+    });
+  });
 }

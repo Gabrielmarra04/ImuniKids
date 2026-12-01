@@ -90,6 +90,39 @@ void main() {
     expect(find.text('Já tenho conta · Entrar'), findsOneWidget);
   });
 
+  testWidgets('Link "Esqueceu a senha" abre a recuperação com o e-mail digitado', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        supportedLocales: FLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          ...FLocalizations.localizationsDelegates,
+        ],
+        theme: FTheme.neutral.light.touch.toApproximateMaterialTheme(),
+        builder: (context, child) => FTheme(
+          data: FTheme.neutral.light.touch,
+          child: FToaster(child: FTooltipGroup(child: child!)),
+        ),
+        home: LoginScreen(serverDiscovery: () async => 'http://localhost:5050'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final link = find.text('Esqueceu a senha · Recuperar');
+    expect(link, findsOneWidget);
+
+    await tester.ensureVisible(link);
+    await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Esqueceu sua senha?'), findsOneWidget);
+    // Em debug o login vem com a conta de teste: o e-mail segue para a recuperação.
+    expect(find.text(TestCredentials.email), findsOneWidget);
+    expect(find.widgetWithText(FButton, 'Enviar código'), findsOneWidget);
+  });
+
   testWidgets('Tela de login não estoura em tela pequena (320 x 568)', (
     tester,
   ) async {

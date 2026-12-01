@@ -291,7 +291,9 @@ Abaixo devem estar listados os contratos reais que foram ou serão implementados
 | `POST` | `/api/v1/auth/profissional/login` | Autentica o profissional e gera o token JWT | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/cadastro` | Cadastro da conta do responsável (nome completo, CPF, parentesco, e-mail, telefone e senha) | Não | Melquizedeque S. Lobo |
 | `POST` | `/api/v1/auth/responsavel/login` | Login do responsável com e-mail e senha e geração do token JWT | Não | Melquizedeque S. Lobo |
-| `GET` | `/api/v1/auth/responsavel/recuperar-senha` | Recuperação de senha pelo responsavel da criança - RF-118 | Não | Thais Lellis |
+| `POST` | `/api/v1/auth/responsavel/recuperar-senha/solicitar` | Recuperação de senha (passo 1): envia um código de 6 dígitos para o e-mail do responsável - RF-118 | Não | Thais Lellis |
+| `POST` | `/api/v1/auth/responsavel/recuperar-senha/confirmar` | Recuperação de senha (passo 2): valida o código e grava a nova senha - RF-118 | Não | Thais Lellis |
+| `PUT` | `/api/v1/responsavel/perfil/senha` | Troca de senha do responsável autenticado, confirmando a senha atual - RF-118 | Sim (`responsavel`) | Gabriel Yuri |
 | `GET` | `/api/v1/responsavel/perfil` | Consulta do perfil do responsável autenticado (nome, e-mail, CPF, parentesco e telefone) - RF-117 | Sim (`responsavel`) | Gabriel Yuri |
 | `PUT` | `/api/v1/responsavel/perfil` | Edição do nome, do e-mail e do telefone do responsável autenticado - RF-117 | Sim (`responsavel`) | Gabriel Yuri |
 | `POST` | `/api/v1/crianca/cadastro` | Cadastro da criança vinculada ao responsável autenticado (RF-102) | Sim (`responsavel`) | Melquizedeque S. Lobo |
@@ -776,26 +778,80 @@ Regras: todos os campos são obrigatórios; peso entre 0,3 e 200 kg; altura entr
 - **Horário:** `liberadoEm` é a `dataResposta` (UTC) da aprovação do profissional no dia da consulta (horário de Brasília), ou `null`.
 - **Resposta e códigos:** ver Endpoint 16 em [contexto.md](contexto.md).
 
-#### Endpoint: `/api/v1/auth/responsavel/recuperar-senha` (Recuperação de senha do responsável - RF-118)
-- **Verbo**: `POST`
+#### Endpoints: `/api/v1/auth/responsavel/recuperar-senha/solicitar` e `/confirmar` (Recuperação de senha do responsável - RF-118)
+
+O responsável que esqueceu a senha a redefine pela tela de login do app, em dois passos. A posse do e-mail é comprovada por um **código de 6 dígitos**: saber o e-mail de alguém não basta para trocar a senha dessa pessoa.
+
+> A versão anterior (`POST /api/v1/auth/responsavel/recuperar-senha` com `email` e `novaSenha`) trocava a senha só com o e-mail, sem verificação, e respondia `404` para e-mails sem conta. Ela foi **removida**.
+
+**Passo 1 — `POST /api/v1/auth/responsavel/recuperar-senha/solicitar`**
+
 - **Headers Requeridos**: `Content-Type: application/json`
 - **Payload de entrada (JSON)**:
+
+```json
+{
+  "email": "responsavel@email.com"
+}
+```
+
+- **Resposta (`202 Accepted`)**, sem corpo, **exista ou não a conta**. Assim a API não revela quais e-mails estão cadastrados (o app diz "se o e-mail estiver cadastrado, você receberá um código").
+- Se a conta existir, a API gera um código aleatório de 6 dígitos (`RandomNumberGenerator`), grava **apenas o hash BCrypt** do código na coleção `codigosRecuperacaoSenha` (um documento por responsável, com `_id` = id do usuário) e envia o código por e-mail (`IEmailService`/MailKit, configuração `Smtp`).
+- O código vale **15 minutos**. Um novo pedido substitui o código anterior. Pedidos repetidos em menos de **60 segundos** não geram outro e-mail, o que evita bombardear a caixa de entrada.
+- Um índice TTL em `expiraEm` faz o MongoDB apagar os códigos vencidos.
+- **Desenvolvimento sem SMTP**: quando o e-mail não é enviado e o ambiente é `Development`, o código aparece no log da API (`[DEV] ... Codigo de recuperacao de senha`). Em produção, nunca.
+
+**Passo 2 — `POST /api/v1/auth/responsavel/recuperar-senha/confirmar`**
+
+- **Headers Requeridos**: `Content-Type: application/json`
+- **Payload de entrada (JSON)**:
+
 ```json
 {
   "email": "responsavel@email.com",
-  "novaSenha": "123456"
+  "codigo": "482913",
+  "novaSenha": "novaSenha123"
 }
 ```
-O e-mail deve ser válido e estar cadastrado em uma conta de responsável. A nova senha precisa ter ao menos 6 caracteres. A API localiza a conta pelo e-mail, gera um hash da nova senha utilizando BCrypt e atualiza a senha no MongoDB. A recuperação é exclusiva para o perfil de responsável.
 
-- **Payload de Resposta de Sucesso (204 No Content)**: Não há corpo de resposta.
+- **Resposta (`204 No Content`)**: senha alterada (hash BCrypt). O código é apagado (uso único).
+- Cada confirmação consome uma tentativa de forma atômica (`FindOneAndUpdate`), antes de comparar o código. Depois de **5 tentativas**, nem o código certo vale e é preciso pedir outro.
 
-- **Comportamento em caso de Erro**:
+**Erros dos dois passos**
 
 | Status | `errorCode` | Quando ocorre |
 | :---: | :--- | :--- |
-| `400` | `DADOS_INVALIDOS` | E-mail inválido ou ausente, ou nova senha com menos de 6 caracteres |
-| `404` | `RESPONSAVEL_NAO_ENCONTRADO` | Nenhuma conta de responsável encontrada para o e-mail informado |
+| `400` | `DADOS_INVALIDOS` | E-mail inválido. No passo 2, também código sem 6 dígitos ou nova senha com menos de 6 caracteres |
+| `400` | `CODIGO_INVALIDO` | (passo 2) Código errado, expirado, já usado, sem tentativas restantes, nenhum código pedido ou e-mail sem conta. É um único código de erro para não revelar qual condição falhou |
+| `429` | `LIMITE_DE_TENTATIVAS_EXCEDIDO` | Mais de 10 requisições por minuto do mesmo IP, somando os dois passos (política `recuperacao-senha-por-ip`, cabeçalho `Retry-After`) |
+
+- **Onde está no código**: `Controllers/AuthResponsavelController.cs`, `Services/RecuperacaoSenhaResponsavelService.cs`, `Repositories/CodigoRecuperacaoSenhaRepository.cs`, `Models/CodigoRecuperacaoSenha.cs`, `Services/SmtpEmailService.cs` e `Configuration/LimiteDeBusca.cs` (limite por IP).
+
+#### Endpoint: `PUT /api/v1/responsavel/perfil/senha` (Troca de senha do responsável autenticado - RF-118)
+
+Usado pelo botão **Alterar senha** da tela de perfil. Exige o token e a **senha atual**.
+
+- **Headers Requeridos**: `Authorization: Bearer <token_jwt>` e `Content-Type: application/json`
+- **Payload de entrada (JSON)**:
+
+```json
+{
+  "senhaAtual": "123456",
+  "novaSenha": "novaSenha123"
+}
+```
+
+- **Resposta (`204 No Content`)**: senha alterada.
+
+| Status | `errorCode` | Quando ocorre |
+| :---: | :--- | :--- |
+| `400` | `DADOS_INVALIDOS` | Senha atual ausente ou nova senha com menos de 6 caracteres |
+| `400` | `SENHA_ATUAL_INCORRETA` | A senha atual não confere |
+| `401` | `TOKEN_AUSENTE` / `TOKEN_INVALIDO` / `TOKEN_EXPIRADO` | Sem token, token inválido ou vencido |
+| `403` | `ACESSO_NEGADO` | Token de profissional |
+| `404` | `RESPONSAVEL_NAO_ENCONTRADO` | A conta do token não existe mais |
+
+- **Onde está no código**: `Controllers/ResponsavelController.cs` (`AlterarSenha`) e `Services/PerfilResponsavelService.cs` (`AlterarSenhaAsync`).
 
 #### Endpoint: `/api/v1/responsavel/perfil` (Perfil do responsável - RF-117)
 
@@ -1347,6 +1403,8 @@ A segurança da API é baseada em **JWT (JSON Web Token)**: depois do login, a A
 
 As senhas nunca são gravadas em texto claro: a API aplica **hash com BCrypt** antes de salvar no MongoDB e, no login, compara a senha digitada com o hash guardado. A coleção `profissional` registra apenas o CNS, o hash da senha e a data de criação da conta.
 
+A **recuperação de senha do responsável** exige um código de 6 dígitos enviado ao e-mail da conta. O código é guardado só como hash BCrypt, vale 15 minutos, aceita no máximo 5 tentativas e é de uso único. Os endpoints anônimos de recuperação têm limite de 10 requisições por minuto por IP, e o pedido do código responde igual para e-mails com ou sem conta. A troca de senha pelo perfil exige a senha atual.
+
 #### Fluxo de autenticação do profissional (RF-101)
 
 1. O profissional informa o **CNS** e a API consulta o CNES/DATASUS, devolvendo os vínculos ativos (`POST /api/v1/auth/profissional/consulta-cns`).
@@ -1400,7 +1458,9 @@ Os 58 casos de teste abaixo cobrem a autenticação por CNES (RF-101), o cadastr
 | :--- | :--- | :--- | :---: |
 | **Marcos do desenvolvimento (RF-109)** | Unitário | `MarcoDesenvolvimentoServiceTests`: consulta, registro, atualização e exclusão de avaliações; validação de acesso à criança conforme responsável ou profissional autorizado | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
 | **Anexos e documentos da criança (RF-112)** | Unitário | `AnexoServiceTests.cs` e `AnexoRepositoryFake.cs`: testes de acesso autorizado, tentativa de acesso sem autorização, listagem e adição de anexos  | ✔️ Passou parcialmente — testes funcionais dependem do fluxo de autorização profissional |
-| **Recuperação de senha do responsável (RF-118)** | Unitário | `AuthResponsavelServiceTests`: recuperação com e-mail cadastrado e nova senha | ✔️ Passou |
+| **Recuperação de senha do responsável (RF-118)** | Unitário (fakes de usuários, códigos, e-mail e relógio) | `RecuperacaoSenhaResponsavelServiceTests` (15 casos): o e-mail leva um código de 6 dígitos e só o hash é gravado, com validade de 15 min; e-mail sem conta responde `Ok` sem enviar nada; e-mail inválido → `DadosInvalidos`; novo pedido em menos de 1 min não reenvia; novo código invalida o anterior; código certo troca a senha e não vale de novo (uso único); código errado, expirado, sem pedido ou de e-mail sem conta → `CodigoInvalido` sem trocar a senha; após 5 tentativas erradas nem o código certo vale; código fora do formato ou senha curta → `DadosInvalidos` | ✔️ Passou |
+| **Endpoints da recuperação de senha (RF-118)** | Integração (API em memória) | `RecuperacaoSenhaEndpointTests` (4 casos): fluxo completo `solicitar` (`202`) → código do e-mail → `confirmar` (`204`) troca a senha; e-mail sem conta também recebe `202` e nenhum e-mail sai; código errado → `400 CODIGO_INVALIDO`; o endpoint antigo `POST /recuperar-senha` (troca só com e-mail) responde `404` e não altera a senha | ✔️ Passou |
+| **Troca de senha no perfil (RF-118)** | Unitário + integração | `PerfilResponsavelServiceTests`: senha atual correta grava a nova; senha atual errada → `SenhaAtualIncorreta`; dados inválidos e conta inexistente. `PerfilResponsavelEndpointTests`: `PUT /perfil/senha` → `204`, senha atual errada → `400 SENHA_ATUAL_INCORRETA`, sem token → `401` | ✔️ Passou |
 
 ```json
 {

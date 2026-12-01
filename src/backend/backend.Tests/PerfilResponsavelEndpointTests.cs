@@ -209,4 +209,31 @@ public class PerfilResponsavelEndpointTests : IClassFixture<PerfilResponsavelEnd
         Assert.Equal(HttpStatusCode.Conflict, resposta.StatusCode);
         Assert.Equal("EMAIL_JA_CADASTRADO", await ErrorCode(resposta));
     }
+
+    [Fact]
+    public async Task Put_senha_com_a_senha_atual_correta_retorna_204()
+    {
+        var resposta = await Responsavel().PutAsJsonAsync(Url + "/senha", new { senhaAtual = "hash-secreto", novaSenha = "senhaNova123" });
+
+        Assert.Equal(HttpStatusCode.NoContent, resposta.StatusCode);
+        var conta = await _factory.Usuarios.ObterPorIdAsync(Dados.ResponsavelVinculado, CancellationToken.None);
+        Assert.Equal("senhaNova123", conta!.SenhaHash);
+    }
+
+    [Fact]
+    public async Task Put_senha_com_a_senha_atual_errada_retorna_400()
+    {
+        var resposta = await Responsavel().PutAsJsonAsync(Url + "/senha", new { senhaAtual = "errada", novaSenha = "senhaNova123" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        Assert.Equal("SENHA_ATUAL_INCORRETA", await ErrorCode(resposta));
+    }
+
+    [Fact]
+    public async Task Put_senha_sem_token_retorna_401()
+    {
+        var resposta = await Cliente(null).PutAsJsonAsync(Url + "/senha", new { senhaAtual = "hash-secreto", novaSenha = "senhaNova123" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+    }
 }

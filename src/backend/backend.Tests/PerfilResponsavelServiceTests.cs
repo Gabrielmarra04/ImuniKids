@@ -198,4 +198,48 @@ public class PerfilResponsavelServiceTests
 
         Assert.Equal(StatusPerfilResponsavel.NaoEncontrado, resultado.Status);
     }
+
+    private static AlterarSenhaResponsavelRequest TrocaDeSenha(string senhaAtual = "hash-secreto", string novaSenha = "senhaNova123") =>
+        new() { SenhaAtual = senhaAtual, NovaSenha = novaSenha };
+
+    private async Task<string> SenhaGravada() =>
+        (await _usuarios.ObterPorIdAsync(Id, CancellationToken.None))!.SenhaHash;
+
+    [Fact]
+    public async Task Troca_de_senha_com_a_senha_atual_correta_grava_a_nova()
+    {
+        var resultado = await _servico.AlterarSenhaAsync(Id, TrocaDeSenha(), CancellationToken.None);
+
+        Assert.Equal(StatusPerfilResponsavel.Ok, resultado.Status);
+        Assert.Equal("senhaNova123", await SenhaGravada());
+    }
+
+    [Fact]
+    public async Task Troca_de_senha_com_a_senha_atual_errada_nao_altera()
+    {
+        var resultado = await _servico.AlterarSenhaAsync(Id, TrocaDeSenha(senhaAtual: "errada"), CancellationToken.None);
+
+        Assert.Equal(StatusPerfilResponsavel.SenhaAtualIncorreta, resultado.Status);
+        Assert.Equal("hash-secreto", await SenhaGravada());
+    }
+
+    [Theory]
+    [InlineData("", "senhaNova123")]
+    [InlineData("hash-secreto", "12345")]
+    [InlineData("hash-secreto", "      ")]
+    public async Task Troca_de_senha_com_dados_invalidos_retorna_dados_invalidos(string senhaAtual, string novaSenha)
+    {
+        var resultado = await _servico.AlterarSenhaAsync(Id, TrocaDeSenha(senhaAtual, novaSenha), CancellationToken.None);
+
+        Assert.Equal(StatusPerfilResponsavel.DadosInvalidos, resultado.Status);
+        Assert.Equal("hash-secreto", await SenhaGravada());
+    }
+
+    [Fact]
+    public async Task Troca_de_senha_de_conta_inexistente_retorna_nao_encontrado()
+    {
+        var resultado = await _servico.AlterarSenhaAsync(Dados.OutroResponsavel, TrocaDeSenha(), CancellationToken.None);
+
+        Assert.Equal(StatusPerfilResponsavel.NaoEncontrado, resultado.Status);
+    }
 }
