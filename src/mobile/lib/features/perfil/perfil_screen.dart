@@ -7,7 +7,7 @@ import '../../core/config/api_config.dart';
 import '../../core/models/perfil_models.dart';
 import '../../core/session/app_session.dart';
 import '../login/login_screen.dart';
-import 'recuperar_senha_screen.dart';
+import 'alterar_senha_screen.dart';
 
 /// RF-117: o responsável consulta e edita os dados do seu perfil.
 
@@ -162,17 +162,37 @@ class _PerfilScreenState extends State<PerfilScreen> {
     );
   }
 
+  Future<void> _enviarNovaSenha(String senhaAtual, String novaSenha) async {
+    final api = widget.criarApi(_servidor!);
+    try {
+      await api.alterarSenha(
+        token: widget.token,
+        senhaAtual: senhaAtual,
+        novaSenha: novaSenha,
+      );
+    } finally {
+      api.close();
+    }
+  }
+
   Future<void> _alterarSenha() async {
-    final perfil = _perfil;
-    final servidor = _servidor;
+    if (_perfil == null || _servidor == null) return;
 
-    if (perfil == null || servidor == null) return;
-
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            RecuperarSenhaScreen(emailInicial: perfil.email, baseUrl: servidor),
+    final alterada = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => AlterarSenhaScreen(
+          alterar: _enviarNovaSenha,
+          onSessaoExpirada: _sessaoExpirada,
+        ),
       ),
+    );
+
+    if (alterada != true || !mounted) return;
+    showFToast(
+      context: context,
+      icon: const Icon(FLucideIcons.circleCheck),
+      title: const Text('Senha alterada'),
+      description: const Text('Use a nova senha no próximo login.'),
     );
   }
 

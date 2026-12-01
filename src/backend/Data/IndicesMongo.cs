@@ -22,6 +22,16 @@ public static class IndicesMongo
                 TiposUsuario.Responsavel)
         });
 
+    public const string CodigoRecuperacaoExpira = "ttl_codigos_recuperacao_senha_expira_em";
+
+    public static CreateIndexModel<CodigoRecuperacaoSenha> CodigoRecuperacaoSenhaExpira() => new(
+        Builders<CodigoRecuperacaoSenha>.IndexKeys.Ascending(codigo => codigo.ExpiraEm),
+        new CreateIndexOptions
+        {
+            Name = CodigoRecuperacaoExpira,
+            ExpireAfter = TimeSpan.Zero
+        });
+
     /// Verdadeiro quando a escrita foi barrada pelo indice unico de e-mail.
     public static bool ViolouEmailUnico(MongoWriteException ex) =>
         ex.WriteError?.Category == ServerErrorCategory.DuplicateKey
@@ -71,6 +81,17 @@ public sealed class IndicesMongoInicializador : IHostedService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Falha ao criar o indice {Indice}.", IndicesMongo.EmailResponsavelUnico);
+        }
+
+        try
+        {
+            await _context.CodigosRecuperacaoSenha.Indexes.CreateOneAsync(
+                IndicesMongo.CodigoRecuperacaoSenhaExpira(),
+                cancellationToken: cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Falha ao criar o indice {Indice}.", IndicesMongo.CodigoRecuperacaoExpira);
         }
     }
 

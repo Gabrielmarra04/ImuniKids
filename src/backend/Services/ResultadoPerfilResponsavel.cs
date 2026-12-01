@@ -7,7 +7,8 @@ public enum StatusPerfilResponsavel
     Ok,
     DadosInvalidos,
     EmailJaCadastrado,
-    NaoEncontrado
+    NaoEncontrado,
+    SenhaAtualIncorreta
 }
 
 public sealed class ResultadoPerfilResponsavel
@@ -29,4 +30,8 @@ public sealed class ResultadoPerfilResponsavel
     public static ResultadoPerfilResponsavel EmailJaCadastrado() => new(StatusPerfilResponsavel.EmailJaCadastrado, null);
 
     public static ResultadoPerfilResponsavel NaoEncontrado() => new(StatusPerfilResponsavel.NaoEncontrado, null);
+
+    public static ResultadoPerfilResponsavel SenhaAlterada() => new(StatusPerfilResponsavel.Ok, null);
+
+    public static ResultadoPerfilResponsavel SenhaAtualIncorreta() => new(StatusPerfilResponsavel.SenhaAtualIncorreta, null);
 }

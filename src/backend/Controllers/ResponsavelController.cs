@@ -65,8 +65,40 @@ public sealed class ResponsavelController : ControllerBase
             : Falha(resultado.Status);
     }
 
+    /// Troca a senha do responsavel autenticado, confirmando a senha atual.
+    [HttpPut("senha")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AlterarSenha(
+        [FromBody] AlterarSenhaResponsavelRequest request,
+        CancellationToken cancellationToken)
+    {
+        var responsavelId = User.ObterUsuarioId();
+        if (responsavelId is null)
+        {
+            return Unauthorized(RespostasDeAutenticacao.TokenInvalido);
+        }
+
+        var resultado = await _service.AlterarSenhaAsync(responsavelId, request, cancellationToken);
+
+        return resultado.Status switch
+        {
+            StatusPerfilResponsavel.Ok => NoContent(),
+            StatusPerfilResponsavel.DadosInvalidos => BadRequest(new ErroResponse(
+                "DADOS_INVALIDOS",
+                "Informe a senha atual e uma nova senha com ao menos 6 caracteres.")),
+            _ => Falha(resultado.Status)
+        };
+    }
+
     private IActionResult Falha(StatusPerfilResponsavel status) => status switch
     {
+        StatusPerfilResponsavel.SenhaAtualIncorreta => BadRequest(new ErroResponse(
+            "SENHA_ATUAL_INCORRETA",
+            "A senha atual esta incorreta.")),
         StatusPerfilResponsavel.NaoEncontrado => NotFound(new ErroResponse(
             "RESPONSAVEL_NAO_ENCONTRADO",
             "Conta de responsavel nao encontrada.")),

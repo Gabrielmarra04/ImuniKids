@@ -53,6 +53,48 @@ class PerfilApi {
     return _tratar(response);
   }
 
+  Future<void> alterarSenha({
+    required String token,
+    required String senhaAtual,
+    required String novaSenha,
+  }) async {
+    final response = await _client
+        .put(
+          Uri.parse('$baseUrl$perfilPath/senha'),
+          headers: _headers(token),
+          body: jsonEncode({'senhaAtual': senhaAtual, 'novaSenha': novaSenha}),
+        )
+        .timeout(timeout);
+
+    if (response.statusCode == 204) return;
+
+    if (response.statusCode == 400) {
+      String? errorCode;
+      try {
+        final body = jsonDecode(utf8.decode(response.bodyBytes));
+        if (body is Map<String, dynamic>) {
+          errorCode = body['errorCode'] as String?;
+        }
+      } on FormatException {
+        errorCode = null;
+      }
+
+      throw ApiException(
+        statusCode: 400,
+        errorCode: errorCode,
+        message: errorCode == 'SENHA_ATUAL_INCORRETA'
+            ? 'A senha atual está incorreta.'
+            : 'Informe a senha atual e uma nova senha com ao menos 6 caracteres.',
+      );
+    }
+
+    _tratar(response);
+    throw ApiException(
+      statusCode: response.statusCode,
+      message: 'Erro inesperado do servidor (HTTP ${response.statusCode}).',
+    );
+  }
+
   PerfilResponsavel _tratar(http.Response response) {
     Map<String, dynamic>? body;
     try {

@@ -7,7 +7,7 @@ namespace ImuniKids.Backend.Services;
 
 public sealed class AuthResponsavelService
 {
-    private const int TamanhoMinimoSenha = 6;
+    internal const int TamanhoMinimoSenha = 6;
     internal const int TamanhoMinimoNome = 3;
     internal const int TamanhoMaximoNome = 120;
     private const int TamanhoMinimoParentesco = 3;
@@ -122,39 +122,6 @@ public sealed class AuthResponsavelService
             TipoUsuario = TiposUsuario.Responsavel,
             ExpiraEm = token.ExpiraEm.UtcDateTime
         });
-    }
-
-    public async Task<ResultadoRecuperacaoSenhaResponsavel> RecuperarSenhaAsync(
-        RecuperarSenhaResponsavelRequest request,
-        CancellationToken cancellationToken)
-    {
-        var email = NormalizarEmail(request.Email);
-
-        if (email is null
-            || string.IsNullOrWhiteSpace(request.NovaSenha)
-            || request.NovaSenha.Length < TamanhoMinimoSenha)
-        {
-            return ResultadoRecuperacaoSenhaResponsavel.DadosInvalidos();
-        }
-
-        var usuario = await _usuarios.ObterPorEmailAsync(email, cancellationToken);
-
-        if (usuario is null)
-        {
-            return ResultadoRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado();
-        }
-
-        var atualizada = await _usuarios.AtualizarSenhaAsync(
-            usuario.Id!,
-            request.NovaSenha,
-            cancellationToken);
-
-        if (!atualizada)
-        {
-            return ResultadoRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado();
-        }
-
-        return ResultadoRecuperacaoSenhaResponsavel.Ok();
     }
 
     internal static string? NormalizarTelefone(string? telefone)

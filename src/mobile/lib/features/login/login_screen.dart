@@ -12,6 +12,7 @@ import '../../core/widgets/imuni_card.dart';
 import '../../core/widgets/imuni_link.dart';
 import '../cadastro/criar_conta_screen.dart';
 import '../home/home_screen.dart';
+import '../recuperar_senha/recuperar_senha_screen.dart';
 
 /// RF-102 (parte 1 — mobile): login do responsável.
 ///
@@ -163,6 +164,33 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _abrirRecuperarSenha() async {
+    final email = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => RecuperarSenhaScreen(
+          baseUrl: _servidor,
+          emailInicial: _email.text.trim(),
+          serverDiscovery: widget.serverDiscovery,
+        ),
+      ),
+    );
+    if (!mounted || email == null) return;
+
+    setState(() {
+      _email.text = email;
+      _senha.clear();
+      _erroEmail = null;
+      _erroSenha = null;
+    });
+
+    showFToast(
+      context: context,
+      icon: const Icon(FLucideIcons.circleCheck),
+      title: const Text('Senha redefinida'),
+      description: const Text('Entre com a sua nova senha.'),
+    );
+  }
+
   void _mostrarToastErro(String message) {
     showFToast(
       context: context,
@@ -287,10 +315,19 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                         ),
-                        ImuniLink(
-                          prefixo: 'Não tem conta',
-                          acao: 'Criar conta',
-                          onPress: _abrirCriarConta,
+                        Column(
+                          children: [
+                            ImuniLink(
+                              prefixo: 'Esqueceu a senha',
+                              acao: 'Recuperar',
+                              onPress: _abrirRecuperarSenha,
+                            ),
+                            ImuniLink(
+                              prefixo: 'Não tem conta',
+                              acao: 'Criar conta',
+                              onPress: _abrirCriarConta,
+                            ),
+                          ],
                         ),
                         const Text(
                           'Acesso exclusivo do responsável legal pela criança.',

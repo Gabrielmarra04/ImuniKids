@@ -4,7 +4,7 @@ public enum StatusRecuperacaoSenhaResponsavel
 {
 	Ok,
 	DadosInvalidos,
-	ResponsavelNaoEncontrado
+	CodigoInvalido
 }
 
 public sealed class ResultadoRecuperacaoSenhaResponsavel
@@ -22,6 +22,6 @@ public sealed class ResultadoRecuperacaoSenhaResponsavel
 	public static ResultadoRecuperacaoSenhaResponsavel DadosInvalidos() =>
 		new(StatusRecuperacaoSenhaResponsavel.DadosInvalidos);
 
-	public static ResultadoRecuperacaoSenhaResponsavel ResponsavelNaoEncontrado() =>
-		new(StatusRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado);
+	public static ResultadoRecuperacaoSenhaResponsavel CodigoInvalido() =>
+		new(StatusRecuperacaoSenhaResponsavel.CodigoInvalido);
 }

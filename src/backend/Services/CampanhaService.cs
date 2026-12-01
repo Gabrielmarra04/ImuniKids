@@ -1,10 +1,6 @@
-﻿using ImuniKids.Backend.Configuration;
-using ImuniKids.Backend.DTOs;
+﻿using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Models;
 using ImuniKids.Backend.Repositories;
-using MailKit.Net.Smtp;
-using Microsoft.Extensions.Options;
-using MimeKit;
 
 namespace ImuniKids.Backend.Services;
 
@@ -14,7 +10,7 @@ public class CampanhaService
     private readonly INotificacaoRepository _notificacaoRepo;
     private readonly ICriancaRepository _criancaRepo;
     private readonly IUsuarioService _usuarioService;
-    private readonly SmtpSettings _smtp;
+    private readonly IEmailService _email;
     private readonly ILogger<CampanhaService> _logger;
 
     public CampanhaService(
@@ -22,14 +18,14 @@ public class CampanhaService
         INotificacaoRepository notificacaoRepo,
         ICriancaRepository criancaRepo,
         IUsuarioService usuarioService,
-        IOptions<SmtpSettings> smtp,
+        IEmailService email,
         ILogger<CampanhaService> logger)
     {
         _campanhaRepo = campanhaRepo;
         _notificacaoRepo = notificacaoRepo;
         _criancaRepo = criancaRepo;
         _usuarioService = usuarioService;
-        _smtp = smtp.Value;
+        _email = email;
         _logger = logger;
     }
 
@@ -139,44 +135,17 @@ public class CampanhaService
 
     private async Task EnviarEmailGratuitoAsync(Notificacao notificacao)
     {
-        if (!_smtp.Configurado)
-        {
-            _logger.LogWarning("SMTP não configurado (Smtp:Usuario/Smtp:Senha); e-mail de campanha não enviado.");
-            return;
-        }
-
         if (string.IsNullOrWhiteSpace(notificacao.Email))
         {
             _logger.LogWarning("Responsável {ResponsavelId} sem e-mail; alerta de campanha não enviado por e-mail.", notificacao.ResponsavelId);
             return;
         }
 
-        var remetente = string.IsNullOrWhiteSpace(_smtp.RemetenteEmail) ? _smtp.Usuario : _smtp.RemetenteEmail;
-
-        var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(_smtp.RemetenteNome, remetente));
-        message.To.Add(new MailboxAddress("Destinatario", notificacao.Email));
-        message.Subject = notificacao.Titulo;
-        message.Body = new TextPart("plain")
-        {
-            Text = "Olá! Este é um e-mail de alerta da ImuniKids. \n\nMensagem: " + notificacao.Mensagem
-        };
-
-        using var client = new SmtpClient();
-        try
-        {
-            await client.ConnectAsync(_smtp.Host, _smtp.Porta, MailKit.Security.SecureSocketOptions.StartTls);
-            await client.AuthenticateAsync(_smtp.Usuario, _smtp.Senha);
-            await client.SendAsync(message);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Erro ao enviar e-mail de campanha.");
-        }
-        finally
-        {
-            if (client.IsConnected)
-                await client.DisconnectAsync(true);
-        }
+        await _email.EnviarAsync(
+            new MensagemEmail(
+                notificacao.Email,
+                notificacao.Titulo,
+                "Olá! Este é um e-mail de alerta da ImuniKids. \n\nMensagem: " + notificacao.Mensagem),
+            CancellationToken.None);
     }
 }

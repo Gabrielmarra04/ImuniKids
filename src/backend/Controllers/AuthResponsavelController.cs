@@ -1,7 +1,9 @@
+using ImuniKids.Backend.Configuration;
 using ImuniKids.Backend.DTOs;
 using ImuniKids.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace ImuniKids.Backend.Controllers;
 
@@ -11,10 +13,14 @@ namespace ImuniKids.Backend.Controllers;
 public sealed class AuthResponsavelController : ControllerBase
 {
     private readonly AuthResponsavelService _authService;
+    private readonly RecuperacaoSenhaResponsavelService _recuperacaoSenha;
 
-    public AuthResponsavelController(AuthResponsavelService authService)
+    public AuthResponsavelController(
+        AuthResponsavelService authService,
+        RecuperacaoSenhaResponsavelService recuperacaoSenha)
     {
         _authService = authService;
+        _recuperacaoSenha = recuperacaoSenha;
     }
 
     [HttpPost("cadastro")]
@@ -75,33 +81,43 @@ public sealed class AuthResponsavelController : ControllerBase
         };
     }
 
-    [HttpPost("recuperar-senha")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> RecuperarSenha(
-        [FromBody] RecuperarSenhaResponsavelRequest request,
+    /// envia um codigo de 6 digitos para o e-mail, se houver conta.
+    [HttpPost("recuperar-senha/solicitar")]
+    [EnableRateLimiting(LimiteDeBusca.PoliticaRecuperacaoSenha)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> SolicitarRecuperacaoSenha(
+        [FromBody] SolicitarRecuperacaoSenhaRequest request,
         CancellationToken cancellationToken)
     {
-        var resultado = await _authService.RecuperarSenhaAsync(
-            request,
-            cancellationToken);
+        var resultado = await _recuperacaoSenha.SolicitarAsync(request, cancellationToken);
+
+        return resultado.Status == StatusRecuperacaoSenhaResponsavel.Ok
+            ? Accepted()
+            : BadRequest(new ErroResponse("DADOS_INVALIDOS", "Informe um e-mail valido."));
+    }
+
+    /// valida o codigo recebido por e-mail e grava a nova senha.
+    [EnableRateLimiting(LimiteDeBusca.PoliticaRecuperacaoSenha)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ConfirmarRecuperacaoSenha(
+        [FromBody] ConfirmarRecuperacaoSenhaRequest request,
+        CancellationToken cancellationToken)
+    {
+        var resultado = await _recuperacaoSenha.ConfirmarAsync(request, cancellationToken);
 
         return resultado.Status switch
         {
             StatusRecuperacaoSenhaResponsavel.Ok => NoContent(),
-
-            StatusRecuperacaoSenhaResponsavel.ResponsavelNaoEncontrado => NotFound(new
-            {
-                errorCode = "RESPONSAVEL_NAO_ENCONTRADO",
-                message = "Não foi encontrada uma conta de responsável com este e-mail."
-            }),
-
-            _ => BadRequest(new
-            {
-                errorCode = "DADOS_INVALIDOS",
-                message = "Informe um e-mail válido e uma nova senha com ao menos 6 caracteres."
-            })
+            StatusRecuperacaoSenhaResponsavel.CodigoInvalido => BadRequest(new ErroResponse(
+                "CODIGO_INVALIDO",
+                "Codigo invalido ou expirado. Solicite um novo codigo.")),
+            _ => BadRequest(new ErroResponse(
+                "DADOS_INVALIDOS",
+                "Informe o e-mail, o codigo de 6 digitos e uma nova senha com ao menos 6 caracteres."))
         };
     }
 }

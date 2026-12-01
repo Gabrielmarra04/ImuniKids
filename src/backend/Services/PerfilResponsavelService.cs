@@ -82,6 +82,36 @@ public sealed class PerfilResponsavelService
         return ResultadoPerfilResponsavel.Ok(ParaResposta(usuario));
     }
 
+    public async Task<ResultadoPerfilResponsavel> AlterarSenhaAsync(
+        string responsavelId,
+        AlterarSenhaResponsavelRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(request.SenhaAtual)
+            || string.IsNullOrWhiteSpace(request.NovaSenha)
+            || request.NovaSenha.Length < AuthResponsavelService.TamanhoMinimoSenha)
+        {
+            return ResultadoPerfilResponsavel.DadosInvalidos();
+        }
+
+        var usuario = await _usuarios.ObterPorIdAsync(responsavelId, cancellationToken);
+        if (usuario is null || usuario.TipoUsuario != TiposUsuario.Responsavel)
+        {
+            return ResultadoPerfilResponsavel.NaoEncontrado();
+        }
+
+        if (!_usuarios.VerificarSenha(usuario, request.SenhaAtual))
+        {
+            return ResultadoPerfilResponsavel.SenhaAtualIncorreta();
+        }
+
+        var atualizada = await _usuarios.AtualizarSenhaAsync(responsavelId, request.NovaSenha, cancellationToken);
+
+        return atualizada
+            ? ResultadoPerfilResponsavel.SenhaAlterada()
+            : ResultadoPerfilResponsavel.NaoEncontrado();
+    }
+
     private static PerfilResponsavelResponse ParaResposta(Usuario usuario) => new()
     {
         Id = usuario.Id!,

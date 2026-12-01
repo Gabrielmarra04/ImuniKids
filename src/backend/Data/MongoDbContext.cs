@@ -50,4 +50,7 @@ private readonly IMongoDatabase _database;
     public IMongoCollection<Notificacao> Notificacoes => _database.GetCollection<Notificacao>("notificacoes");
 
     public IMongoCollection<AlertaCampanha> Campanhas => _database.GetCollection<AlertaCampanha>("campanhas");
+
+    public IMongoCollection<CodigoRecuperacaoSenha> CodigosRecuperacaoSenha =>
+        _database.GetCollection<CodigoRecuperacaoSenha>("codigosRecuperacaoSenha");
 }
