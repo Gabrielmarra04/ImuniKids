@@ -46,8 +46,11 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
     dotnet restore backend.csproj
 
 COPY src/backend/ ./
+# Sem --no-restore: se o cache de pacotes (--mount=type=cache) foi limpo mas a
+# camada do restore acima veio do cache do Docker, o publish baixa o que faltar
+# em vez de falhar com NETSDK1064 (pacote nao encontrado).
 RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish backend.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
+    dotnet publish backend.csproj -c Release -o /app/publish /p:UseAppHost=false
 
 # ---- Runtime ----
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
