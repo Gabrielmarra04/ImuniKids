@@ -99,6 +99,7 @@ public sealed class AuthResponsavelController : ControllerBase
     }
 
     /// valida o codigo recebido por e-mail e grava a nova senha.
+    [HttpPost("recuperar-senha/confirmar")]
     [EnableRateLimiting(LimiteDeBusca.PoliticaRecuperacaoSenha)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ErroResponse), StatusCodes.Status400BadRequest)]
