@@ -75,6 +75,12 @@ Ao final do semestre, as 13 competências abaixo serão consolidadas. Cada estud
 
 - **Link para o Vídeo de Apresentação**: [Insira aqui o link público do YouTube, Vimeo ou drive institucional contendo a gravação do MVP]
 
+## Vídeo Apresentação
+
+https://github.com/user-attachments/assets/5652ed6f-d333-481c-8b9a-c5244cd08dd6
+
+ 
+
 ---
 
 # 4. Referências Bibliográficas Finais
