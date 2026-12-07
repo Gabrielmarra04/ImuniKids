@@ -89,7 +89,25 @@ O backend em ASP.NET Core 8 concentra autenticação JWT, autorização e persis
 
 https://github.com/user-attachments/assets/5652ed6f-d333-481c-8b9a-c5244cd08dd6
 
- 
+## Slides da Apresentação final
+
+<img width="1280" height="720" alt="Slide1" src="https://github.com/user-attachments/assets/8ffc0ccf-49a1-436f-ba05-720eadff67cb" />
+
+<img width="1280" height="720" alt="Slide2" src="https://github.com/user-attachments/assets/938a52ae-1913-4aae-9d69-3c725994e91a" />
+
+<img width="1280" height="720" alt="Slide3" src="https://github.com/user-attachments/assets/b42acb4e-4b5e-4260-ad4c-7c2028d80382" />
+
+<img width="1280" height="720" alt="Slide4" src="https://github.com/user-attachments/assets/22c6279a-874b-409c-8e7c-966addded724" />
+
+<img width="1280" height="720" alt="Slide5" src="https://github.com/user-attachments/assets/62d4ae6d-a2ec-466b-9337-5bfe030030a6" />
+
+<img width="1280" height="720" alt="Slide6" src="https://github.com/user-attachments/assets/0788e6b5-85a2-4ab2-808a-24b71167cce8" />
+
+<img width="1280" height="720" alt="Slide7" src="https://github.com/user-attachments/assets/88fb41b3-fb3e-4096-841d-7537c95f08f0" />
+
+<img width="1280" height="720" alt="Slide8" src="https://github.com/user-attachments/assets/8770ec25-642b-4440-9b98-eb37bf9eb12d" />
+
+<img width="1280" height="720" alt="Slide9" src="https://github.com/user-attachments/assets/6d51559c-9845-4099-8ddc-105f269ccdb1" />
 
 ---
 
