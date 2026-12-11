@@ -1,29 +1,33 @@
-cff-version: 1.0.1
+cff-version: 1.2.0
 message: Please cite this software using these metadata.
-title:
+title: ImuniKids - Carteirinha Digital Infantil
+
 authors:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - family-names:
-    given-names:
-  - name-suffix: Professor XXXX
+  - family-names: Marra Baba
+    given-names: Gabriel
+  - family-names: Lellis Moreira
+    given-names: Thais
+  - family-names: Liquer
+    given-names: Luiz Felipe
+  - family-names: Macedo
+    given-names: João Vitor
+  - family-names: Lobo
+    given-names: Melquizedeque
+  - family-names: Magalhães
+    given-names: Nathaliene Cristina
+  - role: Project Supervisor
     affiliation: PUC Minas
-    family-names:
-    given-names:
+    family-names: Alves de Oliveira
+    given-names: Pedro Felipe
+
 keywords:
-  -
-  -
-repository-code:
+  - Child Health
+  - Vaccination
+  - Child Development
+  - Digital Health
+  - Mobile Application
+
+repository-code: https://github.com/ICEI-PUC-Minas-PMV-ADS/pmv-ads-2026-2-e4-proj-infra-t4-pmv-ads-2026-2-e4-proj-infra-t4-ImuniKids.git
 license: CC-BY-4.0
 version: 1.0.0
-date-released: 2023-06-30
+date-released: 2026-12-06
